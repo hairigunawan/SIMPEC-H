@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Stack+Sans+Notch:wght@200..700&display=swap');
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-des: 'Stack Sans Notch', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces', ui-serif, Georgia, serif;
+
+    --color-page: #f3f4ea;
+    --color-paper: #fbfaf4;
+    --color-card: #efece0;
+    --color-sand: #ece7cb;
+    --color-line: #e5e1d2;
+    --color-olive: #6d7021;
+    --color-olive-dark: #565a19;
+    --color-forest: #1b291d;
+    --color-ink: #20251c;
+    --color-body: #4c5244;
+    --color-muted: #646a5b;
+
+    --animate-pop: pop 0.35s ease;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-drift: drift 20s ease-in-out infinite alternate;
+
+    @keyframes pop {
+        from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes float {
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+    @keyframes drift {
+        to {
+            transform: translate3d(46px, 34px, 0) scale(1.08);
+        }
+    }
+}
+
+/* Posisi kursor di dalam .stage (-0.5 s/d 0.5), dipakai efek tilt 3D & parallax */
+@property --x {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+@property --y {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 96px; /* ruang untuk navbar melayang */
+        scrollbar-width: none;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-olive);
+        outline-offset: 3px;
+    }
+}
+
+@layer components {
+    /* ---------- GLASSMORPHISM ---------- */
+    /* Kaca standar: blur + saturasi, tepi terang, highlight tipis di atas */
+    .glass {
+        @apply border border-white/60 bg-white/40 shadow-[0_10px_40px_rgba(41,52,18,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl backdrop-saturate-150;
+    }
+    /* Kaca lebih pekat: untuk panel yang memuat banyak teks */
+    .glass-strong {
+        @apply border border-white/70 bg-white/60 shadow-[0_20px_60px_rgba(41,52,18,0.16),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-2xl backdrop-saturate-150;
+    }
+
+    /* Browser tanpa backdrop-filter: pakai latar hampir solid agar teks tetap terbaca */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .glass {
+            background-color: rgb(255 255 255 / 0.85);
+        }
+        .glass-strong {
+            background-color: rgb(255 255 255 / 0.94);
+        }
+    }
+
+    /* ---------- KOMPONEN ---------- */
+    .btn {
+        @apply inline-flex cursor-pointer items-center gap-2.5 rounded-full border-0 bg-olive py-3 pr-3.5 pl-[22px] text-[13px] font-semibold tracking-[.02em] whitespace-nowrap text-[#f7f6ea] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_20px_rgba(86,90,25,0.28)] transition duration-300 hover:-translate-y-0.5 hover:bg-olive-dark hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_28px_rgba(86,90,25,0.34)];
+    }
+
+    .btn-ic {
+        @apply grid size-7 shrink-0 place-items-center rounded-full bg-forest text-[#f2efdd];
+    }
+
+    .tag {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/55 px-[13px] py-[7px] text-[10px] font-bold tracking-[.18em] text-[#5c614f] uppercase shadow-sm backdrop-blur-md;
+    }
+
+    .ic {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* ---------- 3D HERO ---------- */
+    /* Gambar dimiringkan mengikuti kursor (perspective ada di transform-nya sendiri,
+       tanpa preserve-3d supaya backdrop-filter pada kartu kaca tidak rusak) */
+    .hero-img {
+        transform: perspective(1100px) rotateY(calc(var(--x) * 16deg)) rotateX(calc(var(--y) * -10deg));
+        transition: transform 0.25s ease-out;
+        filter: drop-shadow(0 38px 28px rgb(40 28 20 / 0.32)) drop-shadow(0 6px 8px rgb(40 28 20 / 0.18));
+        will-change: transform;
+    }
+
+    /* Elemen yang bergeser berbeda-beda (kedalaman --depth) saat kursor bergerak */
+    .parallax {
+        transform: translate3d(calc(var(--x) * var(--depth, 30) * 1px), calc(var(--y) * var(--depth, 30) * 1px), 0);
+        transition: transform 0.25s ease-out;
+    }
+
+    /* ---------- ANIMASI MUNCUL ---------- */
+    .reveal {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+            opacity 0.8s ease var(--d, 0s),
+            transform 0.8s ease var(--d, 0s);
+    }
+    .reveal.in {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .hero-img,
+    .parallax {
+        transition: none;
+    }
+}
