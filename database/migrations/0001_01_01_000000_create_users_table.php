@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('nama_lengkap')->isNotEmpty();
             $table->char('nik')->nullable();
-            $table->
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');

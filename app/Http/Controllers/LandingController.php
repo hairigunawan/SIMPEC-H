@@ -13,7 +13,7 @@ class LandingController extends Controller
             // 'icon' = id symbol di sprite SVG pada landing.blade.php.
             'services' => [
                 ['icon' => 'i-phone', 'title' => 'Pengajuan Sewa Online',          'desc' => 'Petani mendaftar sekali (nama, NIK, alamat, no. HP) lalu mengajukan sewa Combine Harvester kapan saja dari ponsel.'],
-                ['icon' => 'i-pin',   'title' => 'Informasi Jarak Lahan',          'desc' => 'Google Distance Matrix API menampilkan jarak alat ke titik lahan sebagai informasi pendukung bagi Pengawas.'],
+                ['img' => 'i-pin',   'title' => 'Informasi Jarak Lahan',          'desc' => 'Google Distance Matrix API menampilkan jarak alat ke titik lahan sebagai informasi pendukung bagi Pengawas.'],
                 ['icon' => 'i-wheat', 'title' => 'Perhitungan per Karung',         'desc' => 'Tagihan dihitung dari jumlah karung hasil panen yang dicatat Pengawas, bukan dari perkiraan luas lahan.'],
                 ['icon' => 'i-card',  'title' => 'Pembayaran QRIS & Virtual Account', 'desc' => 'Pembayaran pasca-panen lewat Midtrans. Status lunas diperbarui otomatis melalui webhook.'],
                 ['icon' => 'i-chat',  'title' => 'Notifikasi WhatsApp',            'desc' => 'Persetujuan sewa, invoice, bukti bayar, dan rincian bagi hasil terkirim otomatis ke WhatsApp pihak terkait.'],
@@ -29,15 +29,15 @@ class LandingController extends Controller
 
             // Pengelola. 'tone' dipetakan ke class warna di view (jangan taruh class Tailwind di sini).
             'team' => [
-                ['name' => 'Pengawas',          'role' => 'Penanggung jawab utama', 'icon' => 'i-check',  'tone' => 'sage'],
-                ['name' => 'Operator',          'role' => 'Mengoperasikan alat',    'icon' => 'i-wheat',  'tone' => 'sand'],
-                ['name' => 'Pembantu Operator', 'role' => 'Pendamping di lahan',    'icon' => 'i-user',   'tone' => 'mint'],
-                ['name' => 'Admin Sistem',      'role' => 'Pengelola akun',         'icon' => 'i-shield', 'tone' => 'lilac'],
+                ['name' => 'Pengawas',          'role' => 'Penanggung jawab utama', 'icon' => 'i-check',  'tone' => 'sage',  'desc' => 'Menyetujui pengajuan sewa, mencatat jumlah karung, dan memverifikasi pembayaran petani.'],
+                ['name' => 'Operator',          'role' => 'Mengoperasikan alat',    'icon' => 'i-wheat',  'tone' => 'sand',  'desc' => 'Menjalankan Combine Harvester di lahan serta mengunggah foto bukti pekerjaan.'],
+                ['name' => 'Pembantu Operator', 'role' => 'Pendamping di lahan',    'icon' => 'i-user',   'tone' => 'mint',  'desc' => 'Membantu mobilitas alat dan pengumpulan hasil panen selama proses berlangsung.'],
+                ['name' => 'Admin Sistem',      'role' => 'Pengelola akun',         'icon' => 'i-shield', 'tone' => 'lilac', 'desc' => 'Mengelola data petani, tagihan, dan notifikasi WhatsApp pada sistem SIMPEC-H.'],
             ],
 
             'faqs' => [
                 ['q' => 'Siapa saja yang bisa menyewa Combine Harvester?', 'a' => 'Petani di Desa Tungkaran, Panggung, Kramat, dan Penjaratan (Kecamatan Pelaihari). Cukup mendaftar dengan nama, NIK, alamat, dan nomor HP.'],
-                ['q' => 'Bagaimana biaya sewa dihitung?', 'a' => 'Berdasarkan jumlah karung hasil panen (1 karung = 60 kg), bukan luas lahan. Tarifnya Rp35.000 per karung.'],
+                ['q' => 'Bagaimana biaya sewa dihitung?', 'a' => 'Berdasarkan jumlah karung hasil panen, bukan luas lahan. Tarifnya Rp35.000 per karung.'],
                 ['q' => 'Ke mana uang sewa dibagikan?', 'a' => 'Per karung: Rp24.000 kas Desa Tungkaran (sudah termasuk biaya mobilisasi BBM solar), Rp5.000 Operator, Rp4.000 Pembantu Operator, dan Rp2.000 Pengawas.'],
                 ['q' => 'Apakah ada biaya mobilisasi tambahan untuk petani?', 'a' => 'Tidak ditagihkan terpisah. Biaya BBM solar (20–30 liter per lahan) dihitung Pengawas dan sudah termasuk bagian Desa. Jarak di peta hanya informasi pendukung.'],
                 ['q' => 'Kapan dan bagaimana saya membayar?', 'a' => 'Setelah panen selesai dan jumlah karung dicatat. Pembayaran lewat QRIS atau Virtual Account (Midtrans), status lunas masuk otomatis.'],
