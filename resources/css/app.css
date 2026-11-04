@@ -47,6 +47,16 @@
 }
 
 @layer components {
+    .login-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (min-width: 64rem) {
+        .login-layout {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
     .skip-link {
         position: fixed;
         z-index: 100;
