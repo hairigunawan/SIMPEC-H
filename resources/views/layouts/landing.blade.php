@@ -27,12 +27,6 @@
                 <a href="#layanan">Layanan</a>
                 <a href="#alur">Alur</a>
                 <a href="#faq">FAQ</a>
-                @auth
-                    <a href="{{ route('dashboard') }}">Dashboard</a>
-                @else
-                    <a href="{{ route('login') }}">Masuk</a>
-                    <a href="{{ route('register') }}">Daftar Petani</a>
-                @endauth
             </nav>
 
             <div class="flex items-center gap-3">

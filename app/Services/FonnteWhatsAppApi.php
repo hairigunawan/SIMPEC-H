@@ -25,10 +25,22 @@ class FonnteWhatsAppApi
                 'countryCode' => '0',
             ]);
 
-        $response->throw();
+        if (! $response->successful()) {
+            $reason = $response->json('reason');
+            $message = is_string($reason) && $reason !== ''
+                ? "Fonnte API returned HTTP {$response->status()}: {$reason}"
+                : "Fonnte API returned HTTP {$response->status()}.";
+
+            throw new RuntimeException($message);
+        }
 
         if ($response->json('status') !== true && $response->json('Status') !== true) {
-            throw new RuntimeException('Fonnte API did not accept the OTP message.');
+            $reason = $response->json('reason');
+            $message = is_string($reason) && $reason !== ''
+                ? "Fonnte API did not accept the OTP message: {$reason}"
+                : 'Fonnte API did not accept the OTP message.';
+
+            throw new RuntimeException($message);
         }
     }
 }

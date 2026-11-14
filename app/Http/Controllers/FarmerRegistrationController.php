@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Services\FonnteWhatsAppApi;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -169,9 +168,10 @@ class FarmerRegistrationController extends Controller
     {
         try {
             $this->whatsApp->sendRegistrationOtp($phone, $otp);
-        } catch (ConnectionException|RequestException|RuntimeException $exception) {
+        } catch (ConnectionException|RuntimeException $exception) {
             Log::error('Fonnte API could not send a farmer registration OTP.', [
                 'exception' => $exception::class,
+                'reason' => $exception->getMessage(),
             ]);
 
             if ($errorField === 'otp') {

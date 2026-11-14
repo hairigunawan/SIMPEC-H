@@ -27,12 +27,6 @@
                 <a href="#layanan">Layanan</a>
                 <a href="#alur">Alur</a>
                 <a href="#faq">FAQ</a>
-                <?php if(auth()->guard()->check()): ?>
-                    <a href="<?php echo e(route('dashboard')); ?>">Dashboard</a>
-                <?php else: ?>
-                    <a href="<?php echo e(route('login')); ?>">Masuk</a>
-                    <a href="<?php echo e(route('register')); ?>">Daftar Petani</a>
-                <?php endif; ?>
             </nav>
 
             <div class="flex items-center gap-3">

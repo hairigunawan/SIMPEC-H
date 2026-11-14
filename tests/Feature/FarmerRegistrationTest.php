@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class FarmerRegistrationTest extends TestCase
@@ -119,6 +120,7 @@ class FarmerRegistrationTest extends TestCase
     public function test_registration_stops_when_fonnte_rejects_the_otp_request(): void
     {
         config(['services.fonnte.token' => 'test-fonnte-token']);
+        Log::spy();
         Http::preventStrayRequests();
         Http::fake([
             'https://api.fonnte.com/send' => Http::response([
@@ -131,6 +133,35 @@ class FarmerRegistrationTest extends TestCase
             ->assertSessionHasErrors(['no_hp']);
 
         $this->assertDatabaseCount('users', 0);
+        Log::shouldHaveReceived('error')
+            ->once()
+            ->with('Fonnte API could not send a farmer registration OTP.', [
+                'exception' => \RuntimeException::class,
+                'reason' => 'Fonnte API did not accept the OTP message: token invalid',
+            ]);
+    }
+
+    public function test_registration_logs_the_reason_when_fonnte_returns_an_http_error(): void
+    {
+        config(['services.fonnte.token' => 'test-fonnte-token']);
+        Log::spy();
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.fonnte.com/send' => Http::response([
+                'reason' => 'token invalid',
+            ], 401),
+        ]);
+
+        $this->post(route('register.store'), $this->registrationData())
+            ->assertSessionHasErrors(['no_hp']);
+
+        $this->assertDatabaseCount('users', 0);
+        Log::shouldHaveReceived('error')
+            ->once()
+            ->with('Fonnte API could not send a farmer registration OTP.', [
+                'exception' => \RuntimeException::class,
+                'reason' => 'Fonnte API returned HTTP 401: token invalid',
+            ]);
     }
 
     public function test_rejects_a_duplicate_nik_before_sending_an_otp(): void
