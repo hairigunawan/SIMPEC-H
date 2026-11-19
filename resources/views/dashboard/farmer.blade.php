@@ -32,9 +32,18 @@
                 </div>
             </div>
 
-            <a href="{{ route('landing') }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-medium text-forest transition hover:bg-mist">
-                Kembali ke beranda
-            </a>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <a href="{{ route('landing') }}" class="inline-flex min-h-11 items-center justify-center rounded-full border border-line bg-white px-5 text-sm font-medium text-forest transition hover:bg-mist">
+                    Kembali ke beranda
+                </a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full bg-forest px-5 text-sm font-medium text-white transition hover:bg-forest/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+                        Keluar
+                    </button>
+                </form>
+            </div>
         </div>
     </section>
 @endsection

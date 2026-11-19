@@ -45,6 +45,8 @@ class FarmerRegistrationTest extends TestCase
             ->assertOk()
             ->assertSee('Masuk ke SIMPEC-H')
             ->assertSee('Nomor WhatsApp')
+            ->assertSee(route('register'), false)
+            ->assertSee('Daftar petani')
             ->assertDontSee('site-navigation');
     }
 
@@ -273,6 +275,25 @@ class FarmerRegistrationTest extends TestCase
     {
         $this->get(route('dashboard'))
             ->assertRedirectToRoute('login');
+    }
+
+    public function test_authenticated_farmer_can_log_out_from_dashboard(): void
+    {
+        $farmer = User::factory()->create([
+            'role' => 'petani',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($farmer)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee(route('logout'), false)
+            ->assertSee('Keluar');
+
+        $this->post(route('logout'))
+            ->assertRedirectToRoute('landing');
+
+        $this->assertGuest();
     }
 
     private function configureFonnte(): void

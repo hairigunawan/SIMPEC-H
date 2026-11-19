@@ -10,7 +10,7 @@
     <div class="relative mx-auto  backdrop-blur-xs flex w-full max-w-[1440px] flex-col px-5 pb-9 pt-36 sm:px-8 sm:pb-12 lg:px-12 lg:pb-14">
         <p class="hero-reveal mb-5 text-xs font-medium tracking-[0.16em] text-white/80 uppercase">Sewa Combine Harvester Terpercaya</p>
         <h1 data-letter-animationl="Panen Lebih Cepat, Bagi Hasil Lebih Transparan." class="max-w-4xl text-[clamp(2.75rem,7.5vw,7rem)] leading-[0.98] font-normal tracking-[-0.065em] text-balance">
-            Panen Lebih Cepat,<span class="text-white bg-[#162c27]"> Bagi Hasil Lebih Transparan.</span> 
+            Panen Lebih Cepat, Bagi Hasil Lebih Transpsran.</span> 
         </h1>
 
         <div class="hero-reveal mt-8 flex flex-col gap-7 border-t border-white/35 pt-5 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">

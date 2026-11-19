@@ -38,5 +38,19 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by('farmer-otp-resend-ip|'.$request->ip()),
             ];
         });
+
+        RateLimiter::for('farmer-password-reset-request', function (Request $request): array {
+            return [
+                Limit::perMinute(5)->by('farmer-password-reset-request|'.$request->session()->getId()),
+                Limit::perMinute(20)->by('farmer-password-reset-request-ip|'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('farmer-password-reset-update', function (Request $request): array {
+            return [
+                Limit::perMinute(10)->by('farmer-password-reset-update|'.$request->session()->getId()),
+                Limit::perMinute(30)->by('farmer-password-reset-update-ip|'.$request->ip()),
+            ];
+        });
     }
 }

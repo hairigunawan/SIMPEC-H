@@ -19,7 +19,7 @@
         type="{{ $type }}"
         @if ($value !== null) value="{{ $value }}" @endif
         @if ($autocomplete !== null) autocomplete="{{ $autocomplete }}" @endif
-        {{ $attributes->merge(['class' => 'min-h-12 w-full rounded-xl border bg-white px-4 text-sm text-ink']) }}
+        {{ $attributes->merge(['class' => 'min-h-12 w-full rounded-xl border px-4 text-sm text-ink']) }}
     >
     @if ($slot->isNotEmpty())
         <p class="mt-2 text-xs text-muted">{{ $slot }}</p>
