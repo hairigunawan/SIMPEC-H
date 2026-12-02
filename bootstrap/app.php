@@ -13,7 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo(fn (Request $request): string => Route::has('login') ? route('login') : route('register'));
+        $middleware->redirectGuestsTo(
+            fn (Request $request): string => $request->is('admin/*')
+                ? route('admin.login')
+                : ($request->is('pengawas/*')
+                    ? route('supervisor.login')
+                    : (Route::has('login') ? route('login') : route('register')))
+        );
         $middleware->preventRequestForgery(except: [
             'webhooks/whatsapp/fonnte/*',
         ]);
