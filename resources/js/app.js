@@ -1,6 +1,101 @@
 const menuToggle = document.querySelector('#menu-toggle');
 const siteNavigation = document.querySelector('#site-navigation');
 
+const adminLayout = document.querySelector('[data-admin-layout]');
+const adminSidebar = document.querySelector('[data-sidebar-panel]');
+const sidebarOverlay = document.querySelector('[data-sidebar-overlay]');
+const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+const sidebarCollapse = document.querySelector('[data-sidebar-collapse]');
+const sidebarSearch = document.querySelector('[data-sidebar-nav-search]');
+const seasonYearSelect = document.querySelector('[data-season-year]');
+
+function setSidebarOpen(isOpen) {
+    if (!(adminSidebar instanceof HTMLElement) || !(sidebarOverlay instanceof HTMLElement)) {
+        return;
+    }
+
+    adminSidebar.classList.toggle('translate-x-0', isOpen);
+    adminSidebar.classList.toggle('-translate-x-full', !isOpen);
+    sidebarOverlay.classList.toggle('hidden', !isOpen);
+    sidebarToggle?.setAttribute('aria-expanded', String(isOpen));
+    document.body.classList.toggle('overflow-hidden', isOpen);
+}
+
+sidebarToggle?.addEventListener('click', () => {
+    setSidebarOpen(sidebarToggle.getAttribute('aria-expanded') !== 'true');
+});
+
+sidebarOverlay?.addEventListener('click', () => setSidebarOpen(false));
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        setSidebarOpen(false);
+    }
+
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && sidebarSearch instanceof HTMLInputElement) {
+        event.preventDefault();
+        sidebarSearch.focus();
+    }
+});
+
+sidebarCollapse?.addEventListener('click', () => {
+    if (!(adminLayout instanceof HTMLElement)) {
+        return;
+    }
+
+    const isCollapsed = adminLayout.classList.toggle('admin-sidebar-collapsed');
+
+    sidebarCollapse.setAttribute('aria-label', isCollapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
+    sidebarCollapse.setAttribute('title', isCollapsed ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
+});
+
+sidebarSearch?.addEventListener('input', () => {
+    const searchTerm = sidebarSearch.value.trim().toLocaleLowerCase('id');
+    const searchableItems = Array.from(adminSidebar?.querySelectorAll('[data-searchable]') ?? []);
+
+    searchableItems.forEach((item) => {
+        item.hidden = !item.textContent?.toLocaleLowerCase('id').includes(searchTerm);
+    });
+
+    adminSidebar?.querySelectorAll('[data-sidebar-group]').forEach((group) => {
+        const groupItems = Array.from(group.querySelectorAll('[data-searchable]'));
+
+        group.hidden = searchTerm !== '' && !groupItems.some((item) => !item.hidden);
+    });
+});
+
+adminSidebar?.querySelectorAll('nav a').forEach((link) => {
+    link.addEventListener('click', () => setSidebarOpen(false));
+});
+
+seasonYearSelect?.addEventListener('change', () => {
+    seasonYearSelect.closest('form')?.requestSubmit();
+});
+
+const selectAllCheckbox = document.querySelector('[data-select-all]');
+const rentalSelectionCheckboxes = Array.from(document.querySelectorAll('[data-row-checkbox]'));
+
+function syncSelectAllCheckbox() {
+    if (!(selectAllCheckbox instanceof HTMLInputElement)) {
+        return;
+    }
+
+    const selectedCount = rentalSelectionCheckboxes.filter((checkbox) => checkbox.checked).length;
+
+    selectAllCheckbox.checked = rentalSelectionCheckboxes.length > 0 && selectedCount === rentalSelectionCheckboxes.length;
+    selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < rentalSelectionCheckboxes.length;
+}
+
+selectAllCheckbox?.addEventListener('change', () => {
+    rentalSelectionCheckboxes.forEach((checkbox) => {
+        checkbox.checked = selectAllCheckbox.checked;
+    });
+});
+
+rentalSelectionCheckboxes.forEach((checkbox) => {
+    checkbox.addEventListener('change', syncSelectAllCheckbox);
+});
+
 const heroSection = document.querySelector('.hero-section');
 const problemCarouselViewports = Array.from(document.querySelectorAll('.problem-cards-viewport'));
 const problemCardGroups = problemCarouselViewports.flatMap((viewport) => Array.from(viewport.querySelectorAll(':scope > .problem-cards-track > .problem-cards')));

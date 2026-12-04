@@ -17,9 +17,14 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $email = 'test@example.com';
+        $attributes = User::factory()->make([
+            'nama_lengkap' => 'Test User',
+            'email' => $email,
+        ])->getAttributes();
+
+        User::query()->firstOrCreate(['email' => $email], $attributes);
+
+        $this->call(AdminSeeder::class);
     }
 }
