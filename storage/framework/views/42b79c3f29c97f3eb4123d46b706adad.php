@@ -147,6 +147,10 @@
                             Belum punya akun?
                             <a href="<?php echo e(route('register')); ?>" class="inline-flex min-h-10 items-center px-4 py-2 font-semibold text-forestt">Daftar petani</a>
                         </div>
+                        <p class="mt-3 text-center text-sm text-body">
+                            Administrator?
+                            <a href="<?php echo e(route('admin.login')); ?>" class="font-semibold text-forest underline underline-offset-4">Masuk di sini</a>
+                        </p>
                     </div>
                 </div>
             </div>

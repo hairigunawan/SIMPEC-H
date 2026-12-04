@@ -42,10 +42,20 @@
     html {
         scroll-behavior: smooth;
         scroll-padding-top: 2rem;
+        
     }
 
     body {
         min-width: 320px;
+    }
+
+    * {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
     }
 
     button,

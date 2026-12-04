@@ -15,7 +15,6 @@
         $paymentBreakdown = [
             [
                 'label' => 'Lunas',
-                'status' => \App\Models\Rental::PAYMENT_PAID,
                 'count' => $metrics['paid_payments'],
                 'previous' => $previousMetrics['paid_payments'],
                 'gradient' => 'from-emerald-100 via-emerald-50 to-white',
@@ -23,7 +22,6 @@
             ],
             [
                 'label' => 'Menunggu Pembayaran',
-                'status' => \App\Models\Rental::PAYMENT_UNPAID,
                 'count' => $metrics['pending_payments'],
                 'previous' => $previousMetrics['pending_payments'],
                 'gradient' => 'from-sky-100 via-sky-50 to-white',
@@ -31,7 +29,6 @@
             ],
             [
                 'label' => 'Gagal/Kedaluwarsa',
-                'status' => \App\Models\Rental::PAYMENT_FAILED,
                 'count' => $metrics['failed_or_expired'],
                 'previous' => $previousMetrics['failed_or_expired'],
                 'gradient' => 'from-slate-200 via-slate-50 to-white',
@@ -102,25 +99,27 @@
         </x-admin.chart-card>
 
         <x-admin.chart-card title="Status Pembayaran" subtitle="Jumlah pembayaran lunas, menunggu, dan gagal/kedaluwarsa." class="admin-dashboard-panel">
-            <div class="grid gap-3 sm:grid-cols-3 2xl:grid-cols-1">
+            <div class="grid gap-3">
                 @foreach ($paymentBreakdown as $payment)
                     @php
                         $share = $paymentTotal > 0 ? round(($payment['count'] / $paymentTotal) * 100) : 0;
                     @endphp
                     <article class="rounded-admin-control border border-admin-line p-3.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <p class="text-[11px] font-medium text-admin-muted">{{ $payment['label'] }}</p>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="flex items-center gap-2 text-[11px] font-medium text-admin-muted">
+                                    <span class="size-2 shrink-0 rounded-full {{ $payment['bar'] }}" aria-hidden="true"></span>
+                                    {{ $payment['label'] }}
+                                </p>
                                 <p class="mt-1 text-2xl font-semibold tracking-tight text-admin-ink">{{ number_format($payment['count'], 0, ',', '.') }}</p>
                             </div>
-                            <x-admin.status-badge :status="$payment['status']" :label="$payment['label']" />
                         </div>
                         <div class="relative mt-3 h-12 overflow-hidden rounded-md bg-gradient-to-t {{ $payment['gradient'] }}">
                             <div class="absolute inset-x-0 bottom-0 h-1 {{ $payment['bar'] }}" style="width: {{ $share }}%"></div>
                         </div>
-                        <p class="mt-2 flex items-center justify-between gap-2 text-[10px] text-admin-muted">
+                        <p class="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-admin-muted">
                             <span>{{ $share }}% dari status tercatat</span>
-                            <span>vs periode sebelumnya: {{ number_format($payment['previous'], 0, ',', '.') }}</span>
+                            <span class="tabular-nums">vs periode sebelumnya: {{ number_format($payment['previous'], 0, ',', '.') }}</span>
                         </p>
                     </article>
                 @endforeach

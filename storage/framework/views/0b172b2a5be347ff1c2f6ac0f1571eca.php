@@ -6,9 +6,6 @@
     <meta name="theme-color" content="#f7f9f8">
     <meta name="description" content="SIMPEC-H membantu petani Desa Tungkaran dan wilayah layanan mengajukan sewa Combine Harvester, memantau pembayaran, dan melihat bagi hasil secara transparan.">
     <title><?php echo $__env->yieldContent('title', 'SIMPEC-H — Penyewaan Combine Harvester Desa Tungkaran'); ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
 </head>
 <body class="cursor-all-scroll min-h-screen backdrop-blur-sm bg-white font-sans text-ink antialiased">

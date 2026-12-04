@@ -17,7 +17,7 @@
         <button
             type="button"
             data-sidebar-collapse
-            class="hidden size-9 shrink-0 place-items-center rounded-admin-control text-admin-muted transition hover:bg-admin-page hover:text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue lg:grid"
+            class="hidden size-9 shrink-0 place-items-center rounded-admin-control text-admin-muted transition hover:bg-admin-page hover:text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D0F0C0] lg:grid"
             aria-label="Ciutkan sidebar"
             title="Ciutkan sidebar"
         >
@@ -28,26 +28,6 @@
         </button>
     </div>
 
-    <div class="mt-5">
-        <div class="flex items-center justify-between gap-2 px-2">
-            <p data-sidebar-search-title class="text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Navigasi</p>
-            <kbd data-sidebar-shortcut class="rounded border border-admin-line px-1.5 py-0.5 text-[10px] text-admin-muted">Ctrl K</kbd>
-        </div>
-        <label data-sidebar-search class="mt-2 flex min-h-10 items-center gap-2 rounded-admin-control border border-admin-line bg-admin-page px-3 text-admin-muted focus-within:border-admin-blue focus-within:ring-2 focus-within:ring-admin-blue/10">
-            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"/>
-                <path d="m20 20-4-4"/>
-            </svg>
-            <input
-                type="search"
-                data-sidebar-nav-search
-                class="min-w-0 w-full border-0 bg-transparent p-0 text-xs text-admin-ink outline-none placeholder:text-admin-muted focus:ring-0"
-                placeholder="Cari menu..."
-                aria-label="Cari menu sidebar"
-            >
-        </label>
-    </div>
-
     <nav class="mt-4 min-h-0 flex-1 space-y-0.5 overflow-y-auto" aria-label="Menu utama">
         @if ($isAdmin)
             <a
@@ -56,45 +36,44 @@
                 data-searchable="Dashboard"
                 @class([
                     'flex min-h-10 items-center gap-3 rounded-admin-control px-3 text-sm transition',
-                    'bg-admin-blue/10 font-semibold text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.dashboard'),
+                    'bg-[#D0F0C0] font-semibold text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.dashboard'),
                     'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.dashboard'),
                 ])
             >
-                <svg class="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="8" height="8" rx="1.5"/>
-                    <rect x="13" y="3" width="8" height="5" rx="1.5"/>
-                    <rect x="13" y="10" width="8" height="11" rx="1.5"/>
-                    <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+                    <path fill-rule="evenodd" d="M4.25 2A2.25 2.25 0 0 0 2 4.25v2.5A2.25 2.25 0 0 0 4.25 9h2.5A2.25 2.25 0 0 0 9 6.75v-2.5A2.25 2.25 0 0 0 6.75 2h-2.5Zm0 9A2.25 2.25 0 0 0 2 13.25v2.5A2.25 2.25 0 0 0 4.25 18h2.5A2.25 2.25 0 0 0 9 15.75v-2.5A2.25 2.25 0 0 0 6.75 11h-2.5Zm9-9A2.25 2.25 0 0 0 11 4.25v2.5A2.25 2.25 0 0 0 13.25 9h2.5A2.25 2.25 0 0 0 18 6.75v-2.5A2.25 2.25 0 0 0 15.75 2h-2.5Zm0 9A2.25 2.25 0 0 0 11 13.25v2.5A2.25 2.25 0 0 0 13.25 18h2.5A2.25 2.25 0 0 0 18 15.75v-2.5A2.25 2.25 0 0 0 15.75 11h-2.5Z" clip-rule="evenodd" />
                 </svg>
                 <span data-sidebar-label>Dashboard</span>
             </a>
 
             <details data-sidebar-group open class="group pt-4">
                 <summary class="flex min-h-9 cursor-pointer list-none items-center gap-3 rounded-admin-control px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted transition hover:bg-admin-page hover:text-admin-ink">
-                    <svg class="size-[18px] shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 20h16M6 17V7l6-3 6 3v10M9 10h.01M15 10h.01M9 13h.01M15 13h.01M10 17v-2h4v2"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+                        <path d="m3.196 12.87-.825.483a.75.75 0 0 0 0 1.294l7.25 4.25a.75.75 0 0 0 .758 0l7.25-4.25a.75.75 0 0 0 0-1.294l-.825-.484-5.666 3.322a2.25 2.25 0 0 1-2.276 0L3.196 12.87Z" />
+                        <path d="m3.196 8.87-.825.483a.75.75 0 0 0 0 1.294l7.25 4.25a.75.75 0 0 0 .758 0l7.25-4.25a.75.75 0 0 0 0-1.294l-.825-.484-5.666 3.322a2.25 2.25 0 0 1-2.276 0L3.196 8.87Z" />
+                        <path d="M10.38 1.103a.75.75 0 0 0-.76 0l-7.25 4.25a.75.75 0 0 0 0 1.294l7.25 4.25a.75.75 0 0 0 .76 0l7.25-4.25a.75.75 0 0 0 0-1.294l-7.25-4.25Z" />
                     </svg>
                     <span data-sidebar-label class="flex-1">Master Data</span>
                     <svg class="size-3 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
                 <div class="ml-3 mt-1 space-y-0.5 border-l border-admin-line pl-3">
-                    <a href="{{ route('admin.accounts.index', ['group' => 'staff']) }}" data-sidebar-link data-searchable="Akun Staf" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.accounts.*') && request('group') === 'staff', 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! (request()->routeIs('admin.accounts.*') && request('group') === 'staff')])>
+                    <a href="{{ route('admin.accounts.index', ['group' => 'staff']) }}" data-sidebar-link data-searchable="Akun Staf" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.accounts.*') && request('group') === 'staff', 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! (request()->routeIs('admin.accounts.*') && request('group') === 'staff')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0m3-8a3 3 0 1 0-1-5.8M18 14a4 4 0 0 1 2.5 3.7"/></svg>
                         <span data-sidebar-label>Akun Staf</span>
                     </a>
-                    <a href="{{ route('admin.accounts.index', ['group' => 'farmers']) }}" data-sidebar-link data-searchable="Data Petani" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.accounts.*') && request('group') === 'farmers', 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! (request()->routeIs('admin.accounts.*') && request('group') === 'farmers')])>
+                    <a href="{{ route('admin.accounts.index', ['group' => 'farmers']) }}" data-sidebar-link data-searchable="Data Petani" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.accounts.*') && request('group') === 'farmers', 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! (request()->routeIs('admin.accounts.*') && request('group') === 'farmers')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8m0 0c-4.5 0-7-2.5-7-7 4.5 0 7 2.5 7 7Zm0-3c0-4.5 2.5-7 7-7 0 4.5-2.5 7-7 7Z"/></svg>
                         <span data-sidebar-label>Data Petani</span>
                     </a>
-                    <a href="{{ route('admin.machines.index') }}" data-sidebar-link data-searchable="Data Alat" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.machines.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.machines.*')])>
+                    <a href="{{ route('admin.machines.index') }}" data-sidebar-link data-searchable="Data Alat" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.machines.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.machines.*')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3m4 0 2-3h2l2 3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
                         <span data-sidebar-label>Data Alat</span>
                     </a>
-                    <a href="{{ route('admin.regions.index') }}" data-sidebar-link data-searchable="Wilayah Layanan" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.regions.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.regions.*')])>
+                    <a href="{{ route('admin.regions.index') }}" data-sidebar-link data-searchable="Wilayah Layanan" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.regions.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.regions.*')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/></svg>
                         <span data-sidebar-label>Wilayah Layanan</span>
                     </a>
-                    <a href="{{ route('admin.tariffs.index') }}" data-sidebar-link data-searchable="Tarif Bagi Hasil" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.tariffs.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.tariffs.*')])>
+                    <a href="{{ route('admin.tariffs.index') }}" data-sidebar-link data-searchable="Tarif Bagi Hasil" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.tariffs.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.tariffs.*')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18m5-14.5c0-1.4-1.8-2.5-5-2.5S7 5.1 7 6.5 8.8 9 12 9s5 1.1 5 2.5S15.2 14 12 14s-5 1.1-5 2.5S8.8 19 12 19s5-1.1 5-2.5"/></svg>
                         <span data-sidebar-label>Tarif &amp; Bagi Hasil</span>
                     </a>
@@ -103,20 +82,22 @@
 
             <details data-sidebar-group open class="group pt-4">
                 <summary class="flex min-h-9 cursor-pointer list-none items-center gap-3 rounded-admin-control px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted transition hover:bg-admin-page hover:text-admin-ink">
-                    <svg class="size-[18px] shrink-0 text-admin-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM7 7V4h10v3m-14 5h18m-12 0v3h6v-3"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+                        <path d="M1 4.25a3.733 3.733 0 0 1 2.25-.75h13.5c.844 0 1.623.279 2.25.75A2.25 2.25 0 0 0 16.75 2H3.25A2.25 2.25 0 0 0 1 4.25ZM1 7.25a3.733 3.733 0 0 1 2.25-.75h13.5c.844 0 1.623.279 2.25.75A2.25 2.25 0 0 0 16.75 5H3.25A2.25 2.25 0 0 0 1 7.25ZM7 8a1 1 0 0 1 1 1 2 2 0 1 0 4 0 1 1 0 0 1 1-1h3.75A2.25 2.25 0 0 1 19 10.25v5.5A2.25 2.25 0 0 1 16.75 18H3.25A2.25 2.25 0 0 1 1 15.75v-5.5A2.25 2.25 0 0 1 3.25 8H7Z" />
+                    </svg>
                     <span data-sidebar-label class="flex-1">Transaksi</span>
                     <svg class="size-3 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
                 <div class="ml-3 mt-1 space-y-0.5 border-l border-admin-line pl-3">
-                    <a href="{{ route('admin.rentals.index') }}" data-sidebar-link data-searchable="Data Penyewaan" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.rentals.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.rentals.*')])>
+                    <a href="{{ route('admin.rentals.index') }}" data-sidebar-link data-searchable="Data Penyewaan" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.rentals.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.rentals.*')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4m8-4v4M3 10h18"/></svg>
                         <span data-sidebar-label>Data Penyewaan</span>
                     </a>
-                    <a href="{{ route('admin.payments.index') }}" data-sidebar-link data-searchable="Pembayaran" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.payments.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.payments.*')])>
+                    <a href="{{ route('admin.payments.index') }}" data-sidebar-link data-searchable="Pembayaran" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.payments.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.payments.*')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg>
                         <span data-sidebar-label>Pembayaran</span>
                     </a>
-                    <a href="{{ route('admin.reports.index') }}" data-sidebar-link data-searchable="Laporan" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-admin-blue/10 font-medium text-admin-blue ring-1 ring-inset ring-admin-blue/15' => request()->routeIs('admin.reports.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.reports.*')])>
+                    <a href="{{ route('admin.reports.index') }}" data-sidebar-link data-searchable="Laporan" @class(['flex min-h-9 items-center gap-3 rounded-admin-control px-3 text-sm transition', 'bg-[#D0F0C0] font-medium text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs('admin.reports.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.reports.*')])>
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-6"/></svg>
                         <span data-sidebar-label>Laporan</span>
                     </a>
@@ -125,7 +106,9 @@
 
             <details data-sidebar-group open class="group pt-4">
                 <summary class="flex min-h-9 cursor-pointer list-none items-center gap-3 rounded-admin-control px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted transition hover:bg-admin-page hover:text-admin-ink">
-                    <svg class="size-[18px] shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64"/><circle cx="12" cy="12" r="4"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+                        <path fill-rule="evenodd" d="M8.34 1.804A1 1 0 0 1 9.32 1h1.36a1 1 0 0 1 .98.804l.295 1.473c.497.144.971.342 1.416.587l1.25-.834a1 1 0 0 1 1.262.125l.962.962a1 1 0 0 1 .125 1.262l-.834 1.25c.245.445.443.919.587 1.416l1.473.294a1 1 0 0 1 .804.98v1.361a1 1 0 0 1-.804.98l-1.473.295a6.95 6.95 0 0 1-.587 1.416l.834 1.25a1 1 0 0 1-.125 1.262l-.962.962a1 1 0 0 1-1.262.125l-1.25-.834a6.953 6.953 0 0 1-1.416.587l-.294 1.473a1 1 0 0 1-.98.804H9.32a1 1 0 0 1-.98-.804l-.295-1.473a6.957 6.957 0 0 1-1.416-.587l-1.25.834a1 1 0 0 1-1.262-.125l-.962-.962a1 1 0 0 1-.125-1.262l.834-1.25a6.957 6.957 0 0 1-.587-1.416l-1.473-.294A1 1 0 0 1 1 10.68V9.32a1 1 0 0 1 .804-.98l1.473-.295c.144-.497.342-.971.587-1.416l-.834-1.25a1 1 0 0 1 .125-1.262l.962-.962A1 1 0 0 1 5.38 3.03l1.25.834a6.957 6.957 0 0 1 1.416-.587l.294-1.473ZM13 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" clip-rule="evenodd" />
+                    </svg>
                     <span data-sidebar-label class="flex-1">Sistem</span>
                     <svg class="size-3 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
@@ -142,7 +125,7 @@
                 </div>
             </details>
         @else
-            <a href="{{ route('supervisor.payments.index') }}" data-sidebar-link data-searchable="Verifikasi Pembayaran" class="flex min-h-10 items-center gap-3 rounded-admin-control bg-admin-blue/10 px-3 text-sm font-semibold text-admin-blue ring-1 ring-inset ring-admin-blue/15">
+            <a href="{{ route('supervisor.payments.index') }}" data-sidebar-link data-searchable="Verifikasi Pembayaran" class="flex min-h-10 items-center gap-3 rounded-admin-control bg-[#D0F0C0] px-3 text-sm font-semibold text-admin-ink ring-1 ring-inset ring-[#D0F0C0]">
                 <svg class="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg>
                 <span data-sidebar-label>Verifikasi Pembayaran</span>
             </a>
