@@ -10,7 +10,7 @@
                     <h2 class="text-sm font-semibold text-admin-ink">Sebaran lokasi petani</h2>
                     <p class="mt-1 text-xs text-admin-muted">Lokasi berdasarkan koordinat yang tersimpan di profil akun.</p>
                 </div>
-                <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-admin-blue">
+                <span class="inline-flex items-center gap-2 rounded-full bg-admin-blue/25 px-2.5 py-1 text-[11px] font-medium text-admin-ink">
                     <span class="size-1.5 rounded-full bg-admin-blue" aria-hidden="true"></span>
                     <?php echo e(number_format($mappedFarmerCount, 0, ',', '.')); ?> titik
                 </span>
@@ -38,7 +38,7 @@
                     <article class="rounded-admin-control border border-admin-line bg-white p-4 transition hover:border-slate-300">
                         <div class="flex items-start justify-between gap-3">
                             <h3 class="text-sm font-medium text-admin-ink"><?php echo e($village->desa ?: 'Desa belum diisi'); ?></h3>
-                            <span class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-admin-blue"><?php echo e(number_format($village->farmer_count, 0, ',', '.')); ?></span>
+                            <span class="rounded-full bg-admin-blue/25 px-2 py-0.5 text-xs font-medium text-admin-ink"><?php echo e(number_format($village->farmer_count, 0, ',', '.')); ?></span>
                         </div>
                         <div class="mt-3 flex items-center gap-3 text-[11px]">
                             <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="size-1.5 rounded-full bg-emerald-500"></span><?php echo e(number_format($village->active_count, 0, ',', '.')); ?> aktif</span>

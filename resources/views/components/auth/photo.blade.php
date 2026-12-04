@@ -10,7 +10,7 @@
     $tones = [
         'green' => '#d6e3b8,#7a9a47',
         'gold'  => '#f1e0a4,#c99a3f',
-        'sky'   => '#d4e6ee,#6aa0b8',
+        'sky'   => '#eaf5e4,#b9dda9',
         'earth' => '#e3cfae,#8a6a3a',
     ];
     $gradient = $tones[$tone] ?? $tones['green'];

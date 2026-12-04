@@ -1,10 +1,5 @@
 @extends('layouts.admin')
 
-@section('title', 'Pembayaran — SIMPEC-H')
-@section('eyebrow', 'Pemantauan transaksi')
-@section('heading', 'Pembayaran')
-@section('description', 'Pantau status pembayaran penyewaan berdasarkan data yang tercatat. Status gagal dan kedaluwarsa hanya muncul jika tersedia di data pembayaran.')
-
 @section('content')
     @php
         $paymentStatuses = [

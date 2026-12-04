@@ -54,8 +54,7 @@
                     </div>
                 @endif
 
-                <div @class(['mb-3' => request()->routeIs('admin.dashboard'), 'mb-6' => ! request()->routeIs('admin.dashboard')])>
-                    <p @class(['text-[11px] font-semibold uppercase tracking-[0.14em] text-admin-blue', 'sr-only' => request()->routeIs('admin.dashboard')])>@yield('eyebrow', 'SIMPEC-H')</p>
+                <div @class(['mb-0' => request()->routeIs('admin.dashboard'),' ' => ! request()->routeIs('admin.dashboard')])>
                     <h1 @class(['mt-1 font-semibold tracking-tight text-admin-ink', 'sr-only' => request()->routeIs('admin.dashboard'), 'text-2xl sm:text-3xl' => ! request()->routeIs('admin.dashboard')])>@yield('heading')</h1>
                     @hasSection('description')
                         <p @class(['mt-2 max-w-3xl text-sm leading-6 text-admin-muted', 'sr-only' => request()->routeIs('admin.dashboard')])>@yield('description')</p>

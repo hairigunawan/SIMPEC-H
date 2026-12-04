@@ -1,12 +1,7 @@
-<?php $__env->startSection('title', 'Data Alat — SIMPEC-H'); ?>
-<?php $__env->startSection('eyebrow', 'Inventaris'); ?>
-<?php $__env->startSection('heading', 'Manajemen alat'); ?>
-<?php $__env->startSection('description', 'Catat alat Combine Harvester dan ubah status ketersediaannya. Alat yang sedang dipakai dalam data penyewaan tetap dipertahankan sebagai riwayat.'); ?>
-
 <?php $__env->startSection('content'); ?>
     <section class="mb-5 overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface" aria-labelledby="new-machine-heading">
         <header class="flex items-start gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-6">
-            <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-blue-50 text-admin-blue">
+            <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-admin-blue/25 text-admin-ink">
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3m4 0 2-3h2l2 3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
             </span>
             <div>
@@ -80,12 +75,6 @@ if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
             </label>
-            <div class="flex items-end sm:col-span-2 xl:col-span-1">
-                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-white transition hover:bg-[#1765cc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-                    Tambah alat
-                </button>
-            </div>
         </form>
     </section>
 
@@ -95,7 +84,7 @@ unset($__errorArgs, $__bag); ?>
                 <h2 class="text-sm font-semibold text-admin-ink">Inventaris alat</h2>
                 <p class="mt-1 text-xs text-admin-muted">Perbarui informasi atau status untuk setiap aset.</p>
             </div>
-            <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-admin-blue"><?php echo e(number_format($machines->total(), 0, ',', '.')); ?> aset</span>
+            <span class="rounded-full bg-admin-blue/25 px-2.5 py-1 text-[11px] font-medium text-admin-ink"><?php echo e(number_format($machines->total(), 0, ',', '.')); ?> aset</span>
         </header>
         <?php $__empty_1 = true; $__currentLoopData = $machines; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $machine): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
             <form method="POST" action="<?php echo e(route('admin.machines.update', $machine)); ?>" class="overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface transition hover:border-slate-300">
@@ -103,7 +92,7 @@ unset($__errorArgs, $__bag); ?>
                 <?php echo method_field('PUT'); ?>
                 <header class="flex flex-wrap items-center justify-between gap-3 border-b border-admin-line bg-white px-5 py-4">
                     <div class="flex min-w-0 items-center gap-3">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-admin-control bg-blue-50 text-admin-blue">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-admin-control bg-admin-blue/25 text-admin-ink">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
                         </span>
                         <div class="min-w-0">
@@ -111,7 +100,7 @@ unset($__errorArgs, $__bag); ?>
                             <p class="mt-0.5 truncate text-xs text-admin-muted"><?php echo e($machine->asset_code); ?><?php echo e($machine->model ? ' · '.$machine->model : ''); ?></p>
                         </div>
                     </div>
-                    <button type="submit" class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-admin-control px-3 text-xs font-medium text-admin-blue transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+                    <button type="submit" class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-admin-control px-3 text-xs font-medium text-admin-ink transition hover:bg-admin-blue/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
                         <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
                         Simpan perubahan
                     </button>

@@ -22,7 +22,7 @@
                 'label' => 'Menunggu Pembayaran',
                 'count' => $metrics['pending_payments'],
                 'previous' => $previousMetrics['pending_payments'],
-                'gradient' => 'from-sky-100 via-sky-50 to-white',
+                'gradient' => 'from-admin-blue/40 via-admin-blue/20 to-white',
                 'bar' => 'bg-admin-blue',
             ],
             [
@@ -230,10 +230,6 @@
                 <button type="submit" class="inline-flex min-h-10 items-center justify-center rounded-admin-control border border-admin-line px-3 text-xs font-medium text-slate-700 transition hover:bg-admin-page">Cari</button>
             </form>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="<?php echo e(route('admin.rentals.create')); ?>" class="inline-flex min-h-9 items-center gap-1.5 rounded-admin-control border border-admin-line px-3 text-xs font-medium text-slate-700 transition hover:bg-admin-page">
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-                    Catat Panen
-                </a>
                 <a href="<?php echo e(route('admin.reports.export', ['year' => $year])); ?>" class="inline-flex min-h-9 items-center gap-1.5 rounded-admin-control border border-admin-line px-3 text-xs font-medium text-slate-700 transition hover:bg-admin-page">
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
                     Export Lunas

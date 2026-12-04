@@ -8,6 +8,9 @@ const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const sidebarCollapse = document.querySelector('[data-sidebar-collapse]');
 const sidebarSearch = document.querySelector('[data-sidebar-nav-search]');
 const seasonYearSelect = document.querySelector('[data-season-year]');
+const notificationsToggle = document.querySelector('[data-notifications-toggle]');
+const notificationsDialog = document.querySelector('[data-notifications-dialog]');
+const notificationsClose = document.querySelector('[data-notifications-close]');
 
 function setSidebarOpen(isOpen) {
     if (!(adminSidebar instanceof HTMLElement) || !(sidebarOverlay instanceof HTMLElement)) {
@@ -71,6 +74,29 @@ adminSidebar?.querySelectorAll('nav a').forEach((link) => {
 seasonYearSelect?.addEventListener('change', () => {
     seasonYearSelect.closest('form')?.requestSubmit();
 });
+
+if (notificationsToggle instanceof HTMLButtonElement && notificationsDialog instanceof HTMLDialogElement) {
+    notificationsToggle.addEventListener('click', () => {
+        notificationsDialog.showModal();
+    });
+
+    notificationsClose?.addEventListener('click', () => {
+        notificationsDialog.close();
+    });
+
+    notificationsDialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            notificationsDialog.close();
+        }
+    });
+
+    notificationsDialog.addEventListener('click', (event) => {
+        if (event.target === notificationsDialog) {
+            notificationsDialog.close();
+        }
+    });
+}
 
 const selectAllCheckbox = document.querySelector('[data-select-all]');
 const rentalSelectionCheckboxes = Array.from(document.querySelectorAll('[data-row-checkbox]'));

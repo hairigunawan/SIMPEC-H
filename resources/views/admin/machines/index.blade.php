@@ -1,14 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Alat — SIMPEC-H')
-@section('eyebrow', 'Inventaris')
-@section('heading', 'Manajemen alat')
-@section('description', 'Catat alat Combine Harvester dan ubah status ketersediaannya. Alat yang sedang dipakai dalam data penyewaan tetap dipertahankan sebagai riwayat.')
-
 @section('content')
     <section class="mb-5 overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface" aria-labelledby="new-machine-heading">
         <header class="flex items-start gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-6">
-            <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-blue-50 text-admin-blue">
+            <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-admin-blue/25 text-admin-ink">
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3m4 0 2-3h2l2 3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
             </span>
             <div>
@@ -47,12 +42,6 @@
                 <textarea name="notes" rows="2" maxlength="5000" placeholder="Tambahkan catatan kondisi atau informasi alat (opsional)" class="min-h-20 resize-y rounded-admin-control border border-admin-line bg-white px-3.5 py-3 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">{{ old('notes') }}</textarea>
                 @error('notes')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
-            <div class="flex items-end sm:col-span-2 xl:col-span-1">
-                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-white transition hover:bg-[#1765cc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-                    Tambah alat
-                </button>
-            </div>
         </form>
     </section>
 
@@ -62,7 +51,7 @@
                 <h2 class="text-sm font-semibold text-admin-ink">Inventaris alat</h2>
                 <p class="mt-1 text-xs text-admin-muted">Perbarui informasi atau status untuk setiap aset.</p>
             </div>
-            <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-admin-blue">{{ number_format($machines->total(), 0, ',', '.') }} aset</span>
+            <span class="rounded-full bg-admin-blue/25 px-2.5 py-1 text-[11px] font-medium text-admin-ink">{{ number_format($machines->total(), 0, ',', '.') }} aset</span>
         </header>
         @forelse ($machines as $machine)
             <form method="POST" action="{{ route('admin.machines.update', $machine) }}" class="overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface transition hover:border-slate-300">
@@ -70,7 +59,7 @@
                 @method('PUT')
                 <header class="flex flex-wrap items-center justify-between gap-3 border-b border-admin-line bg-white px-5 py-4">
                     <div class="flex min-w-0 items-center gap-3">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-admin-control bg-blue-50 text-admin-blue">
+                        <span class="grid size-9 shrink-0 place-items-center rounded-admin-control bg-admin-blue/25 text-admin-ink">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
                         </span>
                         <div class="min-w-0">
@@ -78,7 +67,7 @@
                             <p class="mt-0.5 truncate text-xs text-admin-muted">{{ $machine->asset_code }}{{ $machine->model ? ' · '.$machine->model : '' }}</p>
                         </div>
                     </div>
-                    <button type="submit" class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-admin-control px-3 text-xs font-medium text-admin-blue transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+                    <button type="submit" class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-admin-control px-3 text-xs font-medium text-admin-ink transition hover:bg-admin-blue/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
                         <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
                         Simpan perubahan
                     </button>

@@ -87,8 +87,7 @@
                     </div>
                 <?php endif; ?>
 
-                <div class="<?php echo \Illuminate\Support\Arr::toCssClasses(['mb-3' => request()->routeIs('admin.dashboard'), 'mb-6' => ! request()->routeIs('admin.dashboard')]); ?>">
-                    <p class="<?php echo \Illuminate\Support\Arr::toCssClasses(['text-[11px] font-semibold uppercase tracking-[0.14em] text-admin-blue', 'sr-only' => request()->routeIs('admin.dashboard')]); ?>"><?php echo $__env->yieldContent('eyebrow', 'SIMPEC-H'); ?></p>
+                <div class="<?php echo \Illuminate\Support\Arr::toCssClasses(['mb-0' => request()->routeIs('admin.dashboard'),' ' => ! request()->routeIs('admin.dashboard')]); ?>">
                     <h1 class="<?php echo \Illuminate\Support\Arr::toCssClasses(['mt-1 font-semibold tracking-tight text-admin-ink', 'sr-only' => request()->routeIs('admin.dashboard'), 'text-2xl sm:text-3xl' => ! request()->routeIs('admin.dashboard')]); ?>"><?php echo $__env->yieldContent('heading'); ?></h1>
                     <?php if (! empty(trim($__env->yieldContent('description')))): ?>
                         <p class="<?php echo \Illuminate\Support\Arr::toCssClasses(['mt-2 max-w-3xl text-sm leading-6 text-admin-muted', 'sr-only' => request()->routeIs('admin.dashboard')]); ?>"><?php echo $__env->yieldContent('description'); ?></p>
