@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Machine;
 use App\Models\Rental;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
@@ -16,42 +18,172 @@ class AdminDashboardController extends Controller
 
         abort_unless($admin instanceof User, 403);
 
-        $currentYear = now()->year;
-        $chart = collect(range($currentYear - 4, $currentYear))
-            ->map(function (int $year): array {
-                $start = sprintf('%d-01-01', $year);
-                $end = sprintf('%d-12-31', $year);
-                $rentals = Rental::query()
-                    ->whereBetween('harvest_date', [$start, $end])
-                    ->count();
-
-                return [
-                    'year' => $year,
-                    'rental_count' => $rentals,
-                ];
-            });
-        $maximumRentals = max(1, (int) $chart->max('rental_count'));
-
-        $chart = $chart->map(fn (array $year): array => [
-            ...$year,
-            'bar_width' => round(($year['rental_count'] / $maximumRentals) * 100, 1),
+        $filters = $request->validate([
+            'year' => ['nullable', 'integer', 'between:2000,'.now()->year],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
+        $year = (int) ($filters['year'] ?? now()->year);
+        $periodStart = Carbon::create($year, 1, 1)->startOfDay();
+        $periodEnd = $year === now()->year
+            ? now()->endOfDay()
+            : $periodStart->copy()->endOfYear();
+        $previousPeriodStart = $periodStart->copy()->subYear();
+        $previousPeriodEnd = $previousPeriodStart->copy()->endOfYear();
+
+        $metrics = $this->periodMetrics($periodStart, $periodEnd);
+        $previousMetrics = $this->periodMetrics($previousPeriodStart, $previousPeriodEnd);
+        $chartData = $this->dailyHarvestData($periodStart, $periodEnd);
+        $search = trim($filters['search'] ?? '');
+        $numericSearch = preg_match('/^(?:SWH-)?0*(\d+)$/i', $search, $matches) === 1
+            ? (int) $matches[1]
+            : null;
+
+        $recentRentals = Rental::query()
+            ->with('farmer')
+            ->whereBetween('harvest_date', [$periodStart->toDateString(), $periodEnd->toDateString()])
+            ->when($search !== '', function (Builder $query) use ($numericSearch, $search): void {
+                $query->where(function (Builder $query) use ($numericSearch, $search): void {
+                    $query->where('village', 'like', '%'.$search.'%')
+                        ->orWhereHas('farmer', fn (Builder $farmerQuery) => $farmerQuery
+                            ->where('nama_lengkap', 'like', '%'.$search.'%')
+                            ->orWhere('desa', 'like', '%'.$search.'%'));
+
+                    if ($numericSearch !== null) {
+                        $query->orWhere('id', $numericSearch);
+                    }
+                });
+            })
+            ->latest('harvest_date')
+            ->latest('id')
+            ->limit(10)
+            ->get();
 
         return view('dashboard.admin', [
             'admin' => $admin,
-            'metrics' => [
-                'farmers' => User::query()->where('role', User::ROLE_FARMER)->count(),
-                'staff' => User::query()->whereIn('role', [
-                    User::ROLE_SUPERVISOR,
-                    User::ROLE_OPERATOR,
-                    User::ROLE_HELPER,
-                ])->count(),
-                'income' => Rental::query()
-                    ->where('payment_status', Rental::PAYMENT_PAID)
-                    ->sum('total_amount'),
-                'machines' => Machine::query()->count(),
+            'year' => $year,
+            'yearOptions' => range(now()->year, 2000),
+            'periodLabel' => $periodStart->locale('id')->translatedFormat('j M Y')
+                .' – '.$periodEnd->locale('id')->translatedFormat('j M Y'),
+            'metrics' => $metrics,
+            'previousMetrics' => $previousMetrics,
+            'kpis' => [
+                'transactions' => $this->comparison(
+                    $metrics['transactions'],
+                    $previousMetrics['transactions'],
+                    'transaksi',
+                ),
+                'bags' => $this->comparison($metrics['bags'], $previousMetrics['bags'], 'karung'),
+                'pending_payments' => $this->comparison(
+                    $metrics['pending_payments'],
+                    $previousMetrics['pending_payments'],
+                    'pembayaran',
+                    lowerIsBetter: true,
+                ),
+                'paid_payments' => $this->comparison(
+                    $metrics['paid_payments'],
+                    $previousMetrics['paid_payments'],
+                    'pembayaran',
+                ),
+                'cash_balance' => [
+                    'value' => 'Belum tersedia',
+                    'change' => null,
+                    'comparison' => 'Data saldo kas dan pengeluaran belum dicatat',
+                    'trend' => 'neutral',
+                    'footer_note' => 'Perlu pencatatan kas desa',
+                ],
             ],
-            'chart' => $chart,
+            'chartData' => $chartData,
+            'recentRentals' => $recentRentals,
+            'search' => $search,
         ]);
+    }
+
+    /**
+     * @return array{
+     *     transactions: int,
+     *     bags: int,
+     *     pending_payments: int,
+     *     paid_payments: int,
+     *     failed_or_expired: int
+     * }
+     */
+    private function periodMetrics(Carbon $start, Carbon $end): array
+    {
+        $metrics = Rental::query()
+            ->whereBetween('harvest_date', [$start->toDateString(), $end->toDateString()])
+            ->selectRaw(
+                'COUNT(*) AS transactions,
+                COALESCE(SUM(bag_count), 0) AS bags,
+                COALESCE(SUM(CASE WHEN payment_status = ? THEN 1 ELSE 0 END), 0) AS pending_payments,
+                COALESCE(SUM(CASE WHEN payment_status = ? THEN 1 ELSE 0 END), 0) AS paid_payments,
+                COALESCE(SUM(CASE WHEN payment_status IN (?, ?) THEN 1 ELSE 0 END), 0) AS failed_or_expired',
+                [
+                    Rental::PAYMENT_UNPAID,
+                    Rental::PAYMENT_PAID,
+                    Rental::PAYMENT_FAILED,
+                    Rental::PAYMENT_EXPIRED,
+                ],
+            )
+            ->first();
+
+        return [
+            'transactions' => (int) $metrics->transactions,
+            'bags' => (int) $metrics->bags,
+            'pending_payments' => (int) $metrics->pending_payments,
+            'paid_payments' => (int) $metrics->paid_payments,
+            'failed_or_expired' => (int) $metrics->failed_or_expired,
+        ];
+    }
+
+    /**
+     * @return array<int, array{date: string, bags: int, transactions: int, total_amount: int}>
+     */
+    private function dailyHarvestData(Carbon $start, Carbon $end): array
+    {
+        $dailyTotals = Rental::query()
+            ->whereBetween('harvest_date', [$start->toDateString(), $end->toDateString()])
+            ->select('harvest_date')
+            ->selectRaw('COUNT(*) AS transactions, COALESCE(SUM(bag_count), 0) AS bags, COALESCE(SUM(total_amount), 0) AS total_amount')
+            ->groupBy('harvest_date')
+            ->get()
+            ->keyBy(fn (Rental $rental): string => $rental->harvest_date->toDateString());
+
+        return collect(CarbonPeriod::create($start, '1 day', $end))
+            ->map(function (Carbon $date) use ($dailyTotals): array {
+                $totals = $dailyTotals->get($date->toDateString());
+
+                return [
+                    'date' => $date->copy()->locale('id')->translatedFormat('j M Y'),
+                    'bags' => (int) ($totals->bags ?? 0),
+                    'transactions' => (int) ($totals->transactions ?? 0),
+                    'total_amount' => (int) ($totals->total_amount ?? 0),
+                ];
+            })
+            ->all();
+    }
+
+    /**
+     * @return array{value: string, change: ?string, comparison: string, trend: string, footer_note: string}
+     */
+    private function comparison(int $current, int $previous, string $unit, bool $lowerIsBetter = false): array
+    {
+        $difference = $current - $previous;
+        $percentage = $previous === 0
+            ? null
+            : round(($difference / $previous) * 100, 1);
+        $isImproved = $lowerIsBetter ? $difference < 0 : $difference > 0;
+        $trend = $difference === 0
+            ? 'neutral'
+            : ($isImproved ? 'up' : 'down');
+
+        return [
+            'value' => number_format($current, 0, ',', '.'),
+            'change' => $percentage === null
+                ? null
+                : (($percentage > 0 ? '+' : '').number_format($percentage, 1, ',', '.').'%'),
+            'comparison' => number_format(abs($difference), 0, ',', '.').' '.$unit,
+            'trend' => $trend,
+            'footer_note' => 'dari periode sebelumnya',
+        ];
     }
 }

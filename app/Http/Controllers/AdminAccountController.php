@@ -20,14 +20,31 @@ class AdminAccountController extends Controller
         User::ROLE_FARMER => 'Petani',
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'group' => ['nullable', Rule::in(['staff', 'farmers'])],
+        ]);
+        $group = $filters['group'] ?? '';
+        $accounts = User::query()->whereIn('role', array_keys(self::MANAGED_ROLES));
+
+        if ($group === 'staff') {
+            $accounts->whereIn('role', [
+                User::ROLE_SUPERVISOR,
+                User::ROLE_OPERATOR,
+                User::ROLE_HELPER,
+            ]);
+        } elseif ($group === 'farmers') {
+            $accounts->where('role', User::ROLE_FARMER);
+        }
+
         return view('admin.accounts.index', [
-            'accounts' => User::query()
-                ->whereIn('role', array_keys(self::MANAGED_ROLES))
+            'accounts' => $accounts
                 ->orderBy('role')
                 ->orderBy('nama_lengkap')
-                ->paginate(20),
+                ->paginate(20)
+                ->withQueryString(),
+            'group' => $group,
         ]);
     }
 

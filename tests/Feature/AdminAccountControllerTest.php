@@ -86,4 +86,28 @@ class AdminAccountControllerTest extends TestCase
             ->assertSee('Petani Tampil')
             ->assertSee('Operator Tampil');
     }
+
+    public function test_admin_account_list_can_be_filtered_to_staff_or_farmers(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Petani Tampil',
+        ]);
+        User::factory()->create([
+            'role' => User::ROLE_OPERATOR,
+            'nama_lengkap' => 'Operator Tampil',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.index', ['group' => 'staff']))
+            ->assertOk()
+            ->assertSee('Operator Tampil')
+            ->assertDontSee('Petani Tampil');
+
+        $this->get(route('admin.accounts.index', ['group' => 'farmers']))
+            ->assertOk()
+            ->assertSee('Petani Tampil')
+            ->assertDontSee('Operator Tampil');
+    }
 }

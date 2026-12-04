@@ -16,6 +16,10 @@ class Rental extends Model
 
     public const PAYMENT_PAID = 'paid';
 
+    public const PAYMENT_FAILED = 'failed';
+
+    public const PAYMENT_EXPIRED = 'expired';
+
     protected $fillable = [
         'farmer_id',
         'village_tariff_id',

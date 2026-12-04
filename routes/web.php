@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminAccountController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminMachineController;
+use App\Http\Controllers\AdminPaymentController;
 use App\Http\Controllers\AdminRegionController;
 use App\Http\Controllers\AdminRentalController;
 use App\Http\Controllers\AdminReportController;
@@ -47,6 +48,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/rentals/create', [AdminRentalController::class, 'create'])->name('rentals.create');
         Route::post('/rentals', [AdminRentalController::class, 'store'])->name('rentals.store');
         Route::get('/rentals', [AdminRentalController::class, 'index'])->name('rentals.index');
+        Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');

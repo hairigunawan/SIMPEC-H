@@ -6,80 +6,101 @@
 @section('description', 'Isi data akun sesuai perannya. Koordinat bersifat opsional dan hanya digunakan untuk menampilkan petani di peta admin.')
 
 @section('content')
-    <form method="POST" action="{{ $isEditing ? route('admin.accounts.update', $account) : route('admin.accounts.store') }}" class="grid gap-6 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-8">
+    <form method="POST" action="{{ $isEditing ? route('admin.accounts.update', $account) : route('admin.accounts.store') }}" class="overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface">
         @csrf
         @if ($isEditing)
             @method('PUT')
         @endif
 
-        <div class="grid gap-5 md:grid-cols-2">
-            <label class="grid gap-2 text-sm font-medium text-ink">
+        <header class="flex items-start gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-7">
+            <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-blue-50 text-admin-blue">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+            </span>
+            <div>
+                <h2 class="text-sm font-semibold text-admin-ink">{{ $isEditing ? 'Informasi akun' : 'Informasi akun baru' }}</h2>
+                <p class="mt-1 text-xs leading-5 text-admin-muted">Lengkapi identitas dan akses pengguna. Isian bertanda wajib harus diisi.</p>
+            </div>
+        </header>
+
+        <div class="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2 sm:p-7">
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Nama lengkap
-                <input name="nama_lengkap" value="{{ old('nama_lengkap', $account->nama_lengkap) }}" required maxlength="255" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('nama_lengkap')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
+                <input name="nama_lengkap" value="{{ old('nama_lengkap', $account->nama_lengkap) }}" required maxlength="255" placeholder="Contoh: Budi Santoso" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('nama_lengkap')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Peran
-                <select name="role" required class="min-h-11 rounded-xl border border-line bg-white px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
+                <select name="role" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                     @foreach ($roles as $value => $label)
                         <option value="{{ $value }}" @selected(old('role', $account->role) === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
-                @error('role')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
+                @error('role')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
-                Email <span class="font-normal text-muted">(wajib untuk staf)</span>
-                <input type="email" name="email" value="{{ old('email', $account->email) }}" maxlength="254" autocomplete="email" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('email')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Email <span class="font-normal text-admin-muted">(wajib untuk staf)</span>
+                <input type="email" name="email" value="{{ old('email', $account->email) }}" maxlength="254" autocomplete="email" placeholder="nama@email.com" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('email')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Nomor HP
-                <input name="no_hp" value="{{ old('no_hp', $account->no_hp) }}" required maxlength="15" autocomplete="tel" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('no_hp')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
+                <input name="no_hp" value="{{ old('no_hp', $account->no_hp) }}" required maxlength="15" autocomplete="tel" placeholder="08xx xxxx xxxx" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('no_hp')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
-                NIK <span class="font-normal text-muted">(wajib untuk petani)</span>
-                <input name="nik" value="{{ old('nik', $account->nik) }}" inputmode="numeric" maxlength="16" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('nik')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
-            </label>
+            <div class="sm:col-span-2">
+                <div class="mb-4 border-t border-admin-line pt-5">
+                    <h3 class="text-sm font-medium text-admin-ink">Profil petani</h3>
+                    <p class="mt-1 text-xs text-admin-muted">Data ini digunakan untuk mengelompokkan petani dan menampilkan lokasi pada peta.</p>
+                </div>
+                <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        NIK <span class="font-normal text-admin-muted">(wajib untuk petani)</span>
+                        <input name="nik" value="{{ old('nik', $account->nik) }}" inputmode="numeric" maxlength="16" placeholder="16 digit NIK" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        @error('nik')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
-                Desa <span class="font-normal text-muted">(wajib untuk petani)</span>
-                <select name="desa" class="min-h-11 rounded-xl border border-line bg-white px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                    <option value="">Pilih desa</option>
-                    @foreach ($villages as $village)
-                        <option value="{{ $village }}" @selected(old('desa', $account->desa) === $village)>{{ $village }}</option>
-                    @endforeach
-                </select>
-                @error('desa')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
-            </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Desa <span class="font-normal text-admin-muted">(wajib untuk petani)</span>
+                        <select name="desa" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                            <option value="">Pilih desa</option>
+                            @foreach ($villages as $village)
+                                <option value="{{ $village }}" @selected(old('desa', $account->desa) === $village)>{{ $village }}</option>
+                            @endforeach
+                        </select>
+                        @error('desa')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
-                Latitude <span class="font-normal text-muted">(opsional)</span>
-                <input type="number" name="latitude" value="{{ old('latitude', $account->latitude) }}" step="any" min="-90" max="90" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('latitude')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
-            </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Latitude <span class="font-normal text-admin-muted">(opsional)</span>
+                        <input type="number" name="latitude" value="{{ old('latitude', $account->latitude) }}" step="any" min="-90" max="90" placeholder="-3.1234567" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        @error('latitude')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    </label>
 
-            <label class="grid gap-2 text-sm font-medium text-ink">
-                Longitude <span class="font-normal text-muted">(opsional)</span>
-                <input type="number" name="longitude" value="{{ old('longitude', $account->longitude) }}" step="any" min="-180" max="180" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('longitude')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
-            </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Longitude <span class="font-normal text-admin-muted">(opsional)</span>
+                        <input type="number" name="longitude" value="{{ old('longitude', $account->longitude) }}" step="any" min="-180" max="180" placeholder="114.1234567" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        @error('longitude')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    </label>
+                </div>
+            </div>
 
-            <label class="grid gap-2 text-sm font-medium text-ink md:col-span-2">
+            <label class="grid gap-2 border-t border-admin-line pt-5 text-sm font-medium text-admin-ink sm:col-span-2">
                 Password {{ $isEditing ? '(kosongkan jika tidak ingin mengganti)' : '' }}
-                <input type="password" name="password" @required(! $isEditing) minlength="8" autocomplete="new-password" class="min-h-11 rounded-xl border border-line px-4 font-normal focus:border-forest focus:outline-none focus:ring-1 focus:ring-forest">
-                @error('password')<span class="text-xs text-red-700">{{ $message }}</span>@enderror
+                <input type="password" name="password" @required(! $isEditing) minlength="8" autocomplete="new-password" placeholder="{{ $isEditing ? 'Tidak diubah jika dikosongkan' : 'Minimal 8 karakter' }}" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('password')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
         </div>
 
-        <div class="flex flex-wrap gap-3 border-t border-line pt-5">
-            <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest/90">{{ $isEditing ? 'Simpan perubahan' : 'Buat akun' }}</button>
-            <a href="{{ route('admin.accounts.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 text-sm font-semibold text-body hover:bg-paper">Batal</a>
-        </div>
+        <footer class="flex flex-wrap justify-end gap-3 border-t border-admin-line bg-white px-5 py-4 sm:px-7">
+            <a href="{{ route('admin.accounts.index') }}" class="inline-flex min-h-10 items-center justify-center rounded-admin-control border border-admin-line bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">Batal</a>
+            <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-white transition hover:bg-[#1765cc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
+                {{ $isEditing ? 'Simpan perubahan' : 'Buat akun' }}
+            </button>
+        </footer>
     </form>
 @endsection
