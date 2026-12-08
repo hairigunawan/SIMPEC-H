@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminAccountController;
+use App\Http\Controllers\AdminActivityLogController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminMachineController;
@@ -12,9 +13,11 @@ use App\Http\Controllers\AdminTariffController;
 use App\Http\Controllers\FarmerAuthController;
 use App\Http\Controllers\FarmerDashboardController;
 use App\Http\Controllers\FarmerPasswordResetController;
+use App\Http\Controllers\FarmerPaymentController;
 use App\Http\Controllers\FarmerRegistrationController;
 use App\Http\Controllers\FonnteWebhookController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\SupervisorAuthController;
 use App\Http\Controllers\SupervisorPaymentController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +26,9 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 Route::post('/webhooks/whatsapp/fonnte/{secret}', [FonnteWebhookController::class, 'receive'])
     ->name('fonnte.webhook.receive');
+
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'receive'])
+    ->name('midtrans.webhook');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -51,6 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [AdminReportController::class, 'export'])->name('reports.export');
+        Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
     });
 });
@@ -103,3 +110,7 @@ Route::post('/logout', [FarmerAuthController::class, 'destroy'])
 Route::get('/dashboard', [FarmerDashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
+
+Route::post('/dashboard/pembayaran/{rental}', [FarmerPaymentController::class, 'store'])
+    ->middleware('auth')
+    ->name('farmer.payments.pay');

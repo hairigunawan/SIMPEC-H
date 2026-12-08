@@ -35,6 +35,13 @@ class Rental extends Model
         'price_per_bag',
         'total_amount',
         'payment_status',
+        'midtrans_order_id',
+        'midtrans_transaction_id',
+        'midtrans_payment_type',
+        'midtrans_status',
+        'snap_token',
+        'snap_redirect_url',
+        'payment_expires_at',
         'paid_by',
         'paid_at',
         'notes',
@@ -46,6 +53,7 @@ class Rental extends Model
             'harvest_date' => 'date',
             'harvest_kg' => 'decimal:2',
             'paid_at' => 'datetime',
+            'payment_expires_at' => 'datetime',
         ];
     }
 

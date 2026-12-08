@@ -14,6 +14,14 @@ class FarmerDashboardController extends Controller
 
         abort_unless($farmer instanceof User && $farmer->role === 'petani' && $farmer->is_active, 403);
 
-        return view('dashboard.farmer', ['farmer' => $farmer]);
+        $rentals = $farmer->farmerRentals()
+            ->latest('harvest_date')
+            ->latest('id')
+            ->get();
+
+        return view('dashboard.farmer', [
+            'farmer' => $farmer,
+            'rentals' => $rentals,
+        ]);
     }
 }

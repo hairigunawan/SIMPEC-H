@@ -43,6 +43,21 @@ class AdminAuthTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_admin_login_is_rate_limited_after_five_failed_attempts_per_minute(): void
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->post(route('admin.login.store'), [
+                'email' => 'admin@example.test',
+                'password' => 'wrong-password',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'admin@example.test',
+            'password' => 'wrong-password',
+        ])->assertStatus(429);
+    }
+
     public function test_farmer_credentials_are_rejected_by_admin_login(): void
     {
         User::factory()->create([

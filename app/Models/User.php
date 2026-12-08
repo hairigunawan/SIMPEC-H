@@ -73,8 +73,8 @@ class User extends Authenticatable
             'no_hp_verified_at' => 'datetime',
             'wa_otp_consent_at' => 'datetime',
             'is_active' => 'boolean',
-            'latitude' => 'decimal:7',
-            'longitude' => 'decimal:7',
+            'latitude' => 'decimal:8',
+            'longitude' => 'decimal:8',
             'password' => 'hashed',
         ];
     }

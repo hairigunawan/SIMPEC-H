@@ -3,13 +3,13 @@
 <?php $__env->startSection('title', 'Verifikasi WhatsApp — SIMPEC-H'); ?>
 
 <?php $__env->startSection('content'); ?>
-    <section class="grid h-dvh place-items-center overflow-hidden bg-paper p-2 sm:p-3 lg:p-4">
-        <div class="mx-auto w-full max-w-lg rounded-3xl border border-line bg-white p-4 shadow-sm sm:p-8">
+    <section class="grid min-w-100% h-full place-items-center overflow-hidden bg-paper">
+        <div class="mx-auto w-full max-w-auto rounded-3xl border border-line bg-white shadow-sm">
             <a href="<?php echo e(route('register')); ?>" class="text-sm font-medium text-forest hover:underline">Kembali ke pendaftaran</a>
             <p class="section-label mt-5 sm:mt-7">Verifikasi nomor</p>
             <h1 class="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Masukkan kode OTP</h1>
             <p class="mt-2 text-sm leading-5 text-body sm:mt-3 sm:leading-6">
-                Kode 6 digit dikirim ke WhatsApp dengan nomor berakhiran <strong class="text-ink"><?php echo e($phoneSuffix); ?></strong>.
+                Kode 6 digit dikirim ke WhatsApp dengan nomor berakhiran<strong class="text-ink"><?php echo e($phoneSuffix); ?></strong>.
                 Kode berlaku selama 5 menit.
             </p>
 

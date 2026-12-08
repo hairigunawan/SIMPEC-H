@@ -1,0 +1,355 @@
+@startuml
+title 1. Aktivitas Login Admin
+
+|Admin|
+start
+:Membuka /admin/login;
+|Sistem|
+repeat
+  :Menampilkan form login;
+  |Admin|
+  :Mengisi email dan password;
+  |Sistem|
+  :POST /admin/login\n(batas 5 per menit per email/IP dan 20 per IP);
+  if (Batas login terlampaui?) then (Ya)
+    :Menampilkan respons 429\nAdmin menunggu sebelum mencoba lagi;
+  else (Tidak)
+    if (Input valid?) then (Ya)
+      :Mencari akun dengan role admin\nserta status aktif;
+      if (Akun ditemukan dan password cocok?) then (Ya)
+        :Mengesahkan login admin;
+      else (Tidak)
+        :Menampilkan error email atau password;
+      endif
+    else (Tidak)
+      :Menampilkan error validasi;
+    endif
+  endif
+repeat while (Login gagal?) is (Ya) not (Tidak)
+:Meregenerasi session;
+:Menggunakan opsi Ingat saya jika dicentang;
+:Redirect ke halaman tujuan\n(default /admin/dashboard);
+|Admin|
+:Melanjutkan ke dashboard;
+stop
+@enduml
+
+@startuml
+title 2. Aktivitas Dashboard dan Navigasi Admin
+
+|Admin|
+start
+:Membuka /admin/dashboard;
+|Sistem|
+if (Sesi valid dan gate access-admin lolos?) then (Ya)
+  :Memeriksa autentikasi dan izin\nRole harus admin dan akun aktif;
+  :Menampilkan KPI, perbandingan periode,\ngrafik dan penyewaan terbaru;
+  :Saldo kas ditandai belum tersedia;
+  |Admin|
+  if (Admin mengubah filter?) then (Ya)
+    :Memilih tahun atau mengisi pencarian;
+    |Sistem|
+    :Memuat dashboard sesuai filter;
+  else (Tidak)
+    |Admin|
+    :Melihat dashboard periode default;
+  endif
+  |Admin|
+  :Memilih menu akun, alat, wilayah,\ntarif, penyewaan, pembayaran atau laporan;
+  |Sistem|
+  :Membuka alur pada diagram modul terkait;
+  :Mengembalikan admin ke dashboard setelah modul selesai;
+  :Menu Sistem masih nonaktif\n(Log WhatsApp, Integrasi, Log Aktivitas);
+else (Tidak)
+  if (Sesi tidak terautentikasi?) then (Ya)
+    :Redirect ke /admin/login;
+  else (Tidak)
+    :Menolak akses dengan 403\nRole harus admin dan akun harus aktif;
+  endif
+endif
+stop
+@enduml
+
+@startuml
+title 3. Aktivitas Pengelolaan Akun Staf dan Petani
+
+|Admin|
+start
+:Memilih menu Akun;
+|Sistem|
+:GET /admin/accounts;
+:Menampilkan daftar akun;
+|Admin|
+:Memilih filter semua, staf atau petani;
+switch (Aksi akun)
+  case (Tambah akun)
+    |Admin|
+    :Membuka /admin/accounts/create;
+    :Mengisi data akun;
+    |Sistem|
+    :POST /admin/accounts;
+    :Memvalidasi identitas, peran, kontak,\nkeunikan email/HP/NIK dan data petani;
+    if (Data valid?) then (Ya)
+      :Membuat akun staf atau petani;
+      :Menyimpan koordinat jika diberikan;
+      :Redirect ke daftar akun dengan status berhasil;
+    else (Tidak)
+      :Mengembalikan form dengan error\nserta input sebelumnya;
+    endif
+
+  case (Ubah akun)
+    |Admin|
+    :Membuka form edit akun;
+    :Mengubah data akun;
+    |Sistem|
+    :PUT /admin/accounts/{account};
+    :Memastikan akun termasuk akun terkelola;
+    :Memvalidasi data dan keunikan;
+    if (Data valid?) then (Ya)
+      :Menyimpan perubahan akun;
+      :Mengubah password hanya jika kolom diisi;
+      :Menghapus data petani jika peran bukan petani;
+      :Redirect ke daftar akun dengan status berhasil;
+    else (Tidak)
+      :Mengembalikan form edit dengan error;
+    endif
+
+  case (Aktifkan atau blokir akun)
+    |Admin|
+    :Memilih tombol status akun;
+    |Sistem|
+    :PATCH /admin/accounts/{account}/status;
+    :Toggle status aktif akun terkelola;
+    :Redirect ke daftar akun;
+
+  case (Lihat daftar)
+    |Admin|
+    :Melihat daftar sesuai filter;
+endswitch
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 4. Aktivitas Pengelolaan Data Alat
+
+|Admin|
+start
+:Memilih menu Data Alat;
+|Sistem|
+:GET /admin/machines;
+:Menampilkan inventaris dan form tambah;
+switch (Aksi alat)
+  case (Tambah alat)
+    |Admin|
+    :Mengisi kode aset, nama, model,\nstatus dan catatan;
+    |Sistem|
+    :POST /admin/machines;
+    :Memvalidasi kode aset unik,\nnama, status dan panjang catatan;
+    if (Data valid?) then (Ya)
+      :Menyimpan alat baru;
+      :Redirect ke inventaris dengan status berhasil;
+    else (Tidak)
+      :Mengembalikan form dengan error\nserta input sebelumnya;
+    endif
+
+  case (Ubah alat)
+    |Admin|
+    :Mengubah data alat pada inventaris;
+    |Sistem|
+    :PUT /admin/machines/{machine};
+    :Memvalidasi kode aset, nama, status dan catatan;
+    if (Data valid?) then (Ya)
+      :Menyimpan perubahan alat;
+      :Redirect ke inventaris dengan status berhasil;
+    else (Tidak)
+      :Mengembalikan form dengan error validasi;
+    endif
+endswitch
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 5. Aktivitas Melihat Wilayah Layanan
+
+|Admin|
+start
+:Memilih menu Wilayah Layanan;
+|Sistem|
+:GET /admin/regions;
+:Mengambil ringkasan petani per desa;
+:Mengambil petani yang mempunyai koordinat;
+:Menampilkan ringkasan dan titik petani pada peta;
+:Wilayah hanya menyediakan tampilan data;
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 6. Aktivitas Pengelolaan Tarif Desa
+
+|Admin|
+start
+:Memilih menu Tarif;
+|Sistem|
+:GET /admin/tariffs;
+:Menampilkan daftar tarif per desa;
+switch (Aksi tarif)
+  case (Tambah tarif)
+    |Admin|
+    :Mengisi desa, tarif per karung,\ndan tanggal mulai berlaku;
+    |Sistem|
+    :POST /admin/tariffs;
+    :Memvalidasi desa, nominal,\ndan keunikan tanggal per desa;
+    if (Data valid?) then (Ya)
+      :Menyimpan tarif baru beserta pembuat;
+      :Redirect ke daftar tarif dengan status berhasil;
+    else (Tidak)
+      :Mengembalikan form dengan error validasi;
+    endif
+
+  case (Ubah tarif)
+    |Admin|
+    :Mengubah data tarif;
+    |Sistem|
+    :PUT /admin/tariffs/{tariff};
+    :Memvalidasi dan menyimpan perubahan;
+    :Biaya penyewaan lama tetap memakai snapshot tarif;
+    :Redirect ke daftar tarif dengan status berhasil;
+
+  case (Lihat daftar)
+    |Admin|
+    :Melihat tarif yang tersedia;
+endswitch
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 7. Aktivitas Pencatatan Penyewaan
+
+|Admin|
+start
+:Memilih menu Data Penyewaan;
+switch (Aksi penyewaan)
+  case (Lihat daftar)
+    |Sistem|
+    :GET /admin/rentals;
+    :Memfilter tahun dan desa;
+    :Menampilkan penyewaan berstatus lunas;
+
+  case (Catat penyewaan)
+    |Admin|
+    :Membuka /admin/rentals/create;
+    |Sistem|
+    :Menampilkan petani, pengawas,\noperator, pembantu dan alat tersedia;
+    |Admin|
+    :Memilih petugas dan alat;
+    :Mengisi tanggal panen, berat,\njumlah karung dan catatan opsional;
+    |Sistem|
+    :POST /admin/rentals;
+    :Memvalidasi petugas aktif, alat tersedia,\ntanggal dan hasil panen;
+    if (Input valid?) then (Ya)
+      :Mencari desa petani dan tarif berlaku\npada tanggal panen;
+      if (Desa petani dan tarif tersedia?) then (Ya)
+        :Menghitung biaya dari tarif per karung\nkali jumlah karung;
+        :Menyimpan snapshot tarif dan penyewaan;
+        :Mengatur status menunggu verifikasi;
+        :Redirect ke daftar penyewaan;
+      else (Tidak)
+        :Mengembalikan form dengan error\ndesa petani atau tarif;
+      endif
+    else (Tidak)
+      :Mengembalikan form dengan error validasi;
+    endif
+endswitch
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 8. Aktivitas Pembayaran
+
+|Admin|
+start
+:Memilih menu Pembayaran;
+|Sistem|
+:GET /admin/payments;
+:Memfilter tahun dan status pembayaran;
+:Menampilkan jumlah per status dan daftar pembayaran;
+|Admin|
+if (Admin memilih ekspor pembayaran lunas?) then (Ya)
+  |Sistem|
+  :Membuka /admin/reports/export dengan filter tahun;
+  :Mengunduh CSV penyewaan lunas;
+else (Tidak)
+  :Melihat data pembayaran;
+endif
+if (Ada pembayaran yang perlu diverifikasi?) then (Ya)
+  |Pengawas|
+  :Memverifikasi pembayaran di portal pengawas;
+  |Sistem|
+  :Memperbarui status pembayaran;
+  |Admin|
+  :Memuat ulang daftar pembayaran;
+else (Tidak)
+  :Tidak ada verifikasi yang perlu dilakukan;
+endif
+note right
+  Admin hanya melihat pembayaran.
+  Verifikasi lunas dilakukan oleh pengawas.
+end note
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 9. Aktivitas Laporan dan Ekspor CSV
+
+|Admin|
+start
+:Memilih menu Laporan;
+|Sistem|
+:GET /admin/reports;
+|Admin|
+:Memilih filter tahun dan desa;
+|Sistem|
+:Menampilkan ringkasan serta\npenyewaan yang telah lunas;
+|Admin|
+if (Admin memilih Ekspor CSV?) then (Ya)
+  |Sistem|
+  :GET /admin/reports/export;
+  :Memvalidasi filter tahun dan desa;
+  :Mengambil data penyewaan lunas;
+  :Mengunduh laporan format CSV;
+else (Tidak)
+  :Melanjutkan melihat laporan;
+endif
+|Admin|
+:Kembali ke dashboard admin;
+stop
+@enduml
+
+@startuml
+title 10. Aktivitas Logout Admin
+
+|Admin|
+start
+:Memilih tombol Keluar pada sidebar;
+|Sistem|
+:POST /admin/logout;
+:Logout guard admin;
+:Menginvalidasi session;
+:Meregenerasi token CSRF;
+:Redirect ke /admin/login;
+|Admin|
+:Melihat halaman login admin;
+stop
+@enduml

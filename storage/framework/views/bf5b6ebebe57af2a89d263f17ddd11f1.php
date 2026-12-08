@@ -105,9 +105,9 @@ unset($__defined_vars, $__key, $__value); ?>
                     </a>
                     <a href="<?php echo e(route('admin.tariffs.index')); ?>" data-sidebar-link data-searchable="Tarif Bagi Hasil" class="<?php echo \Illuminate\Support\Arr::toCssClasses(['flex min-h-9 items-center gap-3 rounded-[5px] px-3 text-sm transition', 'bg-[#D0F0C0]/50 font-medium text-admin-ink' => request()->routeIs('admin.tariffs.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.tariffs.*')]); ?>">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
-                            <path fill-rule="evenodd" d="M1 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4Zm12 4a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 9a1 1 0 1 0 0-2 1 1 0 0 极客时间 1 0 0 0 0 2Zm-1 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4Zm3.5.75a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 .75.75h9a.75.75 0 0 0 .75-.75v-2.5a.75.75 0 0 0-.75-.75h-9Z" clip-rule="evenodd" />
+                            <path fill-rule="evenodd" d="M1 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4Zm12 4a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-1 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4Zm3.5.75a.75.75 0 0 0-.75.75v2.5a.75.75 0 0 0 .75.75h9a.75.75 0 0 0 .75-.75v-2.5a.75.75 0 0 0-.75-.75h-9Z" clip-rule="evenodd" />
                         </svg>
-                        <span data-sidebar-label>Tarif &amp; Bagi Hasil</span>
+                        <span data-sidebar-label>Tarif</span>
                     </a>
                 </div>
             </details>
@@ -151,7 +151,11 @@ unset($__defined_vars, $__key, $__value); ?>
                     <svg class="size-3 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </summary>
                 <div class="ml-3 mt-1 space-y-0.5 border-l border-admin-line pl-3">
-                    <?php $__currentLoopData = ['Log WhatsApp', 'Pengaturan Integrasi', 'Log Aktivitas']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $systemMenu): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <a href="<?php echo e(route('admin.activity-logs.index')); ?>" data-sidebar-link data-searchable="Log Aktivitas" class="<?php echo \Illuminate\Support\Arr::toCssClasses(['flex min-h-9 items-center gap-3 rounded-[5px] px-3 text-sm transition', 'bg-[#D0F0C0]/50 font-medium text-admin-ink' => request()->routeIs('admin.activity-logs.*'), 'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs('admin.activity-logs.*')]); ?>">
+                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v4h4"/></svg>
+                        <span data-sidebar-label>Log Aktivitas</span>
+                    </a>
+                    <?php $__currentLoopData = ['Log WhatsApp', 'Pengaturan Integrasi']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $systemMenu): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <span data-sidebar-link data-searchable="<?php echo e($systemMenu); ?>" aria-disabled="true" class="flex min-h-9 items-center justify-between gap-2 rounded-admin-control px-3 text-sm text-slate-400">
                             <span class="flex items-center gap-3">
                                 <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>

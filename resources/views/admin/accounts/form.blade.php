@@ -76,13 +76,13 @@
 
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
                         Latitude <span class="font-normal text-admin-muted">(opsional)</span>
-                        <input type="number" name="latitude" value="{{ old('latitude', $account->latitude) }}" step="any" min="-90" max="90" placeholder="-3.1234567" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        <input type="number" name="latitude" value="{{ old('latitude', $account->latitude) }}" step="any" min="-90" max="90" placeholder="-3.76595003" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                         @error('latitude')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                     </label>
 
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
                         Longitude <span class="font-normal text-admin-muted">(opsional)</span>
-                        <input type="number" name="longitude" value="{{ old('longitude', $account->longitude) }}" step="any" min="-180" max="180" placeholder="114.1234567" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        <input type="number" name="longitude" value="{{ old('longitude', $account->longitude) }}" step="any" min="-180" max="180" placeholder="114.6955115" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                         @error('longitude')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                     </label>
                 </div>

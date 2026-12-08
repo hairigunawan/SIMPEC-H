@@ -143,8 +143,8 @@ class AdminAccountController extends Controller
                 'required_if:role,'.User::ROLE_FARMER,
                 Rule::in(config('farmer.villages')),
             ],
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'decimal:0,7', 'between:-90,90'],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'decimal:0,7', 'between:-180,180'],
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'decimal:0,8', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'decimal:0,8', 'between:-180,180'],
             'password' => [$account ? 'nullable' : 'required', 'string', 'min:8'],
         ];
     }

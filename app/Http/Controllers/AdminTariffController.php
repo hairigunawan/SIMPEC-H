@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\VillageTariff;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,20 +51,23 @@ class AdminTariffController extends Controller
      */
     private function rules(Request $request, ?VillageTariff $tariff = null): array
     {
-        $effectiveDateRule = Rule::unique('village_tariffs', 'effective_from')
-            ->where(fn ($query) => $query->where('village', $request->input('village')));
-
-        if ($tariff) {
-            $effectiveDateRule->ignore($tariff);
-        }
-
         return [
             'village' => ['required', Rule::in(config('farmer.villages'))],
             'price_per_bag' => ['required', 'integer', 'min:1', 'max:1000000000'],
             'effective_from' => [
                 'required',
                 'date',
-                $effectiveDateRule,
+                function (string $attribute, mixed $value, Closure $fail) use ($request, $tariff): void {
+                    $exists = VillageTariff::query()
+                        ->where('village', $request->input('village'))
+                        ->whereDate('effective_from', $value)
+                        ->when($tariff, fn ($query) => $query->whereKeyNot($tariff->getKey()))
+                        ->exists();
+
+                    if ($exists) {
+                        $fail('Tarif untuk desa dan tanggal efektif tersebut sudah ada.');
+                    }
+                },
             ],
         ];
     }

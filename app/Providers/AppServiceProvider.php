@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Machine;
+use App\Models\Rental;
 use App\Models\User;
+use App\Models\VillageTariff;
+use App\Observers\ActivityLogObserver;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('access-admin', fn (User $user): bool => $user->role === User::ROLE_ADMIN && $user->is_active);
         Gate::define('access-supervisor', fn (User $user): bool => $user->role === User::ROLE_SUPERVISOR && $user->is_active);
+
+        User::observe(ActivityLogObserver::class);
+        Machine::observe(ActivityLogObserver::class);
+        VillageTariff::observe(ActivityLogObserver::class);
+        Rental::observe(ActivityLogObserver::class);
 
         RateLimiter::for('admin-login', function (Request $request): array {
             $email = $request->input('email');

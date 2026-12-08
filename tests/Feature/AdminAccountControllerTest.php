@@ -22,8 +22,8 @@ class AdminAccountControllerTest extends TestCase
             'no_hp' => '6281234567890',
             'nik' => '1234567890123456',
             'desa' => 'Penjaratan',
-            'latitude' => '-3.1234567',
-            'longitude' => '114.1234567',
+            'latitude' => '-3.76595003',
+            'longitude' => '114.6955115',
             'password' => 'farmer-test-password',
         ]);
 
@@ -32,8 +32,8 @@ class AdminAccountControllerTest extends TestCase
         $farmer = User::query()->where('no_hp', '6281234567890')->firstOrFail();
 
         $this->assertModelExists($farmer);
-        $this->assertSame('-3.1234567', $farmer->latitude);
-        $this->assertSame('114.1234567', $farmer->longitude);
+        $this->assertSame('-3.76595003', $farmer->latitude);
+        $this->assertSame('114.69551150', $farmer->longitude);
         $this->assertTrue(Hash::check('farmer-test-password', $farmer->password));
     }
 

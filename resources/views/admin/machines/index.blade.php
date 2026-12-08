@@ -2,16 +2,22 @@
 
 @section('content')
     <section class="mb-5 overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface" aria-labelledby="new-machine-heading">
-        <header class="flex items-start gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-6">
-            <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-admin-blue/25 text-admin-ink">
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3m4 0 2-3h2l2 3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
-            </span>
-            <div>
-                <h2 id="new-machine-heading" class="text-sm font-semibold text-admin-ink">Tambah alat</h2>
-                <p class="mt-1 text-xs leading-5 text-admin-muted">Daftarkan Combine Harvester ke inventaris dan tentukan status awalnya.</p>
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-6">
+            <div class="flex items-start gap-3">
+                <span class="grid size-10 shrink-0 place-items-center rounded-admin-control bg-admin-blue/25 text-admin-ink">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16h18M5 16l1-7h8l2 7m-9-7V6h5v3m4 0 2-3h2l2 3"/><circle cx="8" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>
+                </span>
+                <div>
+                    <h2 id="new-machine-heading" class="text-sm font-semibold text-admin-ink">Tambah alat</h2>
+                    <p class="mt-1 text-xs leading-5 text-admin-muted">Daftarkan Combine Harvester ke inventaris dan tentukan status awalnya.</p>
+                </div>
             </div>
+            <button type="submit" form="create-machine-form" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-4 text-sm font-medium text-admin-ink transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
+                Simpan alat
+            </button>
         </header>
-        <form method="POST" action="{{ route('admin.machines.store') }}" class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4 sm:p-6">
+        <form id="create-machine-form" method="POST" action="{{ route('admin.machines.store') }}" class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4 sm:p-6">
             @csrf
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Kode aset
