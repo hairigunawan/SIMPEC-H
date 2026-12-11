@@ -13,7 +13,7 @@ class AdminMachineController extends Controller
     public function index(): View
     {
         return view('admin.machines.index', [
-            'machines' => Machine::query()->orderBy('asset_code')->paginate(20),
+            'machines' => Machine::query()->orderBy('unit_code')->paginate(20),
             'statuses' => $this->statuses(),
         ]);
     }
@@ -21,9 +21,13 @@ class AdminMachineController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'asset_code' => ['required', 'string', 'max:64', 'unique:machines,asset_code'],
+            'unit_code' => ['required', 'string', 'max:64', 'unique:machines,unit_code'],
             'name' => ['required', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
+            'machine_serial_number' => ['nullable', 'string', 'max:255'],
+            'chassis_serial_number' => ['nullable', 'string', 'max:255'],
+            'acquisition_year' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.now()->year],
+            'acquisition_source' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(array_keys($this->statuses()))],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
@@ -36,9 +40,13 @@ class AdminMachineController extends Controller
     public function update(Request $request, Machine $machine): RedirectResponse
     {
         $validated = $request->validate([
-            'asset_code' => ['required', 'string', 'max:64', Rule::unique('machines', 'asset_code')->ignore($machine)],
+            'unit_code' => ['required', 'string', 'max:64', Rule::unique('machines', 'unit_code')->ignore($machine)],
             'name' => ['required', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
+            'machine_serial_number' => ['nullable', 'string', 'max:255'],
+            'chassis_serial_number' => ['nullable', 'string', 'max:255'],
+            'acquisition_year' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.now()->year],
+            'acquisition_source' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(array_keys($this->statuses()))],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);

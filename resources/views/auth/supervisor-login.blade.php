@@ -10,8 +10,8 @@
             <div class="w-full rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-10">
                 <a href="{{ route('landing') }}" class="text-sm font-medium text-forest hover:underline">Kembali ke beranda</a>
                 <p class="mt-8 text-xs font-semibold tracking-[0.18em] text-forest uppercase">Akses pengawas</p>
-                <h1 class="mt-2 text-3xl font-semibold tracking-tight text-ink">Verifikasi pembayaran</h1>
-                <p class="mt-3 text-sm leading-6 text-body">Masuk dengan akun pengawas untuk memeriksa dan menandai pembayaran penyewaan sebagai lunas.</p>
+                <h1 class="mt-2 text-3xl font-semibold tracking-tight text-ink">Panel pengawas</h1>
+                <p class="mt-3 text-sm leading-6 text-body">Masuk untuk mengelola pengajuan panen, jadwal, keuangan, alat, serta verifikasi pembayaran.</p>
 
                 <x-auth.validation-errors heading="Login pengawas gagal:" />
 
@@ -22,10 +22,16 @@
                     <x-auth.submit-button class="w-full">Masuk sebagai pengawas</x-auth.submit-button>
                 </x-auth.form>
 
-                <p class="mt-6 text-center text-sm text-body">
-                    Administrator?
-                    <a href="{{ route('admin.login') }}" class="font-semibold text-forest underline underline-offset-4">Login admin</a>
-                </p>
+                <div class="mt-6 grid gap-2 border-t border-line pt-5 text-center text-sm text-body">
+                    <p>
+                        Petani?
+                        <a href="{{ route('login') }}" class="font-semibold text-forest underline underline-offset-4">Login petani</a>
+                    </p>
+                    <p>
+                        Administrator?
+                        <a href="{{ route('admin.login') }}" class="font-semibold text-forest underline underline-offset-4">Login admin</a>
+                    </p>
+                </div>
             </div>
         </div>
     </section>

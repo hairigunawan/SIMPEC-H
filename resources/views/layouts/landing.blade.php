@@ -24,6 +24,13 @@
                 <a href="#layanan">Layanan</a>
                 <a href="#alur">Alur</a>
                 <a href="#faq">FAQ</a>
+                @guest
+                    <a href="{{ route('login') }}" class="md:hidden">Login Petani</a>
+                    <a href="{{ route('supervisor.login') }}" class="md:hidden">Login Pengawas</a>
+                    <a href="{{ route('admin.login') }}" class="md:hidden">Login Admin</a>
+                @else
+                    <a href="{{ route('dashboard') }}" class="md:hidden">Dashboard</a>
+                @endguest
             </nav>
 
             <div class="flex items-center gap-3">
@@ -32,6 +39,7 @@
                         <a href="{{ route('dashboard') }}" class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-white px-5 text-sm font-medium text-forest transition-colors hover:bg-mist focus-visible:outline-offset-4">Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/10 px-5 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-white focus-visible:outline-offset-4">Masuk</a>
+                        <a href="{{ route('supervisor.login') }}" class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/10 px-5 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-white focus-visible:outline-offset-4">Login Pengawas</a>
                         <a href="{{ route('register') }}" class="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-white/70 bg-white/10 px-5 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-white focus-visible:outline-offset-4">Daftar Petani</a>
                     @endauth
                 </div>

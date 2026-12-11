@@ -1,0 +1,57 @@
+@startuml
+title 19. Aktivitas Catat Penyewaan
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Catat Penyewaan;
+|Sistem|
+:GET /admin/rentals/create;
+:Memuat petani, pengawas, operator, pembantu operator aktif\ndan alat berstatus tersedia;
+:Menampilkan formulir penyewaan;
+|Admin|
+:Memilih petugas dan alat;
+:Mengisi tanggal panen, hasil panen (kg),\njumlah karung, dan catatan opsional;
+:POST /admin/rentals;
+|Sistem|
+if (Validasi gagal?) then (Ya)
+  :Mengembalikan form dengan error dan input sebelumnya;
+  stop
+else (Tidak)
+  :Mengambil data petani;
+  if (Petani belum memiliki desa?) then (Ya)
+    :Mengembalikan form dengan error data desa;
+    stop
+  else (Tidak)
+    :Mencari tarif desa petani yang berlaku\npada atau sebelum tanggal panen;
+    if (Tarif tidak tersedia?) then (Ya)
+      :Mengembalikan form dengan error tarif;
+      stop
+    else (Tidak)
+      :Menghitung total = tarif per karung x jumlah karung;
+      :Menyimpan penyewaan dengan snapshot tarif, desa,\npembuat, dan status "unpaid";
+      :Observer mencatat log "Menambah penyewaan";
+      :Redirect ke daftar penyewaan lunas dengan status\n"menunggu verifikasi pembayaran pengawas";
+    endif
+  endif
+endif
+|Admin|
+:Melihat daftar penyewaan lunas;
+stop
+note right
+  Halaman /admin/rentals hanya menampilkan
+  penyewaan berstatus lunas. Penyewaan baru
+  berstatus "unpaid" baru tampil setelah
+  diverifikasi oleh pengawas.
+end note
+@enduml

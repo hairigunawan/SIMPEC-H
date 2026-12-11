@@ -1,15 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', ($isEditing ? 'Ubah' : 'Tambah').' Akun — SIMPEC-H')
+@section('title', ($isEditing ? 'Ubah' : 'Tambah').' '.($accountMode === 'farmer' ? 'Akun Petani' : 'Akun Staf').' — SIMPEC-H')
 @section('eyebrow', 'Akun dan hak akses')
-@section('heading', $isEditing ? 'Ubah akun' : 'Tambah akun')
-@section('description', 'Isi data akun sesuai perannya. Koordinat bersifat opsional dan hanya digunakan untuk menampilkan petani di peta admin.')
+@section('heading', $isEditing ? 'Ubah akun '.($accountMode === 'farmer' ? 'petani' : 'staf') : 'Tambah akun '.($accountMode === 'farmer' ? 'petani' : 'staf'))
+@section('description', $accountMode === 'farmer' ? 'Isi data identitas dan wilayah petani. Koordinat bersifat opsional dan digunakan untuk menampilkan lokasi petani pada peta.' : 'Isi data akun dan peran staf.')
 
 @section('content')
     <form method="POST" action="{{ $isEditing ? route('admin.accounts.update', $account) : route('admin.accounts.store') }}" class="overflow-hidden rounded-admin-card border border-admin-line bg-admin-surface">
         @csrf
         @if ($isEditing)
             @method('PUT')
+        @endif
+        <input type="hidden" name="account_mode" value="{{ $accountMode }}">
+        @if ($accountMode === 'farmer')
+            <input type="hidden" name="role" value="{{ \App\Models\User::ROLE_FARMER }}">
         @endif
 
         <header class="flex items-start gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-7">
@@ -18,7 +22,7 @@
             </span>
             <div>
                 <h2 class="text-sm font-semibold text-admin-ink">{{ $isEditing ? 'Informasi akun' : 'Informasi akun baru' }}</h2>
-                <p class="mt-1 text-xs leading-5 text-admin-muted">Lengkapi identitas dan akses pengguna. Isian bertanda wajib harus diisi.</p>
+                <p class="mt-1 text-xs leading-5 text-admin-muted">{{ $accountMode === 'farmer' ? 'Lengkapi data identitas dan wilayah petani. Isian bertanda wajib harus diisi.' : 'Lengkapi identitas dan akses staf. Isian bertanda wajib harus diisi.' }}</p>
             </div>
         </header>
 
@@ -29,21 +33,23 @@
                 @error('nama_lengkap')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
 
-            <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                Peran
-                <select name="role" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                    @foreach ($roles as $value => $label)
-                        <option value="{{ $value }}" @selected(old('role', $account->role) === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                @error('role')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
-            </label>
+            @if ($accountMode === 'staff')
+                <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                    Peran
+                    <select name="role" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        @foreach ($roles as $value => $label)
+                            <option value="{{ $value }}" @selected(old('role', $account->role) === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('role')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                </label>
 
-            <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                Email <span class="font-normal text-admin-muted">(wajib untuk staf)</span>
-                <input type="email" name="email" value="{{ old('email', $account->email) }}" maxlength="254" autocomplete="email" placeholder="nama@email.com" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('email')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
-            </label>
+                <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                    Email
+                    <input type="email" name="email" value="{{ old('email', $account->email) }}" maxlength="254" autocomplete="email" placeholder="nama@email.com" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                    @error('email')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                </label>
+            @endif
 
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Nomor HP
@@ -51,6 +57,7 @@
                 @error('no_hp')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
 
+            @if ($accountMode === 'farmer')
             <div class="sm:col-span-2">
                 <div class="mb-4 border-t border-admin-line pt-5">
                     <h3 class="text-sm font-medium text-admin-ink">Profil petani</h3>
@@ -87,6 +94,7 @@
                     </label>
                 </div>
             </div>
+            @endif
 
             <label class="grid gap-2 border-t border-admin-line pt-5 text-sm font-medium text-admin-ink sm:col-span-2">
                 Password {{ $isEditing ? '(kosongkan jika tidak ingin mengganti)' : '' }}
@@ -96,7 +104,7 @@
         </div>
 
         <footer class="flex flex-wrap justify-end gap-3 border-t border-admin-line bg-white px-5 py-4 sm:px-7">
-            <a href="{{ route('admin.accounts.index') }}" class="inline-flex min-h-10 items-center justify-center rounded-admin-control border border-admin-line bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">Batal</a>
+            <a href="{{ route('admin.accounts.index', ['group' => $accountMode === 'farmer' ? 'farmers' : 'staff']) }}" class="inline-flex min-h-10 items-center justify-center rounded-admin-control border border-admin-line bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">Batal</a>
             <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-admin-ink transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
                 {{ $isEditing ? 'Simpan perubahan' : 'Buat akun' }}

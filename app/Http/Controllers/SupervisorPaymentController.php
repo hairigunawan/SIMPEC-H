@@ -10,11 +10,15 @@ use Illuminate\Http\Request;
 
 class SupervisorPaymentController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $supervisor = $request->user();
+        abort_unless($supervisor instanceof User, 403);
+
         return view('supervisor.payments.index', [
             'rentals' => Rental::query()
                 ->with(['farmer', 'machine', 'operator', 'helper'])
+                ->where('supervisor_id', $supervisor->id)
                 ->where('payment_status', Rental::PAYMENT_UNPAID)
                 ->orderBy('harvest_date')
                 ->paginate(20),
@@ -28,6 +32,7 @@ class SupervisorPaymentController extends Controller
 
         $updated = Rental::query()
             ->whereKey($rental->id)
+            ->where('supervisor_id', $supervisor->id)
             ->where('payment_status', Rental::PAYMENT_UNPAID)
             ->update([
                 'payment_status' => Rental::PAYMENT_PAID,
@@ -38,6 +43,10 @@ class SupervisorPaymentController extends Controller
 
         abort_unless($updated === 1, 409, 'Penyewaan sudah lunas atau telah diubah.');
 
-        return redirect()->route('supervisor.payments.index')->with('status', 'Pembayaran berhasil ditandai lunas.');
+        $target = $request->input('from') === 'finance'
+            ? 'supervisor.finance.index'
+            : 'supervisor.payments.index';
+
+        return redirect()->route($target)->with('status', 'Pembayaran berhasil ditandai lunas.');
     }
 }

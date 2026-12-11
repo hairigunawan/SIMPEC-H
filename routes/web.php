@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminRegionController;
 use App\Http\Controllers\AdminRentalController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminTariffController;
+use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\FarmerAuthController;
 use App\Http\Controllers\FarmerDashboardController;
 use App\Http\Controllers\FarmerPasswordResetController;
@@ -19,7 +20,12 @@ use App\Http\Controllers\FonnteWebhookController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\SupervisorAuthController;
+use App\Http\Controllers\SupervisorDashboardController;
+use App\Http\Controllers\SupervisorFinanceController;
+use App\Http\Controllers\SupervisorHarvestController;
+use App\Http\Controllers\SupervisorMachineController;
 use App\Http\Controllers\SupervisorPaymentController;
+use App\Http\Controllers\SupervisorStaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -71,6 +77,23 @@ Route::prefix('pengawas')->name('supervisor.')->group(function () {
     });
 
     Route::middleware(['auth', 'can:access-supervisor'])->group(function () {
+        Route::get('/dashboard', SupervisorDashboardController::class)->name('dashboard');
+        Route::get('/pemanenan', [SupervisorHarvestController::class, 'index'])->name('harvests.index');
+        Route::patch('/pemanenan/{harvestRequest}/setujui', [SupervisorHarvestController::class, 'approve'])->name('harvests.approve');
+        Route::patch('/pemanenan/{harvestRequest}/tolak', [SupervisorHarvestController::class, 'reject'])->name('harvests.reject');
+        Route::get('/jadwal', [SupervisorHarvestController::class, 'schedule'])->name('harvests.schedule');
+        Route::post('/jadwal', [SupervisorHarvestController::class, 'storeSchedule'])->name('harvests.schedule.store');
+        Route::patch('/jadwal/{harvestRequest}/ubah', [SupervisorHarvestController::class, 'updateSchedule'])->name('harvests.schedule.update');
+        Route::patch('/jadwal/{harvestRequest}/selesai', [SupervisorHarvestController::class, 'complete'])->name('harvests.complete');
+        Route::get('/keuangan', [SupervisorFinanceController::class, 'index'])->name('finance.index');
+        Route::get('/keuangan/export', [SupervisorFinanceController::class, 'export'])->name('finance.export');
+        Route::get('/alat', [SupervisorMachineController::class, 'index'])->name('machines.index');
+        Route::patch('/alat/{machine}/status', [SupervisorMachineController::class, 'updateStatus'])->name('machines.status');
+        Route::post('/alat/biaya', [SupervisorMachineController::class, 'storeExpense'])->name('machines.expense');
+        Route::get('/staf-alat', [SupervisorStaffController::class, 'index'])->name('staff.index');
+        Route::post('/staf-alat', [SupervisorStaffController::class, 'store'])->name('staff.store');
+        Route::put('/staf-alat/{staff}', [SupervisorStaffController::class, 'update'])->name('staff.update');
+        Route::patch('/staf-alat/{staff}/status', [SupervisorStaffController::class, 'toggleStatus'])->name('staff.status');
         Route::get('/pembayaran', [SupervisorPaymentController::class, 'index'])->name('payments.index');
         Route::patch('/pembayaran/{rental}/lunas', [SupervisorPaymentController::class, 'markPaid'])->name('payments.paid');
         Route::post('/logout', [SupervisorAuthController::class, 'destroy'])->name('logout');
@@ -107,9 +130,17 @@ Route::post('/logout', [FarmerAuthController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-Route::get('/dashboard', [FarmerDashboardController::class, 'index'])
+Route::get('/dashboard', DashboardRedirectController::class)
     ->middleware('auth')
     ->name('dashboard');
+
+Route::get('/dashboard/petani', [FarmerDashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('dashboard.farmer');
+
+Route::post('/dashboard/pengajuan-panen', [FarmerDashboardController::class, 'storeHarvestRequest'])
+    ->middleware('auth')
+    ->name('farmer.harvests.store');
 
 Route::post('/dashboard/pembayaran/{rental}', [FarmerPaymentController::class, 'store'])
     ->middleware('auth')

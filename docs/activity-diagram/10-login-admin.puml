@@ -1,0 +1,45 @@
+@startuml
+title 10. Aktivitas Login Admin
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka /admin/login;
+|Sistem|
+repeat
+  :Menampilkan formulir login admin;
+  |Admin|
+  :Mengisi email dan password;
+  :POST /admin/login\n(throttle 5 per menit per email+IP, 20 per menit per IP);
+  |Sistem|
+  if (Batas login terlampaui?) then (Ya)
+    :Menampilkan respons 429;
+  else (Tidak)
+    if (Validasi input gagal?) then (Ya)
+      :Mengembalikan formulir dengan error validasi;
+    else (Tidak)
+      :Mencari akun dengan email huruf kecil,\nperan admin, dan status aktif;
+      if (Akun tidak ditemukan atau password salah?) then (Ya)
+        :Menampilkan error email atau password admin;
+      else (Tidak)
+        :Mengautentikasi admin dengan opsi "Ingat saya";
+        :Meregenerasi session;
+        :Redirect ke halaman tujuan (default /admin/dashboard);
+      endif
+    endif
+  endif
+repeat while (Login belum berhasil dan admin mencoba lagi?) is (Ya) not (Tidak)
+|Admin|
+:Masuk ke dashboard admin;
+stop
+@enduml

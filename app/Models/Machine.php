@@ -19,9 +19,13 @@ class Machine extends Model
     public const STATUS_INACTIVE = 'inactive';
 
     protected $fillable = [
-        'asset_code',
+        'unit_code',
         'name',
         'model',
+        'machine_serial_number',
+        'chassis_serial_number',
+        'acquisition_year',
+        'acquisition_source',
         'status',
         'notes',
     ];

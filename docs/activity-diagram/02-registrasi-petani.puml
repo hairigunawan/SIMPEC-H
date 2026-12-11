@@ -1,0 +1,46 @@
+@startuml
+title 2. Aktivitas Registrasi Petani
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Calon Petani|
+start
+:Membuka /daftar;
+|Sistem|
+:Menampilkan formulir pendaftaran\n(nama, NIK, nomor WhatsApp, desa,\npassword, konfirmasi, persetujuan OTP);
+repeat
+  |Calon Petani|
+  :Mengisi seluruh data pendaftaran;
+  :Mengirim formulir (POST /daftar);
+  |Sistem|
+  if (Batas 5 permintaan per menit per IP terlampaui?) then (Ya)
+    :Menampilkan respons 429;
+  elseif (Validasi input gagal?) then (Ya)
+    :Mengembalikan formulir dengan pesan error\ndan input sebelumnya;
+  else (Tidak)
+    :Menormalkan nomor WhatsApp ke format 62...;
+    :Membuat kode OTP 6 digit acak;
+    |Fonnte|
+    :Menerima permintaan pengiriman OTP;
+    |Sistem|
+    if (Pengiriman OTP gagal?) then (Ya)
+      :Mencatat error pada log aplikasi;
+      :Mengembalikan formulir dengan error nomor WhatsApp;
+    else (Tidak)
+      :Menyimpan pendaftaran pending terenkripsi di session\n(hash OTP, percobaan 0, kedaluwarsa 5 menit,\nkirim ulang tersedia 60 detik);
+      :Redirect ke /daftar/verifikasi dengan status berhasil;
+      stop
+    endif
+  endif
+repeat while (Masih berada di halaman formulir\ndan calon petani ingin mencoba lagi?) is (Ya) not (Tidak)
+stop
+@enduml

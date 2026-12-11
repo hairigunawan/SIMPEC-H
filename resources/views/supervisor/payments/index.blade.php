@@ -37,7 +37,7 @@
                             <td class="px-5 py-4 text-xs leading-5 text-body">
                                 <p>Operator: {{ $rental->operator->nama_lengkap }}</p>
                                 <p>Pembantu: {{ $rental->helper->nama_lengkap }}</p>
-                                <p>Alat: {{ $rental->machine->asset_code }} — {{ $rental->machine->name }}</p>
+                                <p>Alat: {{ $rental->machine->unit_code }} — {{ $rental->machine->name }}</p>
                             </td>
                             <td class="px-5 py-4 text-right">
                                 <form method="POST" action="{{ route('supervisor.payments.paid', $rental) }}" onsubmit="return confirm('Pastikan pembayaran sudah diterima dan data sudah benar. Tandai sebagai lunas?')">

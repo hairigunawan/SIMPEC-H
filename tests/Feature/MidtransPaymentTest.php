@@ -194,7 +194,7 @@ class MidtransPaymentTest extends TestCase
         $farmer = $rental->farmer;
 
         $this->actingAs($farmer)
-            ->get(route('dashboard'))
+            ->get(route('dashboard.farmer'))
             ->assertOk()
             ->assertSee('Penyewaan Anda')
             ->assertSee('Bayar sekarang (Midtrans)');

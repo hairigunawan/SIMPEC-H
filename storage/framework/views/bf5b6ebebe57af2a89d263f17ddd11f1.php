@@ -36,7 +36,7 @@ unset($__defined_vars, $__key, $__value); ?>
 >
     <div class="flex items-center justify-between gap-2 border-b border-admin-line px-1 pb-4">
         <a
-            href="<?php echo e($isAdmin ? route('admin.dashboard') : route('supervisor.payments.index')); ?>"
+            href="<?php echo e($isAdmin ? route('admin.dashboard') : route('supervisor.dashboard')); ?>"
             data-sidebar-brand
             class="flex min-w-0 items-center gap-3 rounded-admin-control px-2 py-1"
         >
@@ -167,10 +167,23 @@ unset($__defined_vars, $__key, $__value); ?>
                 </div>
             </details>
         <?php else: ?>
-            <a href="<?php echo e(route('supervisor.payments.index')); ?>" data-sidebar-link data-searchable="Verifikasi Pembayaran" class="flex min-h-10 items-center gap-3 rounded-admin-control bg-[#D0F0C0] px-3 text-sm font-semibold text-admin-ink ring-1 ring-inset ring-[#D0F0C0]">
-                <svg class="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg>
-                <span data-sidebar-label>Verifikasi Pembayaran</span>
-            </a>
+            <?php $__currentLoopData = [
+                'dashboard' => ['Dashboard', 'supervisor.dashboard', 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z'],
+                'harvests.index' => ['Pemanenan', 'supervisor.harvests.index', 'M12 3v18M5 8l7-5 7 5M4 21h16'],
+                'harvests.schedule' => ['Jadwal', 'supervisor.harvests.schedule', 'M4 5h16v15H4V5Zm4-3v6m8-6v6M4 10h16'],
+                'finance.index' => ['Keuangan', 'supervisor.finance.index', 'M3 6h18v12H3V6Zm0 4h18M7 14h3'],
+                'machines.index' => ['Alat', 'supervisor.machines.index', 'M3 16h18M5 16l1-7h8l2 7M8 9V6h5v3'],
+                'staff.index' => ['Staf Alat', 'supervisor.staff.index', 'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3 20v-2a5 5 0 0 1 10 0v2m1-3a4 4 0 0 1 7 3'],
+            ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $menu): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <a href="<?php echo e(route($menu[1])); ?>" data-sidebar-link data-searchable="<?php echo e($menu[0]); ?>" class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                    'flex min-h-10 items-center gap-3 rounded-admin-control px-3 text-sm transition',
+                    'bg-[#D0F0C0] font-semibold text-admin-ink ring-1 ring-inset ring-[#D0F0C0]' => request()->routeIs($menu[1]),
+                    'text-slate-600 hover:bg-admin-page hover:text-admin-ink' => ! request()->routeIs($menu[1]),
+                ]); ?>">
+                    <svg class="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<?php echo e($menu[2]); ?>"/></svg>
+                    <span data-sidebar-label><?php echo e($menu[0]); ?></span>
+                </a>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         <?php endif; ?>
     </nav>
 

@@ -1,0 +1,42 @@
+@startuml
+title 4. Aktivitas Login Petani
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Petani|
+start
+:Membuka /login;
+|Sistem|
+repeat
+  :Menampilkan formulir login petani;
+  |Petani|
+  :Mengisi nomor WhatsApp dan password;
+  :Mengirim formulir (POST /login);
+  |Sistem|
+  :Menormalkan nomor WhatsApp ke format 62...;
+  if (Validasi input gagal?) then (Ya)
+    :Mengembalikan formulir dengan error validasi;
+  else (Tidak)
+    :Mencari pengguna berdasarkan nomor WhatsApp;
+    if (Pengguna tidak ada, password salah, atau akun nonaktif?) then (Ya)
+      :Menampilkan error "Nomor WhatsApp atau password salah";
+    else (Tidak)
+      :Mengautentikasi pengguna dengan opsi "Ingat saya";
+      :Meregenerasi session;
+      :Redirect ke halaman tujuan (default dashboard);
+    endif
+  endif
+repeat while (Login belum berhasil dan petani mencoba lagi?) is (Ya) not (Tidak)
+|Petani|
+:Masuk ke dashboard petani;
+stop
+@enduml

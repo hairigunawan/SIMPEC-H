@@ -1,0 +1,63 @@
+@startuml
+title 30. Aktivitas Webhook Midtrans
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Midtrans|
+start
+:Mengirim POST /webhooks/midtrans;
+|Sistem|
+if (Server key Midtrans belum dikonfigurasi?) then (Ya)
+  :Melempar RuntimeException (gagal server);
+  stop
+else (Tidak)
+  :Memvalidasi field wajib notifikasi;
+  if (Validasi gagal?) then (Ya)
+    :Mengembalikan 422 error validasi;
+    stop
+  elseif (Signature SHA512 tidak valid?) then (Ya)
+    :Mengembalikan 403 invalid signature;
+    stop
+  else (Tidak)
+    :Mengurai order_id menjadi ID penyewaan;
+    if (Penyewaan tidak ditemukan?) then (Ya)
+      :Mengembalikan 200 "Unknown order ignored";
+      stop
+    elseif (Nominal tidak sama dengan total biaya?) then (Ya)
+      :Mengembalikan 422 amount mismatch;
+      stop
+    else (Tidak)
+      :Memetakan status transaksi Midtrans;
+      :Membuka transaksi dan mengunci baris penyewaan;
+      :Memperbarui data transaksi Midtrans;
+      if (Status hasil pemetaan "paid"?) then (Ya)
+        :Menetapkan lunas dan paid_at\njika sebelumnya belum lunas;
+      elseif (Status hasil pemetaan tidak null?) then (Ya)
+        :Memperbarui status gagal atau kedaluwarsa\nselama belum lunas;
+      else (Tidak)
+        :Tidak mengubah status pembayaran\n(misalnya status challenge);
+      endif
+      :Menyimpan perubahan;
+      :Mengembalikan 200 {"status": true};
+    endif
+  endif
+endif
+stop
+note right
+  Notifikasi yang sudah lunas tidak diturunkan
+  statusnya oleh notifikasi berikutnya.
+  Catatan implementasi: route webhook Midtrans berada
+  di middleware "web", sedangkan pengecualian CSRF hanya
+  untuk webhook Fonnte. Notifikasi Midtrans berpotensi
+  ditolak 419 sampai endpoint dikecualikan.
+end note
+@enduml

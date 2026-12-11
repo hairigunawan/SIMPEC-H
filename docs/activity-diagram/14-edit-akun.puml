@@ -1,0 +1,53 @@
+@startuml
+title 14. Aktivitas Edit Akun
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka formulir edit akun;
+|Sistem|
+if (Akun bukan peran terkelola?) then (Ya)
+  :Menampilkan 404;
+  stop
+else (Tidak)
+  :Menampilkan formulir dengan data akun;
+endif
+|Admin|
+:Mengubah data akun;
+:PUT /admin/accounts/{account};
+|Sistem|
+if (Akun bukan peran terkelola?) then (Ya)
+  :Menampilkan 404;
+  stop
+else (Tidak)
+  if (Validasi gagal?) then (Ya)
+    :Mengembalikan formulir edit dengan error;
+    stop
+  else (Tidak)
+    :Menyimpan perubahan data akun;
+    if (Kolom password diisi?) then (Ya)
+      :Mengubah password akun;
+    else (Tidak)
+      :Mempertahankan password lama;
+    endif
+    if (Peran bukan petani?) then (Ya)
+      :Mengosongkan NIK, desa, latitude, dan longitude;
+    endif
+    :Observer mencatat log "Memperbarui akun"\ntanpa atribut sensitif;
+    :Redirect ke daftar akun dengan status berhasil;
+  endif
+endif
+|Admin|
+:Melihat daftar akun terbaru;
+stop
+@enduml

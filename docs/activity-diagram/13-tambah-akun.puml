@@ -1,0 +1,41 @@
+@startuml
+title 13. Aktivitas Tambah Akun
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka /admin/accounts/create;
+|Sistem|
+:Menampilkan formulir akun baru\n(peran terkelola dan daftar desa);
+|Admin|
+:Mengisi nama, peran, email, nomor HP, NIK, desa,\nkoordinat opsional, dan password;
+:POST /admin/accounts;
+|Sistem|
+if (Validasi gagal?) then (Ya)
+  :Mengembalikan formulir dengan error\ndan input sebelumnya;
+  stop
+else (Tidak)
+  :Menyusun data akun sesuai peran;
+  if (Peran bukan petani?) then (Ya)
+    :Mengosongkan NIK, desa, latitude, dan longitude;
+  else (Tidak)
+    :Menyimpan NIK, desa, dan koordinat petani;
+  endif
+  :Membuat pengguna baru dengan status aktif;
+  :Observer mencatat log "Menambah akun";
+  :Redirect ke daftar akun dengan status berhasil;
+endif
+|Admin|
+:Melihat daftar akun terbaru;
+stop
+@enduml

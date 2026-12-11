@@ -1,0 +1,43 @@
+@startuml
+title 29. Aktivitas Webhook Fonnte
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Layanan Fonnte|
+start
+:Mengirim POST /webhooks/whatsapp/fonnte/{secret};
+|Sistem|
+if (Secret webhook belum dikonfigurasi?) then (Ya)
+  :Melempar RuntimeException (gagal server);
+  stop
+else (Tidak)
+  if (Secret tidak cocok?) then (Ya)
+    :Mengembalikan 403 {"status": false};
+    stop
+  else (Tidak)
+    :Memvalidasi sender (maksimal 30 karakter)\ndan message (maksimal 60000 karakter);
+    if (Validasi gagal?) then (Ya)
+      :Mengembalikan 422 error validasi;
+      stop
+    else (Tidak)
+      :Menerima payload webhook;
+      :Mengembalikan 200 {"status": true};
+    endif
+  endif
+endif
+stop
+note right
+  Endpoint hanya memvalidasi secret dan payload.
+  Tidak ada penyimpanan pesan atau balasan otomatis.
+  CSRF dikecualikan untuk pola webhooks/whatsapp/fonnte/*.
+end note
+@enduml

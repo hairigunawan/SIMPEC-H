@@ -1,0 +1,36 @@
+@startuml
+title 23. Aktivitas Ekspor Laporan Panen ke CSV
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Menekan tombol Ekspor CSV;
+|Sistem|
+:GET /admin/reports/export;
+:Memvalidasi tahun (wajib, 2000 sampai 2100) dan desa (opsional);
+if (Filter tidak valid?) then (Ya)
+  :Redirect kembali dengan error validasi;
+  stop
+else (Tidak)
+  :Mengambil penyewaan lunas beserta relasi;
+  :Membuka stream unduhan CSV;
+  :Menulis BOM UTF-8 dan baris header;
+  :Menulis data per 500 baris menggunakan chunkById;
+  :Meng-escape sel yang diawali karakter berbahaya;
+  :Menutup stream;
+  :Mengirim file laporan-panen-{tahun}.csv;
+endif
+|Admin|
+:Menyimpan atau membuka file CSV;
+stop
+@enduml

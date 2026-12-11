@@ -1,0 +1,36 @@
+@startuml
+title 17. Aktivitas Wilayah Layanan
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Wilayah Layanan;
+|Sistem|
+:GET /admin/regions;
+:Mengambil petani yang memiliki latitude dan longitude;
+:Mengambil rekap jumlah petani dan petani aktif per desa;
+:Menampilkan peta dan kartu rekap desa;
+|Layanan Peta|
+:OpenStreetMap menyediakan tile peta;
+|Sistem|
+if (Ada titik koordinat petani?) then (Ya)
+  :Menandai petani aktif dan nonaktif pada peta;
+  :Menyesuaikan tampilan peta ke seluruh titik;
+else (Tidak)
+  :Menampilkan pesan belum ada koordinat petani;
+endif
+|Admin|
+:Melihat sebaran lokasi dan rekap desa\n(tanpa aksi ubah data);
+:Kembali ke menu atau dashboard;
+stop
+@enduml

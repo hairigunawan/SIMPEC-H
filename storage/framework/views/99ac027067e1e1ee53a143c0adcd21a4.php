@@ -98,6 +98,7 @@
             </main>
         </div>
     </div>
+    <?php echo $__env->yieldPushContent('scripts'); ?>
 </body>
 </html>
 <?php /**PATH C:\Users\Win 11\SIMPEC-H\resources\views/layouts/admin.blade.php ENDPATH**/ ?>

@@ -20,9 +20,9 @@
         <form id="create-machine-form" method="POST" action="{{ route('admin.machines.store') }}" class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-4 sm:p-6">
             @csrf
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                Kode aset
-                <input name="asset_code" value="{{ old('asset_code') }}" required maxlength="64" placeholder="Contoh: CH-001" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('asset_code')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                ID/Kode unit
+                <input name="unit_code" value="{{ old('unit_code') }}" required maxlength="64" placeholder="Contoh: CH-001" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('unit_code')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Nama alat
@@ -30,8 +30,8 @@
                 @error('name')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                Model
-                <input name="model" value="{{ old('model') }}" maxlength="255" placeholder="Tipe atau seri alat" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                Model/Tipe
+                <input name="model" value="{{ old('model') }}" maxlength="255" placeholder="Contoh: Kubota DC-70" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                 @error('model')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
@@ -42,6 +42,26 @@
                     @endforeach
                 </select>
                 @error('status')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Nomor seri mesin
+                <input name="machine_serial_number" value="{{ old('machine_serial_number') }}" maxlength="255" placeholder="Masukkan nomor seri mesin" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('machine_serial_number')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Nomor rangka
+                <input name="chassis_serial_number" value="{{ old('chassis_serial_number') }}" maxlength="255" placeholder="Masukkan nomor rangka" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('chassis_serial_number')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Tahun pengadaan
+                <input type="number" name="acquisition_year" value="{{ old('acquisition_year') }}" min="1900" max="{{ now()->year }}" inputmode="numeric" placeholder="Contoh: {{ now()->year }}" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('acquisition_year')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Sumber pengadaan
+                <input name="acquisition_source" value="{{ old('acquisition_source') }}" maxlength="255" placeholder="Contoh: APBDes / Hibah" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('acquisition_source')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink sm:col-span-2 xl:col-span-3">
                 Catatan
@@ -70,7 +90,7 @@
                         </span>
                         <div class="min-w-0">
                             <h3 class="truncate text-sm font-semibold text-admin-ink">{{ $machine->name }}</h3>
-                            <p class="mt-0.5 truncate text-xs text-admin-muted">{{ $machine->asset_code }}{{ $machine->model ? ' · '.$machine->model : '' }}</p>
+                            <p class="mt-0.5 truncate text-xs text-admin-muted">{{ $machine->unit_code }}{{ $machine->model ? ' · '.$machine->model : '' }}</p>
                         </div>
                     </div>
                     <button type="submit" class="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-admin-control px-3 text-xs font-medium text-admin-ink transition hover:bg-admin-blue/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
@@ -80,15 +100,15 @@
                 </header>
                 <div class="grid gap-x-5 gap-y-4 p-5 sm:grid-cols-2 xl:grid-cols-4">
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                        Kode aset
-                        <input name="asset_code" value="{{ $machine->asset_code }}" required maxlength="64" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        ID/Kode unit
+                        <input name="unit_code" value="{{ $machine->unit_code }}" required maxlength="64" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
                         Nama alat
                         <input name="name" value="{{ $machine->name }}" required maxlength="255" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                        Model
+                        Model/Tipe
                         <input name="model" value="{{ $machine->model }}" maxlength="255" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
@@ -98,6 +118,22 @@
                                 <option value="{{ $value }}" @selected($machine->status === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Nomor seri mesin
+                        <input name="machine_serial_number" value="{{ $machine->machine_serial_number }}" maxlength="255" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Nomor rangka
+                        <input name="chassis_serial_number" value="{{ $machine->chassis_serial_number }}" maxlength="255" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Tahun pengadaan
+                        <input type="number" name="acquisition_year" value="{{ $machine->acquisition_year }}" min="1900" max="{{ now()->year }}" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Sumber pengadaan
+                        <input name="acquisition_source" value="{{ $machine->acquisition_source }}" maxlength="255" class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm font-normal text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-admin-ink sm:col-span-2 xl:col-span-4">
                         Catatan

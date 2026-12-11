@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\HarvestRequest;
 use App\Models\Machine;
+use App\Models\MachineExpense;
 use App\Models\Rental;
 use App\Models\User;
 use App\Models\VillageTariff;
@@ -36,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
         Machine::observe(ActivityLogObserver::class);
         VillageTariff::observe(ActivityLogObserver::class);
         Rental::observe(ActivityLogObserver::class);
+        HarvestRequest::observe(ActivityLogObserver::class);
+        MachineExpense::observe(ActivityLogObserver::class);
 
         RateLimiter::for('admin-login', function (Request $request): array {
             $email = $request->input('email');

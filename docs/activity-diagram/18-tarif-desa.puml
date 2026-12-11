@@ -1,0 +1,55 @@
+@startuml
+title 18. Aktivitas Tarif Desa
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Tarif;
+|Sistem|
+:GET /admin/tariffs;
+:Mengambil tarif per desa beserta pembuat,\nurut desa dan tanggal efektif terbaru, paginasi 20;
+:Menampilkan formulir tarif baru dan riwayat tarif;
+|Admin|
+switch (Aksi tarif)
+case (Tambah tarif)
+  :Mengisi desa, tarif per karung, dan tanggal berlaku;
+  :POST /admin/tariffs;
+  |Sistem|
+  if (Validasi gagal, termasuk duplikat desa+tanggal?) then (Ya)
+    :Mengembalikan form dengan error validasi;
+    stop
+  else (Tidak)
+    :Menyimpan tarif baru beserta pembuat;
+    :Observer mencatat log "Menambah tarif";
+    :Redirect ke daftar tarif dengan status berhasil;
+  endif
+case (Ubah tarif)
+  :Mengubah desa, nominal, atau tanggal pada baris tarif;
+  :PUT /admin/tariffs/{tariff};
+  |Sistem|
+  if (Validasi gagal, termasuk duplikat desa+tanggal?) then (Ya)
+    :Mengembalikan daftar dengan error validasi;
+    stop
+  else (Tidak)
+    :Menyimpan perubahan tarif;
+    :Penyewaan lama tetap memakai snapshot tarif;
+    :Observer mencatat log "Memperbarui tarif";
+    :Redirect ke daftar tarif dengan status berhasil;
+  endif
+case (Lihat riwayat)
+  :Melihat riwayat tarif;
+endswitch
+|Admin|
+:Kembali ke menu atau dashboard;
+stop
+@enduml

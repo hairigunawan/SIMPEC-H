@@ -50,6 +50,9 @@ class AdminRentalControllerTest extends TestCase
         $this->put(route('admin.tariffs.update', $tariff), [
             'village' => 'Penjaratan',
             'price_per_bag' => 30000,
+            'supervisor_share' => 1000,
+            'operator_share' => 4000,
+            'helper_share' => 2000,
             'effective_from' => '2026-01-01',
         ])->assertRedirect(route('admin.tariffs.index'));
 

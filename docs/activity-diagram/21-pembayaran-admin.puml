@@ -1,0 +1,46 @@
+@startuml
+title 21. Aktivitas Pembayaran Admin
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Pembayaran;
+|Sistem|
+:GET /admin/payments;
+:Memvalidasi filter tahun (2000 sampai tahun ini) dan status;
+if (Filter tidak valid?) then (Ya)
+  :Redirect kembali dengan error validasi;
+  stop
+else (Tidak)
+  :Menentukan tahun (default tahun berjalan);
+  :Menghitung jumlah penyewaan per status pembayaran;
+  :Mengambil penyewaan pada tahun terpilih;
+  if (Filter status dipilih?) then (Ya)
+    :Menyaring berdasarkan status pembayaran;
+  else (Tidak)
+    :Menampilkan semua status;
+  endif
+  :Mengurutkan tanggal panen dan ID terbaru,\npaginasi 20;
+  :Menampilkan kartu ringkasan dan tabel pembayaran;
+endif
+|Admin|
+:Melihat data pembayaran (hanya baca);
+note right
+  Admin tidak mengubah status pembayaran.
+  Verifikasi lunas dilakukan oleh Pengawas
+  melalui PATCH /pengawas/pembayaran/{rental}/lunas.
+end note
+|Admin|
+:Kembali ke menu atau dashboard;
+stop
+@enduml

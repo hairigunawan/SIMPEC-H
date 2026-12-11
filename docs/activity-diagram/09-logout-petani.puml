@@ -1,0 +1,32 @@
+@startuml
+title 9. Aktivitas Logout Petani
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Petani|
+start
+:Menekan tombol "Keluar" di dashboard;
+:POST /logout;
+|Sistem|
+if (Pengguna tidak terautentikasi?) then (Ya)
+  :Redirect ke halaman login;
+  stop
+else (Tidak)
+  :Logout pengguna;
+  :Menginvalidasi session;
+  :Meregenerasi token CSRF;
+  :Redirect ke halaman beranda;
+endif
+|Petani|
+:Melihat halaman beranda;
+stop
+@enduml

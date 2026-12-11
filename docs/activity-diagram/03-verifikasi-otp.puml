@@ -1,0 +1,76 @@
+@startuml
+title 3. Aktivitas Verifikasi OTP Pendaftaran
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Calon Petani|
+start
+:Membuka /daftar/verifikasi;
+|Sistem|
+if (Data pendaftaran pending tersedia?) then (Tidak)
+  :Redirect ke /daftar dengan error;
+  stop
+else (Ya)
+  :Menampilkan halaman OTP\n(4 digit terakhir nomor dan sisa waktu kirim ulang);
+endif
+|Calon Petani|
+switch (Aksi di halaman OTP)
+case (Verifikasi kode)
+  :Memasukkan kode OTP 6 digit;
+  |Sistem|
+  :POST /daftar/verifikasi\n(throttle 10 per menit per sesi, 30 per menit per IP);
+  if (Data pending hilang?) then (Ya)
+    :Redirect ke /daftar dengan error;
+  else (Tidak)
+    :Memvalidasi kode OTP 6 digit;
+    if (Kode kedaluwarsa?) then (Ya)
+      :Redirect ke halaman OTP dengan error kedaluwarsa;
+    elseif (Percobaan sudah mencapai 3 kali?) then (Ya)
+      :Redirect ke halaman OTP dengan error batas percobaan;
+    elseif (Kode OTP salah?) then (Ya)
+      :Menambah jumlah percobaan;
+      :Menyimpan ulang data pending;
+      :Redirect ke halaman OTP dengan error;
+    else (Tidak)
+      :Membuat akun petani aktif dalam transaksi database;
+      :Menandai nomor WhatsApp terverifikasi\ndan mencatat persetujuan OTP;
+      :Menghapus data pending dari session;
+      :Login otomatis dan regenerasi session;
+      :Redirect ke dashboard petani dengan status berhasil;
+    endif
+  endif
+
+case (Kirim ulang kode)
+  :Menekan tombol kirim ulang;
+  |Sistem|
+  :POST /daftar/kirim-ulang\n(throttle 5 per menit per sesi, 20 per menit per IP);
+  if (Data pending hilang?) then (Ya)
+    :Redirect ke /daftar dengan error;
+  elseif (Waktu tunggu belum habis?) then (Ya)
+    :Redirect ke halaman OTP dengan sisa waktu tunggu;
+  else (Tidak)
+    :Membuat kode OTP baru;
+    |Fonnte|
+    :Menerima permintaan pengiriman OTP baru;
+    |Sistem|
+    if (Pengiriman gagal?) then (Ya)
+      :Mencatat error dan menampilkan pesan gagal;
+    else (Tidak)
+      :Memperbarui hash OTP, reset percobaan,\nkedaluwarsa 5 menit, kirim ulang 60 detik;
+      :Redirect ke halaman OTP dengan status berhasil;
+    endif
+  endif
+endswitch
+|Calon Petani|
+:Melanjutkan ke dashboard atau mencoba lagi;
+stop
+@enduml

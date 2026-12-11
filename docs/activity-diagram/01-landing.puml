@@ -1,0 +1,46 @@
+@startuml
+title 1. Aktivitas Halaman Beranda (Landing Page)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Pengunjung|
+start
+:Membuka alamat aplikasi "/";
+|Sistem|
+:Menjalankan LandingController@index;
+:Memuat data layanan, temuan wawancara,\ntim pengelola, FAQ, dan alur layanan;
+:Menampilkan bagian hero, tentang, statistik,\nlayanan, showcase, masalah, FAQ, CTA, dan footer;
+if (Pengunjung sudah terautentikasi?) then (Ya)
+  :Menampilkan tombol "Dashboard";
+else (Tidak)
+  :Menampilkan tombol "Masuk" dan "Daftar Petani";
+endif
+|Pengunjung|
+if (Pengunjung menjelajah bagian halaman?) then (Ya)
+  :Memilih tautan Beranda, Tentang,\nLayanan, Alur, atau FAQ;
+  |Sistem|
+  :Menggulir ke bagian yang dipilih;
+else (Tidak)
+  if (Tautan masuk dipilih?) then (Ya)
+    :Membuka halaman login petani;
+  else (Tidak)
+    if (Tautan daftar petani dipilih?) then (Ya)
+      :Membuka halaman registrasi petani;
+    else (Tidak)
+      :Membuka dashboard sesuai peran pengguna;
+    endif
+  endif
+endif
+|Pengunjung|
+:Menyelesaikan kunjungan halaman beranda;
+stop
+@enduml

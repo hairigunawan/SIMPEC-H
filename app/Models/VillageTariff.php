@@ -15,6 +15,9 @@ class VillageTariff extends Model
     protected $fillable = [
         'village',
         'price_per_bag',
+        'supervisor_share',
+        'operator_share',
+        'helper_share',
         'effective_from',
         'created_by',
     ];

@@ -50,42 +50,91 @@ class AdminAccountController extends Controller
 
     public function create(): View
     {
+        $accountMode = request()->query('group') === 'farmers' ? 'farmer' : 'staff';
+        $roles = $accountMode === 'farmer'
+            ? [User::ROLE_FARMER => 'Petani']
+            : [
+                User::ROLE_SUPERVISOR => 'Pengawas',
+                User::ROLE_OPERATOR => 'Operator',
+                User::ROLE_HELPER => 'Pembantu operator',
+            ];
+
         return view('admin.accounts.form', [
             'account' => new User,
-            'roles' => self::MANAGED_ROLES,
+            'roles' => $roles,
             'villages' => config('farmer.villages'),
             'isEditing' => false,
+            'accountMode' => $accountMode,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
+        $accountMode = $request->input('account_mode');
+
+        if ($accountMode === 'farmer') {
+            $request->merge(['role' => User::ROLE_FARMER]);
+            $allowedRoles = [User::ROLE_FARMER];
+        } elseif ($accountMode === 'staff') {
+            $allowedRoles = [
+                User::ROLE_SUPERVISOR,
+                User::ROLE_OPERATOR,
+                User::ROLE_HELPER,
+            ];
+        } else {
+            $allowedRoles = array_keys(self::MANAGED_ROLES);
+        }
+
+        $validated = $request->validate($this->rules(null, $allowedRoles));
 
         User::query()->create([
             ...$this->accountData($validated),
             'is_active' => true,
         ]);
 
-        return redirect()->route('admin.accounts.index')->with('status', 'Akun berhasil dibuat.');
+        $group = $validated['role'] === User::ROLE_FARMER ? 'farmers' : 'staff';
+
+        return redirect()->route('admin.accounts.index', ['group' => $group])
+            ->with('status', 'Akun berhasil dibuat.');
     }
 
     public function edit(User $account): View
     {
         $this->ensureManagedAccount($account);
+        $accountMode = $account->role === User::ROLE_FARMER ? 'farmer' : 'staff';
+        $roles = $accountMode === 'farmer'
+            ? [User::ROLE_FARMER => 'Petani']
+            : [
+                User::ROLE_SUPERVISOR => 'Pengawas',
+                User::ROLE_OPERATOR => 'Operator',
+                User::ROLE_HELPER => 'Pembantu operator',
+            ];
 
         return view('admin.accounts.form', [
             'account' => $account,
-            'roles' => self::MANAGED_ROLES,
+            'roles' => $roles,
             'villages' => config('farmer.villages'),
             'isEditing' => true,
+            'accountMode' => $accountMode,
         ]);
     }
 
     public function update(Request $request, User $account): RedirectResponse
     {
         $this->ensureManagedAccount($account);
-        $validated = $request->validate($this->rules($account));
+
+        if ($account->role === User::ROLE_FARMER) {
+            $request->merge(['role' => User::ROLE_FARMER]);
+            $allowedRoles = [User::ROLE_FARMER];
+        } else {
+            $allowedRoles = [
+                User::ROLE_SUPERVISOR,
+                User::ROLE_OPERATOR,
+                User::ROLE_HELPER,
+            ];
+        }
+
+        $validated = $request->validate($this->rules($account, $allowedRoles));
         $account->fill($this->accountData($validated));
 
         if (filled($validated['password'] ?? null)) {
@@ -94,7 +143,10 @@ class AdminAccountController extends Controller
 
         $account->save();
 
-        return redirect()->route('admin.accounts.index')->with('status', 'Perubahan akun berhasil disimpan.');
+        $group = $account->role === User::ROLE_FARMER ? 'farmers' : 'staff';
+
+        return redirect()->route('admin.accounts.index', ['group' => $group])
+            ->with('status', 'Perubahan akun berhasil disimpan.');
     }
 
     public function toggleStatus(User $account): RedirectResponse
@@ -109,7 +161,7 @@ class AdminAccountController extends Controller
     /**
      * @return array<string, array<int, mixed>>
      */
-    private function rules(?User $account = null): array
+    private function rules(?User $account = null, ?array $allowedRoles = null): array
     {
         $emailRule = Rule::unique('users', 'email');
         $phoneRule = Rule::unique('users', 'no_hp');
@@ -121,9 +173,11 @@ class AdminAccountController extends Controller
             $nikRule->ignore($account);
         }
 
+        $roleValues = $allowedRoles ?? array_keys(self::MANAGED_ROLES);
+
         return [
             'nama_lengkap' => ['required', 'string', 'max:255'],
-            'role' => ['required', Rule::in(array_keys(self::MANAGED_ROLES))],
+            'role' => ['required', Rule::in($roleValues)],
             'email' => [
                 'nullable',
                 'required_if:role,'.User::ROLE_SUPERVISOR.','.User::ROLE_OPERATOR.','.User::ROLE_HELPER,

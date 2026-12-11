@@ -1,0 +1,43 @@
+@startuml
+title 22. Aktivitas Laporan Panen
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Laporan;
+|Sistem|
+:GET /admin/reports;
+:Memvalidasi tahun (wajib, 2000 sampai 2100) dan desa (opsional);
+if (Filter tidak valid?) then (Ya)
+  :Redirect kembali dengan error validasi;
+  stop
+else (Tidak)
+  :Menentukan tahun (default tahun berjalan);
+  :Mengambil penyewaan lunas pada tahun dan desa terpilih;
+  :Menghitung jumlah panen lunas dan total biaya;
+  :Memuat relasi petani, petugas, alat, dan verifikator;
+  :Mengurutkan tanggal panen terbaru, paginasi 20;
+  :Menampilkan ringkasan dan tabel rincian laporan;
+endif
+|Admin|
+if (Admin memilih Ekspor CSV?) then (Ya)
+  :Membuka /admin/reports/export dengan filter yang sama;
+  |Sistem|
+  :Memproses unduhan CSV (diagram 23);
+else (Tidak)
+  :Melanjutkan melihat laporan;
+endif
+|Admin|
+:Kembali ke menu atau dashboard;
+stop
+@enduml

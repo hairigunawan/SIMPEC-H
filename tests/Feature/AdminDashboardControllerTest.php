@@ -12,6 +12,19 @@ class AdminDashboardControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_admin_landing_navbar_links_to_admin_dashboard(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get(route('landing'))
+            ->assertOk()
+            ->assertSee(route('dashboard'), false);
+
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('admin.dashboard'));
+    }
+
     public function test_admin_dashboard_aggregates_selected_harvest_year_and_previous_year(): void
     {
         $this->travelTo('2026-12-02 12:00:00');

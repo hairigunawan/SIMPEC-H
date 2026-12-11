@@ -1,0 +1,32 @@
+@startuml
+title 15. Aktivitas Ubah Status Akun
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Menekan tombol Blokir atau Aktifkan pada akun;
+:PATCH /admin/accounts/{account}/status;
+|Sistem|
+if (Akun bukan peran terkelola?) then (Ya)
+  :Menampilkan 404;
+  stop
+else (Tidak)
+  :Membalik nilai status aktif akun;
+  :Menyimpan perubahan;
+  :Observer mencatat log "Memperbarui akun";
+  :Redirect ke daftar akun dengan status berhasil;
+endif
+|Admin|
+:Melihat status akun terbaru;
+stop
+@enduml

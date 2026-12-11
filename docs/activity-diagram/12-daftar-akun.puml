@@ -1,0 +1,49 @@
+@startuml
+title 12. Aktivitas Daftar Akun
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Akun;
+|Sistem|
+:GET /admin/accounts;
+if (Filter grup tidak valid?) then (Ya)
+  :Redirect kembali dengan error validasi;
+  stop
+else (Tidak)
+  :Mengambil akun dengan peran terkelola\n(pengawas, operator, pembantu operator, petani);
+  if (Filter grup "staff" dipilih?) then (Ya)
+    :Menyaring akun pengawas, operator,\ndan pembantu operator;
+  elseif (Filter grup "farmers" dipilih?) then (Ya)
+    :Menyaring akun petani;
+  else (Tidak)
+    :Menampilkan semua akun terkelola;
+  endif
+  :Mengurutkan per peran dan nama,\npaginasi 20 per halaman;
+  :Menampilkan daftar akun beserta status aktif;
+endif
+|Admin|
+switch (Aksi pada halaman akun)
+case (Tambah akun)
+  :Membuka /admin/accounts/create (diagram 13);
+case (Ubah akun)
+  :Membuka formulir edit akun (diagram 14);
+case (Blokir atau aktifkan)
+  :Mengubah status akun (diagram 15);
+case (Lihat daftar)
+  :Melihat daftar akun;
+endswitch
+|Sistem|
+:Menjalankan alur sesuai aksi yang dipilih;
+stop
+@enduml

@@ -55,7 +55,7 @@
                                 <p>Pengawas: {{ $rental->supervisor->nama_lengkap }}</p>
                                 <p>Operator: {{ $rental->operator->nama_lengkap }}</p>
                                 <p>Pembantu: {{ $rental->helper->nama_lengkap }}</p>
-                                <p>Alat: {{ $rental->machine->asset_code }} — {{ $rental->machine->name }}</p>
+                                <p>Alat: {{ $rental->machine->unit_code }} — {{ $rental->machine->name }}</p>
                             </td>
                             <td class="px-5 py-4">
                                 <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">Lunas</span>

@@ -3,7 +3,9 @@
 namespace App\Observers;
 
 use App\Models\ActivityLog;
+use App\Models\HarvestRequest;
 use App\Models\Machine;
+use App\Models\MachineExpense;
 use App\Models\Rental;
 use App\Models\User;
 use App\Models\VillageTariff;
@@ -30,6 +32,8 @@ class ActivityLogObserver
         Machine::class => 'alat',
         VillageTariff::class => 'tarif',
         Rental::class => 'penyewaan',
+        HarvestRequest::class => 'pengajuan panen',
+        MachineExpense::class => 'biaya alat',
     ];
 
     /**
@@ -91,9 +95,11 @@ class ActivityLogObserver
     {
         return match (true) {
             $model instanceof User => (string) $model->nama_lengkap,
-            $model instanceof Machine => trim($model->asset_code.' '.$model->name),
+            $model instanceof Machine => trim($model->unit_code.' '.$model->name),
             $model instanceof VillageTariff => $model->village.' - '.$model->effective_from?->format('Y-m-d'),
             $model instanceof Rental => 'SWH-'.str_pad((string) $model->getKey(), 5, '0', STR_PAD_LEFT),
+            $model instanceof HarvestRequest => 'Pengajuan '.$model->farmer?->nama_lengkap,
+            $model instanceof MachineExpense => 'Biaya '.$model->expense_date?->format('Y-m-d'),
             default => class_basename($model).' #'.$model->getKey(),
         };
     }

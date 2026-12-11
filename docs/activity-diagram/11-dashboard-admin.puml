@@ -1,0 +1,55 @@
+@startuml
+title 11. Aktivitas Dashboard Admin
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka /admin/dashboard;
+|Sistem|
+if (Sesi tidak terautentikasi?) then (Ya)
+  :Redirect ke /admin/login;
+  stop
+else (Tidak)
+  if (Gate access-admin gagal?) then (Ya)
+    :Menolak akses dengan 403;
+    stop
+  else (Tidak)
+    :Memvalidasi filter tahun (2000 sampai tahun ini)\ndan pencarian (maksimal 100 karakter);
+    if (Filter tidak valid?) then (Ya)
+      :Redirect kembali dengan error validasi;
+      stop
+    else (Tidak)
+      :Menentukan periode tahun dan periode pembanding;
+      :Menghitung transaksi, karung, pembayaran menunggu,\nlunas, serta gagal atau kedaluwarsa;
+      :Menyusun grafik panen harian;
+      :Mengambil 10 penyewaan terbaru pada periode\n(dengan filter desa, nama petani, atau ID);
+      :Menampilkan KPI, perbandingan periode,\ngrafik, dan tabel penyewaan terbaru;
+      :Menampilkan saldo kas "Belum tersedia";
+    endif
+  endif
+endif
+|Admin|
+if (Admin mengubah filter?) then (Ya)
+  :Memilih tahun atau mengisi pencarian;
+  :Mengirim GET /admin/dashboard;
+  |Sistem|
+  :Memuat ulang dashboard sesuai filter;
+else (Tidak)
+  :Melihat dashboard periode berjalan;
+endif
+|Admin|
+:Memilih menu sidebar\n(akun, alat, wilayah, tarif, penyewaan,\npembayaran, laporan, log aktivitas, atau logout);
+|Sistem|
+:Membuka modul yang dipilih;
+stop
+@enduml

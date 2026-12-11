@@ -1,6 +1,9 @@
 @extends('layouts.admin')
 
 @section('content')
+    @php
+        $isFarmerView = request()->query('group') === 'farmers' || $group === 'farmers';
+    @endphp
     <div class="mb-5 flex flex-col gap-4 rounded-admin-card border border-admin-line bg-admin-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div class="flex items-center gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
@@ -11,9 +14,9 @@
                 <p class="mt-1 text-xs text-admin-muted">Atur akses dan informasi akun dalam satu tempat.</p>
             </div>
         </div>
-        <a href="{{ route('admin.accounts.create') }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-4 text-sm font-medium text-admin-ink transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+        <a href="{{ route('admin.accounts.create', $isFarmerView ? ['group' => 'farmers'] : ['group' => 'staff']) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-4 text-sm font-medium text-admin-ink transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-            Tambah akun staf
+            {{ $isFarmerView ? 'Tambah akun petani' : 'Tambah akun staf' }}
         </a>
     </div>
 

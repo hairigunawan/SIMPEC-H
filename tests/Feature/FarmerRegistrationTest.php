@@ -285,7 +285,7 @@ class FarmerRegistrationTest extends TestCase
         ]);
 
         $this->actingAs($farmer)
-            ->get(route('dashboard'))
+            ->get(route('dashboard.farmer'))
             ->assertOk()
             ->assertSee(route('logout'), false)
             ->assertSee('Keluar');

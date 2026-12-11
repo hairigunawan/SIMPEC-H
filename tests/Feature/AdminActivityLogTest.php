@@ -25,7 +25,7 @@ class AdminActivityLogTest extends TestCase
             'nik' => '1234567890123411',
             'desa' => 'Penjaratan',
             'password' => 'farmer-log-password',
-        ])->assertRedirect(route('admin.accounts.index'));
+        ])->assertRedirect(route('admin.accounts.index', ['group' => 'farmers']));
 
         $log = ActivityLog::query()->sole();
 
@@ -51,7 +51,7 @@ class AdminActivityLogTest extends TestCase
             'email' => $operator->email,
             'no_hp' => $operator->no_hp,
             'password' => 'operator-baru-password',
-        ])->assertRedirect(route('admin.accounts.index'));
+        ])->assertRedirect(route('admin.accounts.index', ['group' => 'staff']));
 
         $log = ActivityLog::query()
             ->where('action', ActivityLog::ACTION_UPDATED)
@@ -66,7 +66,7 @@ class AdminActivityLogTest extends TestCase
     public function test_deleting_a_machine_records_an_activity(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $machine = Machine::factory()->create(['asset_code' => 'CH-999', 'name' => 'Mesin Uji']);
+        $machine = Machine::factory()->create(['unit_code' => 'CH-999', 'name' => 'Mesin Uji']);
 
         $this->actingAs($admin);
 

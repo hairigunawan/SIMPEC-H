@@ -11,7 +11,7 @@
                 <p class="mt-1 text-xs leading-5 text-admin-muted">Atur harga per karung dan tanggal mulai berlaku untuk desa yang dipilih.</p>
             </div>
         </header>
-        <form method="POST" action="{{ route('admin.tariffs.store') }}" class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_auto] sm:p-6">
+        <form method="POST" action="{{ route('admin.tariffs.store') }}" class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3 sm:p-6">
             @csrf
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Desa
@@ -27,6 +27,21 @@
                 Tarif per karung (Rp)
                 <input type="number" name="price_per_bag" value="{{ old('price_per_bag') }}" required min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 150000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                 @error('price_per_bag')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Bagian pengawas (Rp)
+                <input type="number" name="supervisor_share" value="{{ old('supervisor_share', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 2000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('supervisor_share')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Bagian operator (Rp)
+                <input type="number" name="operator_share" value="{{ old('operator_share', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 5000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('operator_share')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                Bagian pengarungan (Rp)
+                <input type="number" name="helper_share" value="{{ old('helper_share', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 4000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('helper_share')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Berlaku mulai
@@ -51,11 +66,14 @@
             <span class="rounded-full bg-admin-blue/25 px-2.5 py-1 text-[11px] font-medium text-admin-ink">Tarif per desa</span>
         </header>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[900px] text-left text-sm">
+            <table class="w-full min-w-[1250px] text-left text-sm">
                 <thead class="bg-admin-page text-xs text-admin-muted">
                     <tr>
                         <th scope="col" class="px-5 py-4 font-medium">Desa</th>
                         <th scope="col" class="px-5 py-4 font-medium">Tarif per karung</th>
+                        <th scope="col" class="px-5 py-4 font-medium">Pengawas</th>
+                        <th scope="col" class="px-5 py-4 font-medium">Operator</th>
+                        <th scope="col" class="px-5 py-4 font-medium">Pengarungan</th>
                         <th scope="col" class="px-5 py-4 font-medium">Tanggal efektif</th>
                         <th scope="col" class="px-5 py-4 font-medium">Dicatat oleh</th>
                         <th scope="col" class="px-5 py-4 text-right font-medium">Tindakan</th>
@@ -79,6 +97,18 @@
                                 </div>
                             </td>
                             <td class="px-5 py-4">
+                                <label class="sr-only" for="tariff-supervisor-share-{{ $tariff->id }}">Bagian pengawas</label>
+                                <input id="tariff-supervisor-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="supervisor_share" value="{{ $tariff->supervisor_share }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                            </td>
+                            <td class="px-5 py-4">
+                                <label class="sr-only" for="tariff-operator-share-{{ $tariff->id }}">Bagian operator</label>
+                                <input id="tariff-operator-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="operator_share" value="{{ $tariff->operator_share }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                            </td>
+                            <td class="px-5 py-4">
+                                <label class="sr-only" for="tariff-helper-share-{{ $tariff->id }}">Bagian pengarungan</label>
+                                <input id="tariff-helper-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="helper_share" value="{{ $tariff->helper_share }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                            </td>
+                            <td class="px-5 py-4">
                                 <input form="tariff-form-{{ $tariff->id }}" type="date" name="effective_from" value="{{ $tariff->effective_from->toDateString() }}" required class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                             </td>
                             <td class="px-5 py-4 text-sm text-slate-600">{{ $tariff->creator?->nama_lengkap ?? '—' }}</td>
@@ -94,7 +124,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-5 py-14 text-center text-sm text-admin-muted">Belum ada tarif. Tambahkan tarif agar penyewaan dapat dicatat.</td></tr>
+                        <tr><td colspan="8" class="px-5 py-14 text-center text-sm text-admin-muted">Belum ada tarif. Tambahkan tarif agar penyewaan dapat dicatat.</td></tr>
                     @endforelse
                 </tbody>
             </table>

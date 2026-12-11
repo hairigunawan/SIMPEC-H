@@ -40,7 +40,7 @@ class SupervisorAuthController extends Controller
         Auth::guard()->login($supervisor, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->intended(route('supervisor.payments.index'));
+        return redirect()->intended(route('supervisor.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse

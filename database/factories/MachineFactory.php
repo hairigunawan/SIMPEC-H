@@ -18,7 +18,7 @@ class MachineFactory extends Factory
     public function definition(): array
     {
         return [
-            'asset_code' => fake()->unique()->bothify('MCH-####'),
+            'unit_code' => fake()->unique()->bothify('MCH-####'),
             'name' => fake()->randomElement(['Combine Harvester A', 'Combine Harvester B']),
             'model' => fake()->optional()->word(),
             'status' => 'available',

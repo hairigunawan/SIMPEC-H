@@ -21,6 +21,7 @@ class Rental extends Model
     public const PAYMENT_EXPIRED = 'expired';
 
     protected $fillable = [
+        'harvest_request_id',
         'farmer_id',
         'village_tariff_id',
         'supervisor_id',
@@ -55,6 +56,11 @@ class Rental extends Model
             'paid_at' => 'datetime',
             'payment_expires_at' => 'datetime',
         ];
+    }
+
+    public function harvestRequest(): BelongsTo
+    {
+        return $this->belongsTo(HarvestRequest::class);
     }
 
     public function farmer(): BelongsTo

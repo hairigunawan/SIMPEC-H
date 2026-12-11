@@ -17,6 +17,7 @@ class AdminAccountControllerTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('admin.accounts.store'), [
             'nama_lengkap' => 'Petani Peta',
+            'account_mode' => 'farmer',
             'role' => User::ROLE_FARMER,
             'email' => null,
             'no_hp' => '6281234567890',
@@ -27,7 +28,7 @@ class AdminAccountControllerTest extends TestCase
             'password' => 'farmer-test-password',
         ]);
 
-        $response->assertRedirect(route('admin.accounts.index'));
+        $response->assertRedirect(route('admin.accounts.index', ['group' => 'farmers']));
 
         $farmer = User::query()->where('no_hp', '6281234567890')->firstOrFail();
 
@@ -45,6 +46,7 @@ class AdminAccountControllerTest extends TestCase
             ->from(route('admin.accounts.create'))
             ->post(route('admin.accounts.store'), [
                 'nama_lengkap' => 'Petani Tanpa Koordinat',
+                'account_mode' => 'farmer',
                 'role' => User::ROLE_FARMER,
                 'no_hp' => '6281234567891',
                 'nik' => '1234567890123457',
@@ -109,5 +111,38 @@ class AdminAccountControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Petani Tampil')
             ->assertDontSee('Operator Tampil');
+    }
+
+    public function test_farmer_list_shows_farmer_cta_and_farmer_only_create_form(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.index', ['group' => 'farmers']))
+            ->assertOk()
+            ->assertSee('Tambah akun petani')
+            ->assertSee(route('admin.accounts.create', ['group' => 'farmers']), false);
+
+        $this->get(route('admin.accounts.create', ['group' => 'farmers']))
+            ->assertOk()
+            ->assertSee('Tambah akun petani')
+            ->assertSee('NIK')
+            ->assertSee('Desa')
+            ->assertDontSee('Peran')
+            ->assertDontSee('Email');
+    }
+
+    public function test_staff_create_form_does_not_show_farmer_profile_fields(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.accounts.create', ['group' => 'staff']))
+            ->assertOk()
+            ->assertSee('Tambah akun staf')
+            ->assertSee('Peran')
+            ->assertSee('Email')
+            ->assertDontSee('NIK')
+            ->assertDontSee('Profil petani');
     }
 }

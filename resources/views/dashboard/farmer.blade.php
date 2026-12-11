@@ -56,6 +56,35 @@
             @endphp
 
             <div class="mt-8">
+                <h2 class="text-lg font-semibold tracking-tight text-ink">Ajukan pemanenan</h2>
+                <form method="POST" action="{{ route('farmer.harvests.store') }}" class="mt-4 grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:grid-cols-2">
+                    @csrf
+                    <label class="grid gap-2 text-sm font-medium text-ink">Tanggal yang diinginkan
+                        <input type="date" name="preferred_date" value="{{ old('preferred_date') }}" required min="{{ now()->toDateString() }}" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-ink">Perkiraan jumlah karung
+                        <input type="number" name="estimated_bag_count" value="{{ old('estimated_bag_count') }}" min="1" max="100000" placeholder="Contoh: 20" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-ink sm:col-span-2">Perkiraan hasil panen (kg)
+                        <input type="number" name="estimated_kg" value="{{ old('estimated_kg') }}" min="0.01" max="1000000" step="0.01" placeholder="Contoh: 1200" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                    </label>
+                    <label class="grid gap-2 text-sm font-medium text-ink sm:col-span-2">Catatan
+                        <textarea name="notes" maxlength="2000" rows="3" placeholder="Lokasi lahan atau informasi tambahan" class="rounded-xl border border-line px-3 py-2 text-sm">{{ old('notes') }}</textarea>
+                    </label>
+                    <div><button type="submit" class="min-h-11 rounded-full bg-forest px-5 text-sm font-semibold text-white">Kirim pengajuan</button></div>
+                </form>
+
+                @forelse ($harvestRequests as $harvestRequest)
+                    <div class="mt-3 rounded-2xl border border-line bg-white p-4 text-sm">
+                        <p class="font-semibold text-ink">{{ $harvestRequest->preferred_date->format('d/m/Y') }} · {{ $harvestRequest->village }}</p>
+                        <p class="mt-1 text-xs text-muted">Status: {{ $harvestRequest->status }}</p>
+                    </div>
+                @empty
+                    <p class="mt-3 text-xs text-muted">Belum ada pengajuan panen.</p>
+                @endforelse
+            </div>
+
+            <div class="mt-8">
                 <h2 class="text-lg font-semibold tracking-tight text-ink">Penyewaan Anda</h2>
 
                 @forelse ($rentals as $rental)

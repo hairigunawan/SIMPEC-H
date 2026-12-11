@@ -1,0 +1,58 @@
+@startuml
+title 8. Aktivitas Pembayaran Petani melalui Midtrans
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Petani|
+start
+:Membuka dashboard dan menekan "Bayar sekarang (Midtrans)";
+:POST /dashboard/pembayaran/{rental};
+|Sistem|
+if (Pengguna bukan petani aktif atau rental bukan miliknya?) then (Ya)
+  :Menolak akses dengan 403;
+  stop
+else (Tidak)
+  if (Penyewaan sudah lunas?) then (Ya)
+    :Redirect ke dashboard dengan status sudah lunas;
+    stop
+  else (Tidak)
+    if (Midtrans belum dikonfigurasi?) then (Ya)
+      :Redirect ke dashboard dengan error konfigurasi;
+      stop
+    else (Tidak)
+      :Membuat order_id SIMPEC-R{id}-{waktu}-{acak};
+      |Midtrans Snap|
+      :Menerima permintaan transaksi\n(Basic Auth server key, total biaya, item,\ndata pelanggan, kedaluwarsa 24 jam);
+      if (Pembuatan transaksi gagal?) then (Ya)
+        |Sistem|
+        :Mencatat error dan menampilkan pesan gagal;
+        stop
+      else (Tidak)
+        :Menerima snap token dan redirect URL;
+        |Sistem|
+        :Menyimpan order_id, status "pending",\nsnap token, redirect URL, dan kedaluwarsa 1 hari;
+        :Redirect ke halaman pembayaran Midtrans;
+      endif
+    endif
+  endif
+endif
+|Petani|
+:Menyelesaikan pembayaran pada halaman Midtrans;
+|Midtrans|
+:Mengirim notifikasi status transaksi ke webhook;
+|Sistem|
+:Memproses notifikasi Midtrans\n(lihat diagram 30);
+:Memperbarui status pembayaran penyewaan;
+|Petani|
+:Melihat status pembayaran terbaru di dashboard;
+stop
+@enduml

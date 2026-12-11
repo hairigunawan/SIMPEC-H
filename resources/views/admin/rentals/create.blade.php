@@ -58,7 +58,7 @@
                 <select name="machine_id" required class="min-h-11 rounded-xl border border-line bg-white px-4 font-normal">
                     <option value="">Pilih alat tersedia</option>
                     @foreach ($machines as $machine)
-                        <option value="{{ $machine->id }}" @selected((string) old('machine_id') === (string) $machine->id)>{{ $machine->asset_code }} — {{ $machine->name }}</option>
+                        <option value="{{ $machine->id }}" @selected((string) old('machine_id') === (string) $machine->id)>{{ $machine->unit_code }} — {{ $machine->name }}</option>
                     @endforeach
                 </select>
                 @error('machine_id')<span class="text-xs text-red-700">{{ $message }}</span>@enderror

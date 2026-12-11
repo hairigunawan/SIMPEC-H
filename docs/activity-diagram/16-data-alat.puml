@@ -1,0 +1,54 @@
+@startuml
+title 16. Aktivitas Data Alat
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Data Alat;
+|Sistem|
+:GET /admin/machines;
+:Mengambil daftar alat terurut kode aset,\npaginasi 20 per halaman;
+:Menampilkan formulir tambah dan kartu inventaris;
+|Admin|
+switch (Aksi alat)
+case (Tambah alat)
+  :Mengisi kode aset, nama, model, status, dan catatan;
+  :POST /admin/machines;
+  |Sistem|
+  if (Validasi gagal?) then (Ya)
+    :Mengembalikan form dengan error dan input sebelumnya;
+    stop
+  else (Tidak)
+    :Menyimpan alat baru;
+    :Observer mencatat log "Menambah alat";
+    :Redirect ke inventaris dengan status berhasil;
+  endif
+case (Ubah alat)
+  :Mengubah data alat pada kartu inventaris;
+  :PUT /admin/machines/{machine};
+  |Sistem|
+  if (Validasi gagal?) then (Ya)
+    :Mengembalikan form dengan error validasi;
+    stop
+  else (Tidak)
+    :Menyimpan perubahan alat;
+    :Observer mencatat log "Memperbarui alat";
+    :Redirect ke inventaris dengan status berhasil;
+  endif
+case (Lihat inventaris)
+  :Melihat status dan catatan alat;
+endswitch
+|Admin|
+:Kembali ke menu atau dashboard;
+stop
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+title 7. Aktivitas Dashboard Petani
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Petani|
+start
+:Membuka /dashboard;
+|Sistem|
+if (Sesi tidak terautentikasi?) then (Ya)
+  :Redirect ke /login;
+  stop
+else (Tidak)
+  :Memeriksa peran petani dan status akun aktif;
+  if (Peran bukan petani atau akun nonaktif?) then (Ya)
+    :Menolak akses dengan 403;
+    stop
+  else (Tidak)
+    :Mengambil seluruh penyewaan milik petani\n(urut tanggal panen terbaru);
+    :Menampilkan profil, status akun,\nstatus WhatsApp, dan daftar penyewaan;
+  endif
+endif
+|Petani|
+if (Ada penyewaan belum lunas?) then (Ya)
+  :Menekan tombol "Bayar sekarang (Midtrans)";
+  :Melanjutkan ke alur pembayaran;
+else (Tidak)
+  :Melihat riwayat penyewaan;
+endif
+if (Aksi berikutnya?) then (Kembali ke beranda)
+  :Membuka halaman beranda;
+else (Keluar)
+  :Menekan tombol logout;
+endif
+stop
+@enduml

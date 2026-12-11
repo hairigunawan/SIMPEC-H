@@ -48,7 +48,7 @@ class AdminRentalController extends Controller
             'supervisors' => User::query()->where('role', User::ROLE_SUPERVISOR)->where('is_active', true)->orderBy('nama_lengkap')->get(),
             'operators' => User::query()->where('role', User::ROLE_OPERATOR)->where('is_active', true)->orderBy('nama_lengkap')->get(),
             'helpers' => User::query()->where('role', User::ROLE_HELPER)->where('is_active', true)->orderBy('nama_lengkap')->get(),
-            'machines' => Machine::query()->where('status', Machine::STATUS_AVAILABLE)->orderBy('asset_code')->get(),
+            'machines' => Machine::query()->where('status', Machine::STATUS_AVAILABLE)->orderBy('unit_code')->get(),
         ]);
     }
 

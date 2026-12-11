@@ -1,0 +1,45 @@
+@startuml
+title 26. Aktivitas Login Pengawas
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Pengawas|
+start
+:Membuka /pengawas/login;
+|Sistem|
+repeat
+  :Menampilkan formulir login pengawas;
+  |Pengawas|
+  :Mengisi email dan password;
+  :POST /pengawas/login\n(throttle 5 per menit per email+IP, 20 per menit per IP);
+  |Sistem|
+  if (Batas login terlampaui?) then (Ya)
+    :Menampilkan respons 429;
+  else (Tidak)
+    if (Validasi input gagal?) then (Ya)
+      :Mengembalikan formulir dengan error validasi;
+    else (Tidak)
+      :Mencari akun dengan email huruf kecil,\nperan pengawas, dan status aktif;
+      if (Akun tidak ditemukan atau password salah?) then (Ya)
+        :Menampilkan error email atau password pengawas;
+      else (Tidak)
+        :Mengautentikasi pengawas dengan opsi "Ingat saya";
+        :Meregenerasi session;
+        :Redirect ke halaman verifikasi pembayaran;
+      endif
+    endif
+  endif
+repeat while (Login belum berhasil dan pengawas mencoba lagi?) is (Ya) not (Tidak)
+|Pengawas|
+:Masuk ke halaman verifikasi pembayaran;
+stop
+@enduml

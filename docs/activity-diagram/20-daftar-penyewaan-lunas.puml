@@ -1,0 +1,45 @@
+@startuml
+title 20. Aktivitas Daftar Penyewaan Lunas
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Data Penyewaan;
+|Sistem|
+:GET /admin/rentals;
+:Memvalidasi filter tahun (2000 sampai 2100) dan desa;
+if (Filter tidak valid?) then (Ya)
+  :Redirect kembali dengan error validasi;
+  stop
+else (Tidak)
+  :Menentukan tahun (default tahun berjalan);
+  :Mengambil penyewaan berstatus "paid" pada tahun tersebut;
+  if (Filter desa dipilih?) then (Ya)
+    :Menyaring berdasarkan desa;
+  else (Tidak)
+    :Menampilkan semua desa;
+  endif
+  :Memuat relasi petani, pengawas, operator,\npembantu operator, alat, dan verifikator;
+  :Mengurutkan tanggal panen terbaru, paginasi 20;
+  :Menampilkan data lunas beserta snapshot tarif;
+endif
+|Admin|
+if (Admin ingin mencatat penyewaan baru?) then (Ya)
+  :Membuka formulir catat penyewaan;
+else (Tidak)
+  :Melihat atau mengganti filter;
+endif
+|Admin|
+:Kembali ke menu atau dashboard;
+stop
+@enduml

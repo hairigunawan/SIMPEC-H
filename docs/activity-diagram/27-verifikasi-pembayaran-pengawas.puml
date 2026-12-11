@@ -1,0 +1,56 @@
+@startuml
+title 27. Aktivitas Verifikasi Pembayaran oleh Pengawas
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Pengawas|
+start
+:Membuka /pengawas/pembayaran;
+|Sistem|
+if (Sesi tidak terautentikasi?) then (Ya)
+  :Redirect ke /pengawas/login;
+  stop
+else (Tidak)
+  if (Gate access-supervisor gagal?) then (Ya)
+    :Menolak akses dengan 403;
+    stop
+  else (Tidak)
+    :Mengambil penyewaan berstatus "unpaid"\nbeserta petani, alat, operator, dan pembantu;
+    :Mengurutkan tanggal panen terlama, paginasi 20;
+    :Menampilkan daftar yang menunggu verifikasi;
+  endif
+endif
+|Pengawas|
+if (Ada pembayaran yang menunggu?) then (Tidak)
+  :Melihat pesan tidak ada pembayaran;
+else (Ya)
+  :Memeriksa data panen, jumlah karung, tarif,\ntotal biaya, dan petugas;
+  :Menekan "Tandai lunas" dan mengonfirmasi;
+  :PATCH /pengawas/pembayaran/{rental}/lunas;
+  |Sistem|
+  :Memperbarui status secara atomik\ndari "unpaid" menjadi "paid";
+  :Menyimpan paid_by pengawas dan paid_at;
+  if (Data sudah berubah atau sudah lunas?) then (Ya)
+    :Mengembalikan respons 409;
+  else (Tidak)
+    :Redirect ke daftar dengan status berhasil;
+  endif
+endif
+|Pengawas|
+:Melihat daftar terbaru;
+stop
+note right
+  Pembaruan memakai query builder (mass update),
+  sehingga event model dan ActivityLogObserver
+  tidak terpicu pada jalur ini.
+end note
+@enduml

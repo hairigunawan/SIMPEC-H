@@ -1,0 +1,27 @@
+@startuml
+title 28. Aktivitas Logout Pengawas
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Pengawas|
+start
+:Menekan tombol Keluar;
+:POST /pengawas/logout;
+|Sistem|
+:Logout pengguna;
+:Menginvalidasi session;
+:Meregenerasi token CSRF;
+:Redirect ke /pengawas/login;
+|Pengawas|
+:Melihat halaman login pengawas;
+stop
+@enduml

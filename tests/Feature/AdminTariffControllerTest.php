@@ -11,6 +11,18 @@ class AdminTariffControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_admin_tariff_page_shows_all_share_inputs(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.tariffs.index'))
+            ->assertOk()
+            ->assertSee('Bagian pengawas')
+            ->assertSee('Bagian operator')
+            ->assertSee('Bagian pengarungan');
+    }
+
     public function test_admin_creates_village_tariff_and_records_the_creator(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -19,6 +31,9 @@ class AdminTariffControllerTest extends TestCase
             ->post(route('admin.tariffs.store'), [
                 'village' => 'Penjaratan',
                 'price_per_bag' => 25000,
+                'supervisor_share' => 2000,
+                'operator_share' => 5000,
+                'helper_share' => 4000,
                 'effective_from' => '2026-01-01',
             ])
             ->assertRedirect(route('admin.tariffs.index'));
@@ -26,6 +41,9 @@ class AdminTariffControllerTest extends TestCase
         $tariff = VillageTariff::query()->where('village', 'Penjaratan')->firstOrFail();
 
         $this->assertSame(25000, $tariff->price_per_bag);
+        $this->assertSame(2000, $tariff->supervisor_share);
+        $this->assertSame(5000, $tariff->operator_share);
+        $this->assertSame(4000, $tariff->helper_share);
         $this->assertSame('2026-01-01', $tariff->effective_from->toDateString());
         $this->assertSame($admin->id, $tariff->created_by);
     }
@@ -42,6 +60,9 @@ class AdminTariffControllerTest extends TestCase
             ->post(route('admin.tariffs.store'), [
                 'village' => 'Penjaratan',
                 'price_per_bag' => 30000,
+                'supervisor_share' => 2000,
+                'operator_share' => 5000,
+                'helper_share' => 4000,
                 'effective_from' => '2026-01-01',
             ])
             ->assertSessionHasErrors('effective_from');
@@ -61,6 +82,9 @@ class AdminTariffControllerTest extends TestCase
             ->post(route('admin.tariffs.store'), [
                 'village' => 'Kramat',
                 'price_per_bag' => 27000,
+                'supervisor_share' => 2000,
+                'operator_share' => 5000,
+                'helper_share' => 4000,
                 'effective_from' => '2026-01-01',
             ])
             ->assertRedirect(route('admin.tariffs.index'));
@@ -71,6 +95,24 @@ class AdminTariffControllerTest extends TestCase
                 ->whereDate('effective_from', '2026-01-01')
                 ->exists()
         );
+    }
+
+    public function test_share_total_cannot_exceed_tariff_per_bag(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.tariffs.store'), [
+                'village' => 'Penjaratan',
+                'price_per_bag' => 10000,
+                'supervisor_share' => 4000,
+                'operator_share' => 4000,
+                'helper_share' => 3000,
+                'effective_from' => '2026-03-01',
+            ])
+            ->assertSessionHasErrors('price_per_bag');
+
+        $this->assertDatabaseCount('village_tariffs', 0);
     }
 
     public function test_admin_updates_a_tariff_without_affecting_its_identity(): void
@@ -86,11 +128,15 @@ class AdminTariffControllerTest extends TestCase
             ->put(route('admin.tariffs.update', $tariff), [
                 'village' => 'Kramat',
                 'price_per_bag' => 30000,
+                'supervisor_share' => 3000,
+                'operator_share' => 5000,
+                'helper_share' => 4000,
                 'effective_from' => '2026-02-01',
             ])
             ->assertRedirect(route('admin.tariffs.index'));
 
         $this->assertSame(30000, $tariff->refresh()->price_per_bag);
+        $this->assertSame(3000, $tariff->supervisor_share);
         $this->assertSame('Kramat', $tariff->village);
     }
 

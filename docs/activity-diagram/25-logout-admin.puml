@@ -1,0 +1,27 @@
+@startuml
+title 25. Aktivitas Logout Admin
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Menekan tombol Keluar pada sidebar;
+:POST /admin/logout;
+|Sistem|
+:Logout pengguna;
+:Menginvalidasi session;
+:Meregenerasi token CSRF;
+:Redirect ke /admin/login;
+|Admin|
+:Melihat halaman login admin;
+stop
+@enduml

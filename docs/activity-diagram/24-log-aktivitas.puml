@@ -1,0 +1,40 @@
+@startuml
+title 24. Aktivitas Log Aktivitas
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ActivityBackgroundColor #EAF4E4
+skinparam ActivityBorderColor #2F6B3B
+skinparam ActivityFontColor #1F2933
+skinparam ActivityDiamondBackgroundColor #FDF3D6
+skinparam ActivityDiamondBorderColor #8A6D1F
+skinparam SwimlaneBorderColor #8AAE92
+skinparam SwimlaneTitleBackgroundColor #DCEFD8
+skinparam SwimlaneTitleFontColor #1F2933
+
+|Admin|
+start
+:Membuka menu Log Aktivitas;
+|Sistem|
+:GET /admin/activity-logs;
+:Memvalidasi filter aksi dan pencarian (maksimal 100 karakter);
+:Mengambil log beserta data pengguna;
+if (Filter aksi dipilih?) then (Ya)
+  :Menyaring berdasarkan aksi dibuat, diperbarui, atau dihapus;
+endif
+if (Pencarian diisi?) then (Ya)
+  :Mencari pada keterangan, label objek,\natau nama pelaku;
+endif
+:Mengurutkan log terbaru, paginasi 25;
+:Menampilkan tabel log beserta detail perubahan;
+note right
+  Log dibuat otomatis oleh ActivityLogObserver
+  saat model User, Machine, VillageTariff, atau Rental
+  dibuat, diperbarui, atau dihapus oleh pengguna terautentikasi.
+  Password dan atribut sensitif tidak dicatat.
+  Pembaruan massal melalui query builder tidak memicu observer.
+end note
+|Admin|
+:Melihat log (hanya baca);
+stop
+@enduml
