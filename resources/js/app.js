@@ -1,3 +1,51 @@
+import Alpine from 'alpinejs';
+
+window.Alpine = Alpine;
+
+document.addEventListener('alpine:init', () => {
+    Alpine.store('snackbar', {
+        open: false,
+        message: '',
+        timer: null,
+        show(message) {
+            this.message = message;
+            this.open = true;
+            if (this.timer) {
+                clearTimeout(this.timer);
+            }
+            this.timer = setTimeout(() => {
+                this.open = false;
+            }, 5000);
+        },
+        close() {
+            this.open = false;
+            if (this.timer) {
+                clearTimeout(this.timer);
+                this.timer = null;
+            }
+        },
+    });
+
+    Alpine.store('sidebar', {
+        collapsed: localStorage.getItem('simpec_sidebar_collapsed') === 'true',
+        mobileOpen: false,
+        toggleCollapse() {
+            this.collapsed = !this.collapsed;
+            localStorage.setItem('simpec_sidebar_collapsed', String(this.collapsed));
+        },
+        openMobile() {
+            this.mobileOpen = true;
+            document.body.classList.add('overflow-hidden');
+        },
+        closeMobile() {
+            this.mobileOpen = false;
+            document.body.classList.remove('overflow-hidden');
+        },
+    });
+});
+
+Alpine.start();
+
 const menuToggle = document.querySelector('#menu-toggle');
 const siteNavigation = document.querySelector('#site-navigation');
 
@@ -98,6 +146,34 @@ if (notificationsToggle instanceof HTMLButtonElement && notificationsDialog inst
     });
 }
 
+document.querySelectorAll('[data-open-dialog]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const dialog = document.getElementById(button.dataset.openDialog ?? '');
+
+        if (dialog instanceof HTMLDialogElement && !dialog.open) {
+            dialog.showModal();
+        }
+    });
+});
+
+document.querySelectorAll('[data-close-dialog]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const dialog = button.closest('dialog');
+
+        if (dialog instanceof HTMLDialogElement && dialog.open) {
+            dialog.close();
+        }
+    });
+});
+
+document.querySelectorAll('dialog[data-dialog-backdrop]').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog && dialog instanceof HTMLDialogElement) {
+            dialog.close();
+        }
+    });
+});
+
 const selectAllCheckbox = document.querySelector('[data-select-all]');
 const rentalSelectionCheckboxes = Array.from(document.querySelectorAll('[data-row-checkbox]'));
 
@@ -154,7 +230,7 @@ if (!prefersReducedMotion) {
         'footer a',
         'footer nav',
         'footer .footer-watermark',
-    ].join(', '))).filter((element) => !element.closest('[hidden]') && !problemCards.has(element));
+    ].join(', '))).filter((element) => !element.closest('[hidden]') && !element.closest('.admin-layout') && !problemCards.has(element));
 
     if (revealTargets.length > 0 || problemCarouselViewports.length > 0) {
         if ('IntersectionObserver' in window) {
@@ -264,6 +340,39 @@ if (menuToggle instanceof HTMLButtonElement && siteNavigation instanceof HTMLEle
         });
     });
 }
+
+const supervisorSidebar = document.querySelector('[data-supervisor-sidebar]');
+const supervisorSidebarToggle = document.querySelector('[data-supervisor-sidebar-toggle]');
+
+function setSupervisorSidebarOpen(isOpen) {
+    if (!(supervisorSidebar instanceof HTMLElement)) {
+        return;
+    }
+
+    supervisorSidebar.classList.toggle('-translate-x-full', !isOpen);
+    supervisorSidebar.classList.toggle('translate-x-0', isOpen);
+    document.body.classList.toggle('overflow-hidden', isOpen);
+}
+
+supervisorSidebarToggle?.addEventListener('click', () => {
+    const isOpen = supervisorSidebar?.classList.contains('translate-x-0') === false;
+    setSupervisorSidebarOpen(isOpen);
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        setSupervisorSidebarOpen(false);
+    }
+
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        const searchInput = document.querySelector('#supervisor-search');
+
+        if (searchInput instanceof HTMLInputElement) {
+            event.preventDefault();
+            searchInput.focus();
+        }
+    }
+});
 
 const faqTabs = Array.from(document.querySelectorAll('[data-faq-tab]'));
 const faqPanels = Array.from(document.querySelectorAll('[data-faq-panel]'));

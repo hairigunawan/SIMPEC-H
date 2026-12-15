@@ -2,63 +2,67 @@
     'label',
     'value',
     'change' => null,
-    'comparison',
+    'comparison' => '',
     'trend' => 'neutral',
     'footerNote' => 'dari periode sebelumnya',
     'accent' => 'blue',
 ])
 
 @php
-    $accentClass = match ($accent) {
-        'cyan' => 'border-l-admin-cyan',
-        'green' => 'border-l-admin-green',
-        'red' => 'border-l-admin-red',
-        default => 'border-l-admin-blue',
-    };
-    $trendClass = match ($trend) {
-        'up' => 'bg-emerald-50 text-emerald-700',
-        'down' => 'bg-red-50 text-red-700',
-        default => 'bg-slate-100 text-slate-500',
+    $icon = match ($accent) {
+        'cyan' => 'bags',
+        'green' => 'wallet',
+        'red' => 'clock',
+        default => 'receipt',
     };
 @endphp
 
-<article {{ $attributes->class(['min-w-0 border-l-[3px] bg-admin-surface px-4 py-4 sm:px-5', $accentClass]) }}>
+<article {{ $attributes->class(['min-w-0 rounded-admin-card border border-admin-line bg-admin-surface p-4 transition hover:border-admin-ink/15 sm:p-5']) }}>
     <div class="flex items-start justify-between gap-3">
-        <p class="min-w-0 text-xs font-medium text-admin-muted">{{ $label }}</p>
-        <button type="button" class="grid size-7 shrink-0 place-items-center rounded-admin-control text-admin-muted transition hover:bg-admin-page hover:text-admin-ink" aria-label="Opsi {{ $label }}">
-            <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-        </button>
+        <p class="min-w-0 pt-1 text-[11px] font-medium leading-4 text-admin-muted">{{ $label }}</p>
+        <span class="grid size-8 shrink-0 place-items-center rounded-[0.6rem] bg-admin-page text-admin-ink" aria-hidden="true">
+            @switch($icon)
+                @case('bags')
+                    <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/></svg>
+                    @break
+                @case('wallet')
+                    <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6H6"/><path d="M16 13h.01"/></svg>
+                    @break
+                @case('clock')
+                    <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    @break
+                @default
+                    <svg class="size-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg>
+            @endswitch
+        </span>
     </div>
 
-    <div class="mt-2 flex min-h-10 flex-wrap items-baseline gap-x-2 gap-y-1">
-        <p @class([
-            'font-semibold tracking-tight text-admin-ink',
-            'text-2xl sm:text-[2rem]' => mb_strlen((string) $value) < 14,
-            'text-xl sm:text-2xl' => mb_strlen((string) $value) >= 14,
-        ])>{{ $value }}</p>
+    <p @class([
+        'mt-3 font-semibold tracking-tight text-admin-ink',
+        'text-[28px] sm:text-[30px]' => mb_strlen((string) $value) < 14,
+        'text-xl sm:text-2xl' => mb_strlen((string) $value) >= 14,
+    ])>{{ $value }}</p>
+
+    <div class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
         @if ($change !== null)
             <span @class([
-                'text-xs font-semibold',
-                'text-emerald-700' => $trend === 'up',
-                'text-red-700' => $trend === 'down',
-                'text-admin-muted' => $trend === 'neutral',
-            ])>{{ $change }}</span>
+                'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold',
+                'bg-emerald-50 text-emerald-700' => $trend === 'up',
+                'bg-red-50 text-red-700' => $trend === 'down',
+                'bg-admin-page text-admin-muted' => $trend === 'neutral',
+            ])>
+                @if ($trend === 'up')
+                    <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
+                @elseif ($trend === 'down')
+                    <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                @endif
+                {{ $change }}
+            </span>
+        @endif
+        @if ($comparison)
+            <span class="min-w-0 text-[11px] leading-4 text-admin-muted">{{ $comparison }}</span>
         @endif
     </div>
 
-    <div class="mt-4 flex min-h-9 items-center justify-between gap-2 border-t border-admin-line pt-3">
-        <span class="flex min-w-0 items-center gap-2 text-[11px] font-medium text-admin-muted">
-            <span @class(['grid size-6 shrink-0 place-items-center rounded-full', $trendClass])>
-                @if ($trend === 'up')
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 14 5-5 5 5"/><path d="M12 19V9"/></svg>
-                @elseif ($trend === 'down')
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/><path d="M12 5v10"/></svg>
-                @else
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>
-                @endif
-            </span>
-            <span class="truncate">{{ $comparison }}</span>
-        </span>
-        <span class="shrink-0 text-right text-[10px] text-admin-muted">{{ $footerNote }}</span>
-    </div>
+    <p class="mt-1 text-[10px] leading-4 text-admin-muted/90">{{ $footerNote }}</p>
 </article>

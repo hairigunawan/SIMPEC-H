@@ -1,158 +1,115 @@
-<laravel-boost-guidelines>
-=== foundation rules ===
+# AGENTS.md: SIMPEC-H
 
-# Laravel Boost Guidelines
+Sistem Informasi Manajemen Penyewaan Alat Combine Harvester (Tugas Akhir).
+Studi kasus: Desa Tungkaran, Kec. Pelaihari, Tanah Laut. Wilayah layanan: Tungkaran, Panggung, Kramat, Penjaratan. Alat hanya 1 unit.
 
-## Foundational Context
+Stack terpasang: Laravel 13.35, PHP 8.4, Blade + Tailwind CSS v4 (Vite), MySQL; PHPUnit 12.
+Test berjalan di SQLite `:memory:` (`phpunit.xml`), bukan MySQL. Baseline saat audit: 108 test / 512 assertion lulus.
 
-This application is a Laravel application running on PHP 8.6. Always use the APIs that match the installed major version of each package — do not assume a version.
+## Dokumen acuan
 
-Before relying on a package's API, confirm its installed version:
-- PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
-- JS packages: check `package.json` for the installed versions.
+- `admin-activity-diagram.puml` dan `docs/activity-diagram/*.puml`: sumber kebenaran alur (30 diagram).
+- `PROJECT_PROGRESS.md`: catatan status/pekerjaan terakhir; cek sebelum mengubah fitur.
+- `DESIGN.md`: rujukan tampilan. Belum ada di repo; jangan mengarang. Bila ditambahkan, baca sebelum mengubah UI.
+- Urutan kebenaran: instruksi pengguna -> file ini -> `DESIGN.md`. Bila kode bertentangan dengan aturan bisnis, laporkan dulu; jangan ubah diam-diam.
 
-## Skills Activation
+## Aktor dan hak akses
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
+| Aktor | Tugas |
+|---|---|
+| Petani | Mengajukan sewa, melihat tagihan, membayar, melihat riwayat |
+| Pengawas | Penanggung jawab utama: menyetujui/menolak, jadwal, cek alat, catat karung, mobilisasi, bagi hasil, "Selesaikan Penyewaan" |
+| Operator | Melihat jadwal, mengunggah bukti foto |
+| Pembantu Operator | Melihat jadwal dan upah |
+| Admin Sistem | Membuat akun Pengawas/Operator/Pembantu Operator. Bukan verifikator transaksi |
 
-## Conventions
+- Peran = konstanta `User::ROLE_*` (`admin`, `pengawas`, `operator`, `pembantu_operator`, `petani`). Jangan hardcode string peran.
+- Otorisasi memakai Gate `access-admin` / `access-supervisor` di `AppServiceProvider` (tidak ada Policy). Cek peran lain memakai `abort_unless` di controller (contoh: `FarmerPaymentController`).
+- Istilah "Admin Sistem", bukan "Super Admin". Kepala Desa bukan aktor, hanya penerima laporan.
 
-- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
-- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
-- Check for existing components to reuse before writing a new one.
+## Aturan bisnis (jangan dilanggar)
 
-## Verification Scripts
+1. Biaya = `bag_count x price_per_bag` (default Rp35.000), bukan dari luas lahan. 1 karung = 60 kg.
+2. Bagi hasil per karung: Pengawas Rp2.000, Operator Rp5.000, Pembantu Rp4.000, Kas Desa Rp24.000. Disimpan per baris tarif di `village_tariffs` (`supervisor_share`, `operator_share`, `helper_share`); kas desa = sisa `price_per_bag`, tidak ada kolomnya.
+3. Petani membayar setelah panen: QRIS/VA (Midtrans Snap) atau tunai.
+4. Biaya mobilisasi (solar 20-30 L per lahan) diinput manual Pengawas sebagai `machine_expenses` tipe `mobilization`; sudah termasuk bagian Desa.
+5. Jarak pool ke lahan hanya informasi; jangan dipakai menghitung biaya. Kode peta saat ini memakai Leaflet/OSM, bukan Google Maps/Distance Matrix.
+6. Notifikasi hanya WhatsApp via Fonnte. Tidak ada email.
+7. Pembagian dana ke pegawai tiap 3 hari, bukan per transaksi.
+8. Data petani: nama, NIK, alamat/desa, no HP; tanpa foto KTP. NIK `hidden` di `User`; jangan tampilkan penuh atau tulis ke log.
 
-- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+## Arsitektur dan konvensi
 
-## Application Structure & Architecture
+- Dua jalur membuat `Rental`, keduanya harus konsisten:
+  - `AdminRentalController@store` (pencatatan manual).
+  - `SupervisorHarvestController@complete` (alur panen, di dalam `DB::transaction` + `lockForUpdate`).
+  Keduanya mengambil tarif terbaru: `village_tariffs` dengan `village` sama dan `effective_from <= harvest_date`, urut `effective_from` desc. Simpan snapshot `price_per_bag`; jangan hitung ulang dari tarif saat menampilkan.
+- Alur panen: `HarvestRequest` `pending -> scheduled` (approve/schedule) `-> completed` (complete membuat `Rental`). Hanya pengawas pemilik jadwal (`supervisor_id`) yang boleh menyelesaikan.
+- Uang = integer rupiah (`unsignedBigInteger`). Cast `(int)` sebelum aritmetika; jangan float.
+- Perhitungan biaya/bagi hasil targetnya satu Service. Saat ini masih inline: biaya di controller, bagi hasil di `SupervisorFinanceController@index`. Jangan menggandakan rumus baru; pusatkan bila menyentuh logika ini.
+- Validasi target: Form Request. Saat ini mayoritas inline `$request->validate(...)`; hanya `StoreFarmerRegistrationRequest` yang Form Request. Untuk validasi baru gunakan Form Request; jangan ubah pola file lain di luar lingkup.
+- Controller tipis; hak akses di Gate/middleware; logika bisnis di Service.
+- Pesan UI/error/notifikasi berbahasa Indonesia, ditulis literal di Blade/controller (`app.locale` masih `en`, tidak ada folder `lang/`).
+- Tailwind v4 (CSS-first, `@tailwindcss/vite`), tanpa `tailwind.config.js`. Entry JS baru harus didaftarkan di `input` `vite.config.js` (saat ini `app.js`, `admin-dashboard.js` Chart.js, `admin-map.js` Leaflet).
+- Perubahan skema lewat migration baru; jangan edit migration yang sudah dijalankan.
+- Jangan menambah dependensi tanpa izin.
 
-- Stick to existing directory structure; don't create new base folders without approval.
-- Do not change the application's dependencies without approval.
+## Integrasi dan keamanan
 
-## Frontend Bundling
+- Semua key di `.env`; tambahkan nama variabel (tanpa nilai) ke `.env.example`. Jangan commit `.env`.
+  Variabel: `FONNTE_TOKEN`, `FONNTE_WEBHOOK_SECRET`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`, `SIMPEC_ADMIN_*`.
+- Midtrans:
+  - Petani membuat transaksi di `FarmerPaymentController`; server key hanya di backend.
+  - Webhook `POST /webhooks/midtrans`: verifikasi `signature_key` (SHA512), cocokkan `gross_amount` dengan `total_amount`, `lockForUpdate`, idempoten, jangan turunkan status `paid`.
+  - Status lunas non-tunai hanya dari webhook, bukan redirect browser.
+- Fonnte: webhook `POST /webhooks/whatsapp/fonnte/{secret}` (CSRF dikecualikan di `bootstrap/app.php`); token hanya di backend.
+  Aturan: pengiriman WA lewat queue dan gagal kirim tidak boleh membatalkan transaksi. Realitas kode: panggilan Fonnte masih sinkron (`FonnteWhatsAppApi`), belum ada `app/Jobs`.
+- Saat test, palsukan HTTP (`Http::fake()`); jangan mengirim WhatsApp atau transaksi sungguhan.
+- `ActivityLogObserver` mencatat CRUD `User`, `Machine`, `VillageTariff`, `Rental`, `HarvestRequest`, `MachineExpense` hanya saat ada user login; redaksi hanya password/token/OTP. NIK tidak boleh masuk log.
 
-- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+## Perintah
 
-## Documentation Files
+```bash
+composer install && npm install
+php artisan migrate
+composer run dev      # server :8001 + queue:listen + vite (concurrently)
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
+npm run build
+```
 
-- You must only create documentation files if explicitly requested by the user.
+- Satu test: `php artisan test --compact --filter=NamaTest`, atau beri path file.
+- Feature test memakai `LazilyRefreshDatabase` (konvensi repo), bukan `RefreshDatabase`.
+- Factory tersedia untuk semua model. Role diatur lewat state, mis. `User::factory()->state(['role' => User::ROLE_OPERATOR])`; tidak ada state khusus.
+- `AdminSeeder` butuh `SIMPEC_ADMIN_NAME/EMAIL/PASSWORD` valid (password >= 12 karakter); `DatabaseSeeder` juga membuat `test@example.com`.
+- Jangan jalankan `migrate:fresh`, `migrate:reset`, atau `db:wipe` tanpa persetujuan.
+- Jika perubahan Blade tidak tampil: compiled view ikut ter-track di `storage/framework/views`; jalankan `php artisan view:clear`, dan jangan commit file compiled/untracked di sana.
+- Jika muncul "Unable to locate file in Vite manifest": jalankan `npm run build` (atau `npm run dev`).
 
-=== boost rules ===
+## Cara kerja dan definisi selesai
 
-# Laravel Boost
+1. Baca kode terkait, lalu jelaskan rencana singkat.
+2. Kerjakan satu fitur per tahap; jangan mengubah di luar lingkup.
+3. Tambah test untuk perhitungan biaya, bagi hasil, hak akses, dan webhook.
+4. Sebelum bilang selesai: jalankan `php artisan test --compact`, `vendor/bin/pint`, dan `npm run build`; laporkan hasil apa adanya.
+5. Tanyakan bila alur/status tidak jelas; jangan menebak.
+6. Jangan commit atau push kecuali diminta.
 
-## Tools
+Definisi selesai: test dan build lolos, aturan bisnis terpenuhi, hak akses tiap peran teruji, dan tampilan sesuai `DESIGN.md` (bila ada).
 
-- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
-- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
-- Use `database-schema` to inspect table structure before writing migrations or models.
-- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
-- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
+## Alat bantu
 
-## Searching Documentation (IMPORTANT)
+- MCP `laravel-boost` aktif (`opencode.json`): gunakan `database-schema`/`database-query` (read-only) dan `search-docs` untuk API versi terpasang. Tidak ada `.ai/rules` di repo ini.
+- Skill tersedia di `.agents/skills`: `laravel-best-practices`, `testing-best-practices`, `tailwindcss-development` (aktifkan saat relevan).
 
-- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
-- Pass a `packages` array to scope results when you know which packages are relevant.
-- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
-- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
+## Ketidaksesuaian yang sudah diketahui
 
-### Search Syntax
+Laporkan, jangan perbaiki diam-diam tanpa persetujuan:
 
-1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
-2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
-3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
-4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
-
-## Project Rules
-
-- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
-
-## Artisan
-
-- Run Artisan commands directly via the command line (e.g., `php artisan route:list`). Use `php artisan list` to discover available commands and `php artisan [command] --help` to check parameters.
-- Inspect routes with `php artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
-- Read configuration values using dot notation: `php artisan config:show app.name`, `php artisan config:show database.default`. Or read config files directly from the `config/` directory.
-
-## Tinker
-
-- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
-- Always use single quotes to prevent shell expansion: `php artisan tinker --execute 'Your::code();'`
-  - Double quotes for PHP strings inside: `php artisan tinker --execute 'User::where("active", true)->count();'`
-
-=== php rules ===
-
-# PHP
-
-- Always use curly braces for control structures, even for single-line bodies.
-- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
-- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
-- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
-- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
-- Use array shape type definitions in PHPDoc blocks.
-
-=== deployments rules ===
-
-# Deployment
-
-- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
-
-=== tests rules ===
-
-# Test Enforcement
-
-- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
-- Pure copy, styling, and layout-only changes do not require new or updated tests.
-- When test coverage applies, run the affected tests and ensure they pass.
-- Test the changed behavior and its important failure modes, but do not add tests beyond them.
-- Read the `testing-best-practices` skill before writing tests.
-
-=== laravel/core rules ===
-
-# Do Things the Laravel Way
-
-- Use `php artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `php artisan list` and check their parameters with `php artisan [command] --help`.
-- If you're creating a generic PHP class, use `php artisan make:class`.
-- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
-
-### Model Creation
-
-- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `php artisan make:model --help` to check the available options.
-
-## APIs & Eloquent Resources
-
-- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
-
-## URL Generation
-
-- When generating links to other pages, prefer named routes and the `route()` function.
-
-## Testing
-
-- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
-- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
-- When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
-
-=== pint/core rules ===
-
-# Laravel Pint Code Formatter
-
-- If you have modified any PHP files, you must run `vendor/bin/pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
-- Do not run `vendor/bin/pint --test --format agent`, simply run `vendor/bin/pint --format agent` to fix any formatting issues.
-
-=== phpunit/core rules ===
-
-# PHPUnit
-
-- This project uses PHPUnit. Create tests with `php artisan make:test --phpunit {name}`.
-- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
-- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
-
-## Running Tests
-
-- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
-- Rerun a test after each change to it.
-- Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
-
-</laravel-boost-guidelines>
+- Registrasi petani saat ini mewajibkan `no_hp` (`StoreFarmerRegistrationRequest`), sedangkan aturan menyebut no HP boleh kosong (kolom DB nullable).
+- Operator dan Pembantu Operator belum punya login/dashboard sendiri; hanya muncul sebagai data penugasan di jadwal. Unggah bukti foto juga belum diimplementasikan.
+- Admin dapat mengelola akun petani lewat mode khusus di `AdminAccountController`, di luar daftar tugas "staf" pada tabel aktor.
+- Peta memakai Leaflet/OSM; integrasi Google Maps/Distance Matrix belum ada.
+- Notifikasi WhatsApp baru untuk OTP registrasi dan reset password; notifikasi persetujuan/invoice/bukti bayar/bagi hasil serta queue belum ada.
+- Rumus biaya dan bagi hasil belum terpusat di satu Service.
+- `DESIGN.md` belum ada.

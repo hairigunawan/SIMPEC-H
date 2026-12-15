@@ -10,12 +10,13 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/admin-dashboard.js',
+                'resources/js/supervisor-dashboard.js',
                 'resources/js/admin-map.js',
             ],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Plus Jakarta Sans', {
+                    weights: [300, 400, 500, 600, 700],
                 }),
             ],
         }),

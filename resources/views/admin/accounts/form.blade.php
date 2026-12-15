@@ -105,7 +105,7 @@
 
         <footer class="flex flex-wrap justify-end gap-3 border-t border-admin-line bg-white px-5 py-4 sm:px-7">
             <a href="{{ route('admin.accounts.index', ['group' => $accountMode === 'farmer' ? 'farmers' : 'staff']) }}" class="inline-flex min-h-10 items-center justify-center rounded-admin-control border border-admin-line bg-white px-4 text-sm font-medium text-slate-600 transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">Batal</a>
-            <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-admin-ink transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+            <button type="submit" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-white transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
                 {{ $isEditing ? 'Simpan perubahan' : 'Buat akun' }}
             </button>

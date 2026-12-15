@@ -14,28 +14,31 @@ class AdminReportController extends Controller
     public function index(Request $request): View
     {
         $filters = $this->validatedFilters($request);
-        $query = $this->paidRentals($filters['year'], $filters['village'] ?? null);
+        $query = $this->paidRentals($filters['year'], $filters['village'] ?? null, $filters['search']);
         $summary = (clone $query)
-            ->selectRaw('COUNT(*) AS rental_count, COALESCE(SUM(total_amount), 0) AS total_income')
+            ->selectRaw('COUNT(*) AS rental_count, COALESCE(SUM(bag_count), 0) AS total_bags, COALESCE(SUM(total_amount), 0) AS total_income')
             ->first();
 
         return view('admin.reports.index', [
             'rentals' => $query
                 ->with(['farmer', 'supervisor', 'operator', 'helper', 'machine', 'paymentVerifier'])
                 ->latest('harvest_date')
+                ->latest('id')
                 ->paginate(20)
                 ->withQueryString(),
             'summary' => $summary,
             'year' => $filters['year'],
+            'yearOptions' => range(now()->year, 2000),
             'village' => $filters['village'] ?? '',
             'villages' => config('farmer.villages'),
+            'search' => $filters['search'],
         ]);
     }
 
     public function export(Request $request): StreamedResponse
     {
         $filters = $this->validatedFilters($request);
-        $query = $this->paidRentals($filters['year'], $filters['village'] ?? null)
+        $query = $this->paidRentals($filters['year'], $filters['village'] ?? null, $filters['search'])
             ->with(['farmer', 'supervisor', 'operator', 'helper', 'machine', 'paymentVerifier']);
 
         return response()->streamDownload(function () use ($query): void {
@@ -96,7 +99,7 @@ class AdminReportController extends Controller
     }
 
     /**
-     * @return array{year: int, village?: string}
+     * @return array{year: int, village?: string, search: string}
      */
     private function validatedFilters(Request $request): array
     {
@@ -105,23 +108,41 @@ class AdminReportController extends Controller
         $validated = $request->validate([
             'year' => ['required', 'integer', 'between:2000,2100'],
             'village' => ['nullable', Rule::in(config('farmer.villages'))],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         return [
             'year' => (int) $validated['year'],
             ...(! empty($validated['village']) ? ['village' => $validated['village']] : []),
+            'search' => trim($validated['search'] ?? ''),
         ];
     }
 
     /**
      * @return Builder<Rental>
      */
-    private function paidRentals(int $year, ?string $village): Builder
+    private function paidRentals(int $year, ?string $village, string $search = ''): Builder
     {
+        $numericSearch = preg_match('/^(?:SWH-)?0*(\d+)$/i', $search, $matches) === 1
+            ? (int) $matches[1]
+            : null;
+
         return Rental::query()
             ->where('payment_status', Rental::PAYMENT_PAID)
             ->whereBetween('harvest_date', [sprintf('%d-01-01', $year), sprintf('%d-12-31', $year)])
-            ->when($village, fn (Builder $query) => $query->where('village', $village));
+            ->when($village, fn (Builder $query) => $query->where('village', $village))
+            ->when($search !== '', function (Builder $query) use ($numericSearch, $search): void {
+                $query->where(function (Builder $query) use ($numericSearch, $search): void {
+                    $query->where('village', 'like', '%'.$search.'%')
+                        ->orWhereHas('farmer', fn (Builder $farmerQuery) => $farmerQuery
+                            ->where('nama_lengkap', 'like', '%'.$search.'%')
+                            ->orWhere('desa', 'like', '%'.$search.'%'));
+
+                    if ($numericSearch !== null) {
+                        $query->orWhere('id', $numericSearch);
+                    }
+                });
+            });
     }
 
     private function escapeCsvCell(string $value): string

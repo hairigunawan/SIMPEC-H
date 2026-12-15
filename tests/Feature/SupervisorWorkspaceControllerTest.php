@@ -8,6 +8,7 @@ use App\Models\MachineExpense;
 use App\Models\Rental;
 use App\Models\User;
 use App\Models\VillageTariff;
+use Database\Seeders\DemoSupervisorSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -28,6 +29,78 @@ class SupervisorWorkspaceControllerTest extends TestCase
         $this->get(route('supervisor.finance.index'))->assertOk();
         $this->get(route('supervisor.machines.index'))->assertOk();
         $this->get(route('supervisor.staff.index'))->assertOk();
+    }
+
+    public function test_demo_supervisor_seeder_creates_consistent_workspace_data(): void
+    {
+        $this->seed(DemoSupervisorSeeder::class);
+
+        $supervisor = User::query()->where('email', 'maya.supervisor@simpec.test')->firstOrFail();
+
+        $this->assertSame(1, Machine::query()->where('unit_code', 'MCH-001')->count());
+        $this->assertSame(4, Rental::query()->where('supervisor_id', $supervisor->id)->count());
+        $this->assertSame(1, HarvestRequest::query()->where('supervisor_id', $supervisor->id)->where('status', HarvestRequest::STATUS_SCHEDULED)->count());
+
+        $this->actingAs($supervisor)
+            ->get(route('supervisor.dashboard'))
+            ->assertOk()
+            ->assertSee('Maya Lindqvist')
+            ->assertSee('Unit Combine');
+
+        $this->get(route('supervisor.harvests.schedule'))
+            ->assertOk()
+            ->assertSee('Jadwal pemanenan');
+    }
+
+    public function test_supervisor_dashboard_shows_financial_summary_and_empty_payout_state(): void
+    {
+        $supervisor = User::factory()->create(['role' => User::ROLE_SUPERVISOR]);
+        $farmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'no_hp' => null,
+            'is_active' => true,
+        ]);
+        $tariff = VillageTariff::factory()->create([
+            'village' => 'Penjaratan',
+            'price_per_bag' => 35000,
+            'supervisor_share' => 2000,
+            'operator_share' => 5000,
+            'helper_share' => 4000,
+        ]);
+
+        Rental::factory()->create([
+            'farmer_id' => $farmer->id,
+            'village_tariff_id' => $tariff->id,
+            'supervisor_id' => $supervisor->id,
+            'village' => 'Penjaratan',
+            'harvest_date' => now()->toDateString(),
+            'bag_count' => 42,
+            'price_per_bag' => 35000,
+            'total_amount' => 1470000,
+            'payment_status' => Rental::PAYMENT_PAID,
+            'paid_at' => now(),
+        ]);
+
+        Rental::factory()->create([
+            'farmer_id' => $farmer->id,
+            'village_tariff_id' => $tariff->id,
+            'supervisor_id' => $supervisor->id,
+            'village' => 'Penjaratan',
+            'harvest_date' => now()->subDays(40)->toDateString(),
+            'bag_count' => 38,
+            'price_per_bag' => 35000,
+            'total_amount' => 1330000,
+            'payment_status' => Rental::PAYMENT_UNPAID,
+        ]);
+
+        $this->actingAs($supervisor)
+            ->get(route('supervisor.dashboard'))
+            ->assertOk()
+            ->assertSee('Rp1.330.000')
+            ->assertSee('Rp1.470.000')
+            ->assertSee('Rp1.008.000')
+            ->assertSee('Terlambat')
+            ->assertSee('Pencatatan penyaluran belum tersedia');
     }
 
     public function test_farmer_can_submit_harvest_request(): void
@@ -100,6 +173,9 @@ class SupervisorWorkspaceControllerTest extends TestCase
             ->assertSee('Tambah jadwal pemanenan')
             ->assertSee('operator')
             ->assertSee('pembantu')
+            ->assertSee('Agenda')
+            ->assertSee('calendar-agenda', false)
+            ->assertSee('Jadwal terpilih')
             ->assertDontSee('Daftar jadwal');
 
         $this->post(route('supervisor.harvests.schedule.store'), [

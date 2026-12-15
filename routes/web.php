@@ -30,6 +30,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 
+if (app()->isLocal()) {
+    Route::view('/ui-kit', 'ui-kit')->name('ui-kit');
+}
+
 Route::post('/webhooks/whatsapp/fonnte/{secret}', [FonnteWebhookController::class, 'receive'])
     ->name('fonnte.webhook.receive');
 

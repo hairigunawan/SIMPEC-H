@@ -136,7 +136,7 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * @return array<int, array{date: string, bags: int, transactions: int, total_amount: int}>
+     * @return array<int, array{date: string, iso: string, bags: int, transactions: int, total_amount: int}>
      */
     private function dailyHarvestData(Carbon $start, Carbon $end): array
     {
@@ -154,6 +154,7 @@ class AdminDashboardController extends Controller
 
                 return [
                     'date' => $date->copy()->locale('id')->translatedFormat('j M Y'),
+                    'iso' => $date->toDateString(),
                     'bags' => (int) ($totals->bags ?? 0),
                     'transactions' => (int) ($totals->transactions ?? 0),
                     'total_amount' => (int) ($totals->total_amount ?? 0),

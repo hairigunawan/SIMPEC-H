@@ -3,8 +3,35 @@ import Chart from 'chart.js/auto';
 const canvas = document.querySelector('[data-harvest-chart]');
 
 if (canvas instanceof HTMLCanvasElement) {
-    const chartRows = JSON.parse(canvas.dataset.chart ?? '[]');
-    const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const sourceRows = JSON.parse(canvas.dataset.chart ?? '[]');
+    const monthlyRows = (rows) => {
+        const buckets = new Map();
+
+        rows.forEach((row) => {
+            const key = row.iso ? row.iso.slice(0, 7) : row.date;
+            const bucket = buckets.get(key);
+
+            if (bucket) {
+                bucket.bags += row.bags;
+                bucket.transactions += row.transactions;
+                bucket.total_amount += row.total_amount;
+
+                return;
+            }
+
+            buckets.set(key, {
+                label: row.date.replace(/^\d+\s+/, ''),
+                bags: row.bags,
+                transactions: row.transactions,
+                total_amount: row.total_amount,
+            });
+        });
+
+        return [...buckets.values()];
+    };
+    const chartRows = sourceRows.length > 62 ? monthlyRows(sourceRows) : sourceRows.map((row) => ({ ...row, label: row.date }));
+    const token = (name) => getComputedStyle(canvas).getPropertyValue(name).trim();
+    const fontFamily = token('--font-sidebar') || 'Inter, sans-serif';
     const hoverGradient = (context) => {
         const { chart } = context;
         const { chartArea } = chart;
@@ -30,31 +57,31 @@ if (canvas instanceof HTMLCanvasElement) {
     new Chart(canvas, {
         type: 'bar',
         data: {
-            labels: chartRows.map((row) => row.date),
+            labels: chartRows.map((row) => row.label),
             datasets: [
                 {
                     label: 'Karung',
                     data: chartRows.map((row) => row.bags),
                     yAxisID: 'bags',
-                    backgroundColor: token('--color-admin-bar'),
-                    borderColor: token('--color-admin-bar'),
+                    backgroundColor: token('--color-admin-ink'),
+                    borderColor: token('--color-admin-ink'),
                     hoverBackgroundColor: hoverGradient,
                     hoverBorderColor: token('--color-admin-blue'),
-                    borderWidth: 1,
-                    borderRadius: 3,
-                    maxBarThickness: 8,
+                    borderWidth: 0,
+                    borderRadius: 4,
+                    maxBarThickness: 9,
                 },
                 {
                     label: 'Transaksi',
                     data: chartRows.map((row) => row.transactions),
                     yAxisID: 'transactions',
-                    backgroundColor: token('--color-admin-bar-alt'),
-                    borderColor: token('--color-admin-bar-alt'),
+                    backgroundColor: token('--color-admin-cyan'),
+                    borderColor: token('--color-admin-cyan'),
                     hoverBackgroundColor: hoverGradient,
                     hoverBorderColor: token('--color-admin-cyan'),
-                    borderWidth: 1,
-                    borderRadius: 3,
-                    maxBarThickness: 8,
+                    borderWidth: 0,
+                    borderRadius: 4,
+                    maxBarThickness: 9,
                 },
             ],
         },
@@ -73,8 +100,9 @@ if (canvas instanceof HTMLCanvasElement) {
                         autoSkip: true,
                         maxTicksLimit: 12,
                         maxRotation: 0,
-                        callback: (_, index) => chartRows[index]?.date.replace(/ \d{4}$/, '') ?? '',
+                        callback: (_, index) => (chartRows[index]?.label ?? '').replace(/ \d{4}$/, ''),
                         color: token('--color-admin-muted'),
+                        font: { family: fontFamily, size: 10 },
                     },
                 },
                 bags: {
@@ -84,6 +112,7 @@ if (canvas instanceof HTMLCanvasElement) {
                         display: true,
                         text: 'Karung',
                         color: token('--color-admin-muted'),
+                        font: { family: fontFamily, size: 10 },
                     },
                     grid: {
                         color: token('--color-admin-line'),
@@ -91,6 +120,7 @@ if (canvas instanceof HTMLCanvasElement) {
                     ticks: {
                         precision: 0,
                         color: token('--color-admin-muted'),
+                        font: { family: fontFamily, size: 10 },
                     },
                 },
                 transactions: {
@@ -100,6 +130,7 @@ if (canvas instanceof HTMLCanvasElement) {
                         display: true,
                         text: 'Transaksi',
                         color: token('--color-admin-muted'),
+                        font: { family: fontFamily, size: 10 },
                     },
                     grid: {
                         drawOnChartArea: false,
@@ -107,6 +138,7 @@ if (canvas instanceof HTMLCanvasElement) {
                     ticks: {
                         precision: 0,
                         color: token('--color-admin-muted'),
+                        font: { family: fontFamily, size: 10 },
                     },
                 },
             },
@@ -115,8 +147,13 @@ if (canvas instanceof HTMLCanvasElement) {
                     display: false,
                 },
                 tooltip: {
+                    backgroundColor: token('--color-admin-ink'),
+                    titleFont: { family: fontFamily, size: 11 },
+                    bodyFont: { family: fontFamily, size: 11 },
+                    padding: 10,
+                    cornerRadius: 8,
                     callbacks: {
-                        title: (items) => chartRows[items[0]?.dataIndex]?.date ?? '',
+                        title: (items) => chartRows[items[0]?.dataIndex]?.label ?? '',
                         label: (context) => `${context.dataset.label}: ${number.format(context.parsed.y)}`,
                         afterBody: (items) => {
                             const row = chartRows[items[0]?.dataIndex];

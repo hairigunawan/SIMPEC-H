@@ -20,7 +20,7 @@
             </select>
         </label>
         <div class="flex items-center gap-2">
-            <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-admin-control bg-admin-blue px-4 text-sm font-medium text-admin-ink transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
+            <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-admin-control bg-admin-blue px-4 text-sm font-medium text-white transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
                 Terapkan
             </button>
             @if ($search !== '' || $action !== '')

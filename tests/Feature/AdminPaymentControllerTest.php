@@ -45,4 +45,36 @@ class AdminPaymentControllerTest extends TestCase
             ->assertRedirect()
             ->assertSessionHasErrors('status');
     }
+
+    public function test_admin_can_search_payment_records_by_farmer_name(): void
+    {
+        $this->travelTo('2026-12-02 12:00:00');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $matchingFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Tini Pembayaran Cari',
+        ]);
+        $otherFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Joko Pembayaran Lain',
+        ]);
+        $tariff = VillageTariff::factory()->create();
+
+        Rental::factory()->for($matchingFarmer, 'farmer')->for($tariff, 'tariff')->create([
+            'harvest_date' => '2026-04-10',
+            'payment_status' => Rental::PAYMENT_PAID,
+        ]);
+        Rental::factory()->for($otherFarmer, 'farmer')->for($tariff, 'tariff')->create([
+            'harvest_date' => '2026-04-11',
+            'payment_status' => Rental::PAYMENT_PAID,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.payments.index', ['year' => 2026, 'search' => 'Tini']))
+            ->assertOk()
+            ->assertSee('Tini Pembayaran Cari')
+            ->assertDontSee('Joko Pembayaran Lain')
+            ->assertSee('Detail')
+            ->assertViewHas('rentals', fn ($rentals): bool => $rentals->total() === 1);
+    }
 }

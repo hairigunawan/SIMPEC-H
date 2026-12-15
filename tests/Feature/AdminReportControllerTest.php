@@ -84,4 +84,81 @@ class AdminReportControllerTest extends TestCase
         $this->assertStringContainsString("'=2+2", $response->streamedContent());
         $this->assertStringNotContainsString('CSV Belum Lunas', $response->streamedContent());
     }
+
+    public function test_report_search_filters_rows_and_hides_nik_on_screen(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $matchingFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Cari Laporan Petani',
+        ]);
+        $otherFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Laporan Petani Lain',
+        ]);
+
+        Rental::factory()->create([
+            'farmer_id' => $matchingFarmer->id,
+            'harvest_date' => '2026-02-01',
+            'payment_status' => Rental::PAYMENT_PAID,
+            'bag_count' => 7,
+            'paid_by' => User::factory()->state(['role' => User::ROLE_SUPERVISOR]),
+            'paid_at' => '2026-02-02 10:00:00',
+        ]);
+        Rental::factory()->create([
+            'farmer_id' => $otherFarmer->id,
+            'harvest_date' => '2026-02-03',
+            'payment_status' => Rental::PAYMENT_PAID,
+            'paid_by' => User::factory()->state(['role' => User::ROLE_SUPERVISOR]),
+            'paid_at' => '2026-02-04 10:00:00',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.reports.index', ['year' => 2026, 'search' => 'Cari Laporan']));
+
+        $response
+            ->assertOk()
+            ->assertSee('Cari Laporan Petani')
+            ->assertDontSee('Laporan Petani Lain')
+            ->assertViewHas('summary', fn ($summary): bool => (int) $summary->rental_count === 1
+                && (int) $summary->total_bags === 7);
+
+        $this->assertStringNotContainsString('NIK:', $response->getContent());
+    }
+
+    public function test_csv_export_respects_search_filter(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $matchingFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Ekspor Cari Petani',
+        ]);
+        $otherFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Ekspor Petani Lain',
+        ]);
+
+        Rental::factory()->create([
+            'farmer_id' => $matchingFarmer->id,
+            'harvest_date' => '2026-02-01',
+            'payment_status' => Rental::PAYMENT_PAID,
+            'paid_by' => User::factory()->state(['role' => User::ROLE_SUPERVISOR]),
+            'paid_at' => '2026-02-02 10:00:00',
+        ]);
+        Rental::factory()->create([
+            'farmer_id' => $otherFarmer->id,
+            'harvest_date' => '2026-02-03',
+            'payment_status' => Rental::PAYMENT_PAID,
+            'paid_by' => User::factory()->state(['role' => User::ROLE_SUPERVISOR]),
+            'paid_at' => '2026-02-04 10:00:00',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.reports.export', ['year' => 2026, 'search' => 'Ekspor Cari']));
+
+        $response->assertDownload('laporan-panen-2026.csv');
+
+        $this->assertStringContainsString('Ekspor Cari Petani', $response->streamedContent());
+        $this->assertStringNotContainsString('Ekspor Petani Lain', $response->streamedContent());
+    }
 }

@@ -87,4 +87,52 @@ class AdminRentalControllerTest extends TestCase
 
         $this->assertDatabaseCount('rentals', 0);
     }
+
+    public function test_admin_rental_index_searches_by_farmer(): void
+    {
+        $this->travelTo('2026-12-02 12:00:00');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $matchingFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Sari Penyewaan Lunas',
+        ]);
+        $otherFarmer = User::factory()->create([
+            'role' => User::ROLE_FARMER,
+            'nama_lengkap' => 'Budi Penyewaan Lunas',
+        ]);
+
+        Rental::factory()->create([
+            'farmer_id' => $matchingFarmer->id,
+            'harvest_date' => '2026-03-10',
+            'payment_status' => Rental::PAYMENT_PAID,
+            'bag_count' => 12,
+            'total_amount' => 420000,
+            'paid_at' => '2026-03-12 09:00:00',
+        ]);
+        Rental::factory()->create([
+            'farmer_id' => $otherFarmer->id,
+            'harvest_date' => '2026-03-11',
+            'payment_status' => Rental::PAYMENT_PAID,
+            'bag_count' => 8,
+            'total_amount' => 280000,
+            'paid_at' => '2026-03-12 09:00:00',
+        ]);
+        Rental::factory()->create([
+            'farmer_id' => $matchingFarmer->id,
+            'harvest_date' => '2026-03-12',
+            'payment_status' => Rental::PAYMENT_UNPAID,
+            'bag_count' => 5,
+            'total_amount' => 175000,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.rentals.index', ['year' => 2026, 'search' => 'Sari']))
+            ->assertOk()
+            ->assertSee('Sari Penyewaan Lunas')
+            ->assertDontSee('Budi Penyewaan Lunas</p>', false)
+            ->assertViewHas('rentals', fn ($rentals): bool => $rentals->total() === 2)
+            ->assertViewHas('summary', fn ($summary): bool => (int) $summary->rental_count === 2
+                && (int) $summary->total_bags === 17
+                && (int) $summary->total_income === 595000);
+    }
 }

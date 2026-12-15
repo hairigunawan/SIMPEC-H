@@ -5,37 +5,80 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-@font-face {
-    font-family: 'Plus Jakarta Sans';
-    font-style: normal;
-    font-weight: 300 700;
-    font-display: swap;
-    src: url('/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
-}
-
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --color-ink: #1c2522;
+    --font-m3: 'Google Sans Flex', ui-sans-serif, system-ui, sans-serif;
+    --font-sidebar: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --color-m3-bg: #F8FAFD;
+    --color-m3-surface: #FFFFFF;
+    --color-m3-surface-secondary: #F0F4F9;
+    --color-m3-surface-hover: #E9EEF6;
+    --color-m3-surface-pressed: #DDE3EC;
+    --color-m3-primary: #0B57D0;
+    --color-m3-primary-hover: #0842A0;
+    --color-m3-primary-container: #D3E3FD;
+    --color-m3-on-primary-container: #041E49;
+    --color-m3-on-surface: #1F1F1F;
+    --color-m3-on-surface-variant: #444746;
+    --color-m3-outline: #C4C7C5;
+    --color-m3-outline-variant: #E0E3E1;
+    --color-m3-success: #146C2E;
+    --color-m3-success-container: #E6F4EA;
+    --color-m3-warning: #8F4E00;
+    --color-m3-warning-container: #FEF3C7;
+    --color-m3-danger: #B3261E;
+    --color-m3-danger-hover: #8C1D18;
+    --color-m3-danger-container: #FCE8E6;
+    --color-m3-inverse-surface: #303030;
+    --color-m3-inverse-on-surface: #FFFFFF;
+    --color-m3-scrim: rgb(0 0 0 / 0.32);
+    --radius-m3-card: 24px;
+    --radius-m3-dialog: 28px;
+    --radius-m3-dropdown: 12px;
+    --radius-m3-input: 12px;
+    --radius-m3-fab: 16px;
+    --radius-m3-chip: 8px;
+    --shadow-m3-1: 0 1px 2px rgb(0 0 0 / 0.08), 0 1px 3px 1px rgb(0 0 0 / 0.06);
+    --shadow-m3-2: 0 2px 6px 2px rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.12);
+    --color-ink: #0f172a;
     --color-body: #4e5b56;
-    --color-muted: #77817d;
+    --color-muted: #64748b;
     --color-forest: #24483b;
     --color-mist: #e9eff0;
     --color-line: #e2e8e7;
     --color-paper: #f7f9f8;
-    --color-admin-blue: #D0F0C0;
-    --color-admin-cyan: #B9DDA9;
-    --color-admin-bar: #EAF5E4;
-    --color-admin-bar-alt: #D0F0C0;
+    --color-canvas: #eef1f5;
+    --color-surface: #f8fafc;
+    --color-card: #ffffff;
+    --color-primary: #1d4fbf;
+    --color-primary-dark: #0b1e45;
+    --color-primary-soft: #e8effd;
+    --color-success: #15803d;
+    --color-warning: #b45309;
+    --color-danger: #b91c1c;
+    --radius-card: 1.25rem;
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
+    --color-admin-blue: #2463eb;
+    --color-admin-cyan: #60a5fa;
+    --color-admin-bar: #dbeafe;
+    --color-admin-bar-alt: #93c5fd;
     --color-admin-green: #15803d;
     --color-admin-red: #b91c1c;
-    --color-admin-page: #f8f9fa;
+    --color-admin-page: #f4f7fb;
     --color-admin-surface: #ffffff;
-    --color-admin-line: #dadce0;
-    --color-admin-ink: #202124;
-    --color-admin-muted: #5f6368;
+    --color-admin-line: #e6ebf3;
+    --color-admin-ink: #172033;
+    --color-admin-muted: #718096;
+    --color-admin-canvas: #e9e8e4;
     --radius-admin-card: 0.75rem;
     --radius-admin-control: 0.5rem;
     --shadow-admin-card: 0 1px 2px rgb(60 64 67 / 0.1), 0 1px 3px 1px rgb(60 64 67 / 0.08);
+    --color-side-ink: #171717;
+    --color-side-muted: #5f6670;
+    --color-side-soft: #8a919b;
+    --color-side-line: #e9ebef;
+    --color-side-active: #f2f3f5;
+    --color-side-hover: #f7f8fa;
 }
 
 @layer base {
@@ -74,6 +117,55 @@
 }
 
 @layer components {
+    .material-symbols-rounded {
+        font-family: 'Material Symbols Rounded';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-smoothing: antialiased;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        user-select: none;
+    }
+
+    .material-symbols-rounded.is-filled {
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .m3-transition {
+        transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+        transition-duration: 200ms;
+        transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .m3-focus-ring:focus-visible {
+        outline: 1px solid var(--color-m3-primary);
+        outline-offset: 1px;
+    }
+
+    .m3-spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 9999px;
+        animation: m3-spin 0.65s linear infinite;
+    }
+
+    .m3-skeleton {
+        background: linear-gradient(90deg, var(--color-m3-surface-secondary) 25%, var(--color-m3-surface-hover) 50%, var(--color-m3-surface-secondary) 75%);
+        background-size: 200% 100%;
+        animation: m3-shimmer 1.5s ease-in-out infinite;
+    }
+
     .admin-panel {
         --color-ink: #202124;
         --color-body: #5f6368;
@@ -82,6 +174,116 @@
         --color-mist: #f1f3f4;
         --color-line: #dadce0;
         --color-paper: #f8f9fa;
+    }
+
+    .admin-layout {
+        --color-admin-blue: #171717;
+        --color-admin-cyan: #a3a39b;
+        --color-admin-bar: #e5e5df;
+        --color-admin-bar-alt: #cdcdc5;
+        --color-admin-green: #2f6b4f;
+        --color-admin-red: #b42318;
+        --color-admin-page: #f6f6f3;
+        --color-admin-surface: #ffffff;
+        --color-admin-line: #e7e7e1;
+        --color-admin-ink: #171717;
+        --color-admin-muted: #8a8a83;
+        --color-side-ink: #171717;
+        --color-side-muted: #5f5f59;
+        --color-side-soft: #8a8a83;
+        --color-side-line: #ecece6;
+        --color-side-active: #f1f1ec;
+        --color-side-hover: #f7f7f3;
+        --radius-admin-card: 1rem;
+        --radius-admin-control: 0.625rem;
+        --shadow-admin-card: 0 1px 2px rgb(23 23 23 / 0.04);
+        background-color: var(--color-admin-page);
+        color: var(--color-admin-ink);
+    }
+
+    .admin-layout .side-nav-link.is-active {
+        color: #171717;
+    }
+
+    .admin-layout .side-nav-group:hover {
+        color: #171717;
+    }
+
+    .admin-layout [data-admin-page-title] {
+        letter-spacing: -0.02em;
+    }
+
+    .side-nav-link {
+        display: flex;
+        min-height: 2.5rem;
+        align-items: center;
+        gap: 0.75rem;
+        border-radius: 10px;
+        padding: 0.5rem 0.75rem;
+        color: var(--color-side-ink);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.25rem;
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .side-nav-link:hover {
+        background-color: var(--color-side-hover);
+    }
+
+    .side-nav-link.is-active {
+        background-color: var(--color-side-active);
+        font-weight: 600;
+    }
+
+    .side-nav-link.is-disabled {
+        color: var(--color-side-soft);
+        cursor: default;
+    }
+
+    .side-nav-link.is-disabled:hover {
+        background-color: transparent;
+    }
+
+    .side-nav-link:focus-visible,
+    .side-nav-group:focus-visible {
+        outline: 2px solid var(--color-side-ink);
+        outline-offset: 2px;
+    }
+
+    .side-nav-sub {
+        min-height: 2.25rem;
+        padding: 0.375rem 0.625rem;
+        font-size: 0.8300rem;
+    }
+
+    .side-nav-group {
+        display: flex;
+        min-height: 2rem;
+        cursor: pointer;
+        align-items: center;
+        gap: 0.625rem;
+        border-radius: 8px;
+        padding: 0.25rem 0.75rem;
+        color: var(--color-side-ink);
+        font-size: 0.8300rem;
+        font-weight: 400;
+        line-height: 1.25rem;
+        transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .side-nav-group:hover {
+        background-color: var(--color-side-hover);
+        color: var(--color-side-ink);
+    }
+
+    .side-nav-badge {
+        margin-left: auto;
+        flex-shrink: 0;
+        color: var(--color-side-soft);
+        font-size: 0.75rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
     }
 
     .admin-dashboard .admin-dashboard-panel > header {
@@ -380,6 +582,21 @@
     .admin-sidebar-collapsed [data-sidebar-brand],
     .admin-sidebar-collapsed [data-sidebar-link] {
         padding-inline: 0;
+    }
+}
+
+@keyframes m3-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes m3-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
     }
 }
 
