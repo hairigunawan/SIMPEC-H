@@ -41,7 +41,7 @@ class FarmerPasswordResetTest extends TestCase
         $farmer = User::factory()->create([
             'no_hp' => '6281234567890',
             'password' => 'password-lama1',
-            'is_active' => true,
+            'aktif' => true,
         ]);
 
         $response = $this->post(route('password.send'), ['no_hp' => '0812 3456 7890']);
@@ -49,9 +49,9 @@ class FarmerPasswordResetTest extends TestCase
         $response->assertRedirect()
             ->assertSessionHas('status');
 
-        $this->assertDatabaseHas('password_reset_challenges', [
-            'user_id' => $farmer->id,
-            'attempts' => 0,
+        $this->assertDatabaseHas('tantangan_reset_password', [
+            'pengguna_id' => $farmer->id,
+            'percobaan' => 0,
         ]);
         $this->assertCount(1, $this->sentMessages);
 
@@ -85,7 +85,7 @@ class FarmerPasswordResetTest extends TestCase
         ])->assertRedirectToRoute('login')
             ->assertSessionHas('status', 'Password berhasil diubah. Silakan masuk dengan password baru.');
 
-        $this->assertDatabaseMissing('password_reset_challenges', ['user_id' => $farmer->id]);
+        $this->assertDatabaseMissing('tantangan_reset_password', ['pengguna_id' => $farmer->id]);
         $this->assertTrue(Hash::check('password-baru1', $farmer->fresh()->password));
     }
 
@@ -107,7 +107,7 @@ class FarmerPasswordResetTest extends TestCase
                 ->assertSessionHasErrors(['otp']);
         }
 
-        $this->assertDatabaseMissing('password_reset_challenges', ['user_id' => $farmer->id]);
+        $this->assertDatabaseMissing('tantangan_reset_password', ['pengguna_id' => $farmer->id]);
         $this->assertTrue(Hash::check('password-lama1', $farmer->fresh()->password));
     }
 
@@ -138,7 +138,7 @@ class FarmerPasswordResetTest extends TestCase
         ])->assertRedirect($resetUrl)
             ->assertSessionHasErrors(['otp']);
 
-        $this->assertDatabaseHas('password_reset_challenges', ['user_id' => $farmer->id]);
+        $this->assertDatabaseHas('tantangan_reset_password', ['pengguna_id' => $farmer->id]);
     }
 
     public function test_unknown_phone_receives_the_same_response_without_sending_a_message(): void
@@ -156,7 +156,7 @@ class FarmerPasswordResetTest extends TestCase
             ->assertSee('Masukkan kode tersebut di bawah ini');
 
         Http::assertNothingSent();
-        $this->assertDatabaseCount('password_reset_challenges', 0);
+        $this->assertDatabaseCount('tantangan_reset_password', 0);
     }
 
     public function test_failed_whatsapp_delivery_does_not_leave_a_reset_challenge(): void
@@ -183,7 +183,7 @@ class FarmerPasswordResetTest extends TestCase
             ->assertOk()
             ->assertSee('Kode OTP');
 
-        $this->assertDatabaseMissing('password_reset_challenges', ['user_id' => $farmer->id]);
+        $this->assertDatabaseMissing('tantangan_reset_password', ['pengguna_id' => $farmer->id]);
         Log::shouldHaveReceived('error')
             ->once()
             ->with('Fonnte API could not send a farmer password reset link.', [

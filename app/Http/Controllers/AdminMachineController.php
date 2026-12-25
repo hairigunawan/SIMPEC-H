@@ -13,7 +13,7 @@ class AdminMachineController extends Controller
     public function index(): View
     {
         return view('admin.machines.index', [
-            'machines' => Machine::query()->orderBy('unit_code')->paginate(20),
+            'machines' => Machine::query()->orderBy('kode_unit')->paginate(20),
             'statuses' => $this->statuses(),
         ]);
     }
@@ -21,15 +21,17 @@ class AdminMachineController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'unit_code' => ['required', 'string', 'max:64', 'unique:machines,unit_code'],
-            'name' => ['required', 'string', 'max:255'],
+            'kode_unit' => ['required', 'string', 'max:64', 'unique:alat_combine_harvester,kode_unit'],
+            'nama' => ['required', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
-            'machine_serial_number' => ['nullable', 'string', 'max:255'],
-            'chassis_serial_number' => ['nullable', 'string', 'max:255'],
-            'acquisition_year' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.now()->year],
-            'acquisition_source' => ['nullable', 'string', 'max:255'],
+            'nomor_seri_mesin' => ['nullable', 'string', 'max:255'],
+            'nomor_seri_rangka' => ['nullable', 'string', 'max:255'],
+            'tahun_perolehan' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.now()->year],
+            'sumber_perolehan' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(array_keys($this->statuses()))],
-            'notes' => ['nullable', 'string', 'max:5000'],
+            'lintang_pangkalan' => ['nullable', 'required_with:bujur_pangkalan', 'numeric', 'decimal:0,8', 'between:-90,90'],
+            'bujur_pangkalan' => ['nullable', 'required_with:lintang_pangkalan', 'numeric', 'decimal:0,8', 'between:-180,180'],
+            'catatan' => ['nullable', 'string', 'max:5000'],
         ]);
 
         Machine::query()->create($validated);
@@ -40,15 +42,17 @@ class AdminMachineController extends Controller
     public function update(Request $request, Machine $machine): RedirectResponse
     {
         $validated = $request->validate([
-            'unit_code' => ['required', 'string', 'max:64', Rule::unique('machines', 'unit_code')->ignore($machine)],
-            'name' => ['required', 'string', 'max:255'],
+            'kode_unit' => ['required', 'string', 'max:64', Rule::unique('alat_combine_harvester', 'kode_unit')->ignore($machine)],
+            'nama' => ['required', 'string', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
-            'machine_serial_number' => ['nullable', 'string', 'max:255'],
-            'chassis_serial_number' => ['nullable', 'string', 'max:255'],
-            'acquisition_year' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.now()->year],
-            'acquisition_source' => ['nullable', 'string', 'max:255'],
+            'nomor_seri_mesin' => ['nullable', 'string', 'max:255'],
+            'nomor_seri_rangka' => ['nullable', 'string', 'max:255'],
+            'tahun_perolehan' => ['nullable', 'integer', 'digits:4', 'min:1900', 'max:'.now()->year],
+            'sumber_perolehan' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(array_keys($this->statuses()))],
-            'notes' => ['nullable', 'string', 'max:5000'],
+            'lintang_pangkalan' => ['nullable', 'required_with:bujur_pangkalan', 'numeric', 'decimal:0,8', 'between:-90,90'],
+            'bujur_pangkalan' => ['nullable', 'required_with:lintang_pangkalan', 'numeric', 'decimal:0,8', 'between:-180,180'],
+            'catatan' => ['nullable', 'string', 'max:5000'],
         ]);
 
         $machine->update($validated);

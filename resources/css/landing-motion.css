@@ -1,0 +1,102 @@
+[data-counter] { position: relative; display: inline-block; vertical-align: baseline; }
+.counter-mask {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+}
+.counter-strip { display: block; white-space: pre; text-align: right; }
+
+[data-nav-indicator] {
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--green);
+    transform-origin: left;
+    pointer-events: none;
+}
+@media (min-width: 68rem) {
+    .motion-ready .harvest-links [aria-current]::after { transform: scaleX(0); }
+    .motion-ready [data-nav-indicator] { transition: transform .28s cubic-bezier(.22,.8,.32,1); }
+}
+@media (width < 68rem) {
+    [data-nav-indicator] { display: none; }
+}
+
+.landing-page .step-track {
+    position: absolute;
+    inset: 2.75rem auto 0 calc(1.375rem - 1px);
+    width: 2px;
+    background: rgb(255 255 255 / 18%);
+}
+[data-progress] {
+    display: block;
+    height: 100%;
+    transform-origin: top;
+    background: var(--color-gold);
+}
+.step-number {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--color-line);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+[data-step] svg { color: var(--color-body); }
+[data-step][data-reached="yes"] .step-number { color: var(--color-forest); background: var(--color-gold); }
+[data-step][data-reached="yes"] svg { color: var(--color-gold); }
+[data-step][data-reached="yes"]:not(:has(+ [data-reached="yes"])) h3 { color: var(--color-gold); }
+[data-counter] { font-variant-numeric: tabular-nums; }
+[data-share] strong { min-width: 6rem; text-align: right; }
+[data-share]:last-child :is([data-bar],[data-share-icon]) { background-color: var(--color-gold); }
+
+.landing-page #faq .faq-answer { padding: 0; margin: 0; }
+.landing-page #faq .faq-answer p { padding: 0 2rem 1.5rem 0; }
+.landing-page #faq #faq-answer-bagi p { padding: 1rem 1.25rem; }
+.faq-item:has([aria-expanded="true"]) { background-color: rgb(255 255 255 / 48%); }
+.landing-page #faq [aria-expanded="true"] { color: var(--color-primary); }
+.faq-question[aria-expanded="true"] .faq-plus { transform: rotate(45deg); }
+
+/* The static version exposes answers and account destinations even if the module fails. */
+.landing-page:not(.motion-ready) :is([role="tablist"],.faq-plus) { display: none; }
+.landing-page:not(.motion-ready) .harvest-login:focus-within #harvest-roles,
+.landing-page:not(.motion-ready) .harvest-nav:focus-within #harvest-panel {
+    visibility: visible;
+    opacity: 1;
+    max-height: 80dvh;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-hero-action]:last-child { transition: translate .25s ease, background-color .25s ease, color .25s ease; }
+    [data-hero-action]:last-child:hover { translate: 0 -2px; }
+    .step-number, [data-step] h3, [data-step] svg, .faq-item {
+        transition: background-color .2s ease, color .2s ease;
+    }
+    .faq-plus { transition: transform .25s ease; }
+    [data-parallax] { height: calc(100% + 22px); top: -21px; }
+    [data-service] { transition: translate .25s ease, box-shadow .25s ease; }
+    [data-service] svg, [data-magnetic] span, #alur a span { transition: translate .25s ease; }
+    .landing-page #kontak nav a {
+        background: linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;
+        transition: background-size .25s ease, color .2s ease;
+    }
+    .landing-page #kontak nav a:is(:hover,:focus-visible) { background-size: 100% 1px; }
+    @media (hover: hover) and (pointer: fine) {
+        [data-service]:hover { translate: 0 -4px; box-shadow: 0 8px 22px rgb(18 61 48 / 8%); }
+        [data-service]:hover svg { translate: 0 -2px; }
+        [data-magnetic]:hover span, #alur a:hover span { translate: 4px 0; }
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-card { pointer-events: auto; }
+    .hero-card img { transition: box-shadow .3s ease; }
+    .hero-card:hover img { box-shadow: 0 14px 30px -9px rgb(11 40 31 / 34%); }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none" stroke="#faF8f2" stroke-width="1.5">
+    <defs>
+        <path id="terrace" d="M-40 560C42 387 222 518 304 365S372 167 552 171 667 22 864-10"/>
+        <g id="plots">
+            <use href="#terrace"/>
+            <use href="#terrace" x="18" y="19"/>
+            <use href="#terrace" x="40" y="39"/>
+            <use href="#terrace" x="60" y="62"/>
+        </g>
+    </defs>
+    <use href="#plots"/>
+    <use href="#plots" x="82" y="83"/>
+    <use href="#plots" x="166" y="168"/>
+    <use href="#plots" x="246" y="250"/>
+</svg>

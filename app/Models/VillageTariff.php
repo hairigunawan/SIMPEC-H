@@ -12,25 +12,27 @@ class VillageTariff extends Model
     /** @use HasFactory<VillageTariffFactory> */
     use HasFactory;
 
+    protected $table = 'tarif_desa';
+
     protected $fillable = [
-        'village',
-        'price_per_bag',
-        'supervisor_share',
-        'operator_share',
-        'helper_share',
-        'effective_from',
-        'created_by',
+        'desa',
+        'harga_per_karung',
+        'bagian_pengawas',
+        'bagian_operator',
+        'bagian_pembantu',
+        'berlaku_mulai',
+        'dibuat_oleh',
     ];
 
     protected function casts(): array
     {
         return [
-            'effective_from' => 'date',
+            'berlaku_mulai' => 'date',
         ];
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'dibuat_oleh');
     }
 }

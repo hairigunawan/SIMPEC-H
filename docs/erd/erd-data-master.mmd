@@ -1,0 +1,55 @@
+erDiagram
+    %% Generated: 2026-12-21 13:53:24 UTC
+    %% Sumber: information_schema; schema read-only.
+    %% Migration terakhir: 2026_12_21_180000_tambah_bagian_kas_desa_dan_snapshot_transaksi
+    %% Catatan: kolom turunan disembunyikan; deprecated/duplikat ada di kamus-data.md.
+    %% Diagram kelompok; tabel induk FK ditambahkan sebagai konteks.
+    %% Relasi ke tabel di luar subset tidak digambar.
+    %% FK: lahan.petani_id -> pengguna.id (lahan_petani_id_foreign)
+    pengguna ||--o{ lahan : "Memiliki"
+    %% FK: tarif_desa.dibuat_oleh -> pengguna.id (village_tariffs_created_by_foreign)
+    pengguna |o--o{ tarif_desa : "Membuat Tarif"
+    pengguna {
+        bigint id PK
+        varchar peran
+        tinyint aktif
+        varchar email UK
+        varchar no_hp UK
+        char nik UK
+        varchar desa
+        varchar alamat
+        decimal lintang
+        decimal bujur
+    }
+    lahan {
+        bigint id PK
+        bigint petani_id FK
+        varchar nama_lahan
+        varchar alamat_patokan
+        varchar desa
+        decimal lintang
+        decimal bujur
+        decimal luas_hektar
+        timestamp diarsipkan_pada
+    }
+    alat_combine_harvester {
+        bigint id PK
+        varchar kode_unit UK
+        varchar nama
+        varchar model
+        varchar nomor_seri_mesin
+        varchar status
+        smallint tahun_perolehan
+        decimal lintang_pangkalan
+        decimal bujur_pangkalan
+    }
+    tarif_desa {
+        bigint id PK
+        varchar desa
+        bigint harga_per_karung
+        bigint bagian_pengawas
+        bigint bagian_operator
+        bigint bagian_pembantu
+        date berlaku_mulai
+        bigint dibuat_oleh FK
+    }

@@ -1,0 +1,169 @@
+// Generated: 2026-12-21 13:53:24 UTC
+// Sumber: information_schema; schema read-only.
+// Migration terakhir: 2026_12_21_180000_tambah_bagian_kas_desa_dan_snapshot_transaksi
+// Diagram ringkas: PK, FK, dan kolom penting (maks. 10 kolom per tabel).
+// Semua kolom, termasuk turunan dan deprecated/duplikat, ada di kamus-data.md.
+
+Table pengguna {
+  bigint id [pk, increment]
+  varchar peran
+  tinyint aktif
+  varchar email [unique]
+  varchar no_hp [unique]
+  char nik [unique]
+  varchar desa
+  varchar alamat
+  decimal lintang
+  decimal bujur
+}
+
+Table lahan {
+  bigint id [pk, increment]
+  bigint petani_id
+  varchar nama_lahan
+  varchar alamat_patokan
+  varchar desa
+  decimal lintang
+  decimal bujur
+  decimal luas_hektar
+  timestamp diarsipkan_pada
+}
+
+Table alat_combine_harvester {
+  bigint id [pk, increment]
+  varchar kode_unit [unique]
+  varchar nama
+  varchar model
+  varchar nomor_seri_mesin
+  varchar status
+  smallint tahun_perolehan
+  decimal lintang_pangkalan
+  decimal bujur_pangkalan
+}
+
+Table tarif_desa {
+  bigint id [pk, increment]
+  varchar desa
+  bigint harga_per_karung
+  bigint bagian_pengawas
+  bigint bagian_operator
+  bigint bagian_pembantu
+  date berlaku_mulai
+  bigint dibuat_oleh
+}
+
+Table pengajuan_penyewaan {
+  bigint id [pk, increment]
+  bigint petani_id
+  bigint lahan_id
+  varchar desa
+  varchar status
+  bigint pengawas_id
+  bigint operator_id
+  bigint pembantu_id
+  bigint alat_id
+  date tanggal_diinginkan
+}
+
+Table transaksi_penyewaan {
+  bigint id [pk, increment]
+  bigint petani_id
+  bigint pengajuan_penyewaan_id [unique]
+  bigint lahan_id
+  bigint tarif_desa_id
+  bigint pengawas_id
+  bigint operator_id
+  bigint pembantu_id
+  bigint alat_id
+  int jumlah_karung
+}
+
+Table distribusi_dana {
+  bigint id [pk, increment]
+  bigint transaksi_penyewaan_id [unique]
+  bigint jumlah_karung
+  bigint bagian_pengawas
+  bigint bagian_operator
+  bigint bagian_pembantu
+  bigint bagian_kas_desa
+  bigint pengawas_id
+  bigint operator_id
+  bigint pembantu_id
+}
+
+Table pembayaran {
+  bigint id [pk, increment]
+  bigint transaksi_penyewaan_id
+  varchar metode
+  varchar status
+  bigint jumlah
+  bigint biaya_midtrans
+  varchar midtrans_order_id [unique]
+  varchar midtrans_status
+  timestamp dibayar_pada
+}
+
+Table tutup_hari_kerja {
+  bigint id [pk, increment]
+  bigint alat_id
+  date tanggal
+  bigint dicatat_oleh
+  decimal liter_bbm
+  bigint harga_per_liter
+  bigint total_biaya
+  decimal lintang
+  decimal bujur
+  int jumlah_karung
+}
+
+Table log_aktivitas {
+  bigint id [pk, increment]
+  bigint pengguna_id
+  varchar aksi
+  varchar tipe_subjek
+  bigint id_subjek
+  varchar label_subjek
+  varchar deskripsi
+  json perubahan
+  varchar alamat_ip
+}
+
+Table tantangan_reset_password {
+  bigint id [pk, increment]
+  bigint pengguna_id [unique]
+  varchar hash_token [unique]
+  varchar hash_otp
+  tinyint percobaan
+  timestamp kedaluwarsa_pada
+}
+
+Ref: distribusi_dana.kas_desa_dikonfirmasi_oleh > pengguna.id [delete: restrict, update: no action]
+Ref: distribusi_dana.operator_id > pengguna.id [delete: restrict, update: no action]
+Ref: distribusi_dana.pembantu_id > pengguna.id [delete: restrict, update: no action]
+Ref: distribusi_dana.pengawas_id > pengguna.id [delete: restrict, update: no action]
+Ref: distribusi_dana.transaksi_penyewaan_id > transaksi_penyewaan.id [delete: restrict, update: no action]
+Ref: lahan.petani_id > pengguna.id [delete: restrict, update: no action]
+Ref: log_aktivitas.pengguna_id > pengguna.id [delete: set null, update: no action]
+Ref: pembayaran.dikonfirmasi_oleh > pengguna.id [delete: restrict, update: no action]
+Ref: pembayaran.transaksi_penyewaan_id > transaksi_penyewaan.id [delete: restrict, update: no action]
+Ref: pengajuan_penyewaan.petani_id > pengguna.id [delete: restrict, update: no action]
+Ref: pengajuan_penyewaan.pembantu_id > pengguna.id [delete: restrict, update: no action]
+Ref: pengajuan_penyewaan.alat_id > alat_combine_harvester.id [delete: restrict, update: no action]
+Ref: pengajuan_penyewaan.operator_id > pengguna.id [delete: restrict, update: no action]
+Ref: pengajuan_penyewaan.pengawas_id > pengguna.id [delete: restrict, update: no action]
+Ref: pengajuan_penyewaan.lahan_id > lahan.id [delete: restrict, update: no action]
+Ref: tantangan_reset_password.pengguna_id > pengguna.id [delete: cascade, update: no action]
+Ref: tarif_desa.dibuat_oleh > pengguna.id [delete: set null, update: no action]
+Ref: transaksi_penyewaan.dibuat_oleh > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.petani_id > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.pengajuan_penyewaan_id > pengajuan_penyewaan.id [delete: set null, update: no action]
+Ref: transaksi_penyewaan.pembantu_id > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.alat_id > alat_combine_harvester.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.operator_id > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.dibayar_oleh > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.pengawas_id > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.tarif_desa_id > tarif_desa.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.diverifikasi_oleh > pengguna.id [delete: restrict, update: no action]
+Ref: transaksi_penyewaan.lahan_id > lahan.id [delete: restrict, update: no action]
+Ref: tutup_hari_kerja.alat_id > alat_combine_harvester.id [delete: restrict, update: no action]
+Ref: tutup_hari_kerja.dicatat_oleh > pengguna.id [delete: restrict, update: no action]

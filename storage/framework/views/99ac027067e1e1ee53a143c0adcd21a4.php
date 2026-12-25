@@ -15,11 +15,16 @@
     <a class="skip-link" href="#konten-utama">Lewati ke konten utama</a>
 
     <?php
-        $isAdmin = auth()->user()?->role === \App\Models\User::ROLE_ADMIN;
+        $isAdmin = auth()->user()?->peran === \App\Models\User::ROLE_ADMIN;
         $selectedYear = isset($year) ? (int) $year : now()->year;
         $availableYears = isset($yearOptions) ? $yearOptions : range(now()->year, 2000);
         $currentPeriodLabel = isset($periodLabel) ? $periodLabel : 'Periode tahun panen '.$selectedYear;
-        $pendingCount = isset($metrics['pending_payments']) ? (int) $metrics['pending_payments'] : 0;
+        $pendingCount = isset($metrics['pending_payments'])
+            ? (int) $metrics['pending_payments']
+            : \App\Models\Rental::query()
+                ->where('status_pembayaran', \App\Models\Rental::PAYMENT_UNPAID)
+                ->whereBetween('tanggal_panen', [sprintf('%d-01-01', $selectedYear), sprintf('%d-12-31', $selectedYear)])
+                ->count();
     ?>
 
     <div data-admin-layout class="admin-layout min-h-screen bg-admin-page lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">

@@ -25,6 +25,7 @@ use App\Http\Controllers\SupervisorFinanceController;
 use App\Http\Controllers\SupervisorHarvestController;
 use App\Http\Controllers\SupervisorMachineController;
 use App\Http\Controllers\SupervisorPaymentController;
+use App\Http\Controllers\SupervisorRentalController;
 use App\Http\Controllers\SupervisorStaffController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,12 +58,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/regions', [AdminRegionController::class, 'index'])->name('regions.index');
         Route::get('/tariffs', [AdminTariffController::class, 'index'])->name('tariffs.index');
         Route::post('/tariffs', [AdminTariffController::class, 'store'])->name('tariffs.store');
-        Route::put('/tariffs/{tariff}', [AdminTariffController::class, 'update'])->name('tariffs.update');
         Route::get('/machines', [AdminMachineController::class, 'index'])->name('machines.index');
         Route::post('/machines', [AdminMachineController::class, 'store'])->name('machines.store');
         Route::put('/machines/{machine}', [AdminMachineController::class, 'update'])->name('machines.update');
         Route::get('/rentals/create', [AdminRentalController::class, 'create'])->name('rentals.create');
         Route::post('/rentals', [AdminRentalController::class, 'store'])->name('rentals.store');
+        Route::get('/rentals/export', [AdminRentalController::class, 'export'])->name('rentals.export');
+        Route::get('/rentals/{rental}/bukti', [AdminRentalController::class, 'proof'])->name('rentals.proof');
         Route::get('/rentals', [AdminRentalController::class, 'index'])->name('rentals.index');
         Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
@@ -81,6 +83,7 @@ Route::prefix('pengawas')->name('supervisor.')->group(function () {
     });
 
     Route::middleware(['auth', 'can:access-supervisor'])->group(function () {
+        Route::get('/regions', [AdminRegionController::class, 'index'])->name('regions.index');
         Route::get('/dashboard', SupervisorDashboardController::class)->name('dashboard');
         Route::get('/pemanenan', [SupervisorHarvestController::class, 'index'])->name('harvests.index');
         Route::patch('/pemanenan/{harvestRequest}/setujui', [SupervisorHarvestController::class, 'approve'])->name('harvests.approve');
@@ -91,9 +94,13 @@ Route::prefix('pengawas')->name('supervisor.')->group(function () {
         Route::patch('/jadwal/{harvestRequest}/selesai', [SupervisorHarvestController::class, 'complete'])->name('harvests.complete');
         Route::get('/keuangan', [SupervisorFinanceController::class, 'index'])->name('finance.index');
         Route::get('/keuangan/export', [SupervisorFinanceController::class, 'export'])->name('finance.export');
+        Route::patch('/penyewaan/{rental}/selesai', [SupervisorRentalController::class, 'complete'])->name('rentals.complete');
+        Route::patch('/penyewaan/{rental}/konfirmasi-langsung', [SupervisorRentalController::class, 'konfirmasiLangsung'])->name('rentals.konfirmasi-langsung');
+        Route::patch('/penyewaan/{rental}/sengketa', [SupervisorRentalController::class, 'sengketa'])->name('rentals.sengketa');
+        Route::get('/penyewaan/{rental}/bukti', [SupervisorRentalController::class, 'proof'])->name('rentals.proof');
         Route::get('/alat', [SupervisorMachineController::class, 'index'])->name('machines.index');
         Route::patch('/alat/{machine}/status', [SupervisorMachineController::class, 'updateStatus'])->name('machines.status');
-        Route::post('/alat/biaya', [SupervisorMachineController::class, 'storeExpense'])->name('machines.expense');
+        Route::post('/alat/tutup-hari-kerja', [SupervisorMachineController::class, 'storeTutupHariKerja'])->name('machines.tutup-hari-kerja');
         Route::get('/staf-alat', [SupervisorStaffController::class, 'index'])->name('staff.index');
         Route::post('/staf-alat', [SupervisorStaffController::class, 'store'])->name('staff.store');
         Route::put('/staf-alat/{staff}', [SupervisorStaffController::class, 'update'])->name('staff.update');
@@ -145,6 +152,10 @@ Route::get('/dashboard/petani', [FarmerDashboardController::class, 'index'])
 Route::post('/dashboard/pengajuan-panen', [FarmerDashboardController::class, 'storeHarvestRequest'])
     ->middleware('auth')
     ->name('farmer.harvests.store');
+
+Route::post('/dashboard/pengajuan-panen/{rental}/konfirmasi-karung', [FarmerDashboardController::class, 'konfirmasiKarung'])
+    ->middleware('auth')
+    ->name('farmer.karung.konfirmasi');
 
 Route::post('/dashboard/pembayaran/{rental}', [FarmerPaymentController::class, 'store'])
     ->middleware('auth')

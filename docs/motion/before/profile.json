@@ -1,0 +1,29 @@
+[
+  {
+    "fps": 60,
+    "p95": 16.9,
+    "gaps50": 0,
+    "layouts": 20,
+    "layoutSec": 0.0029,
+    "scriptSec": 0.1069,
+    "styles": 280
+  },
+  {
+    "fps": 60,
+    "p95": 16.8,
+    "gaps50": 0,
+    "layouts": 20,
+    "layoutSec": 0.0026,
+    "scriptSec": 0.0687,
+    "styles": 282
+  },
+  {
+    "fps": 60,
+    "p95": 16.9,
+    "gaps50": 0,
+    "layouts": 20,
+    "layoutSec": 0.0039,
+    "scriptSec": 0.0755,
+    "styles": 282
+  }
+]

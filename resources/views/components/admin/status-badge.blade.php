@@ -8,6 +8,8 @@
         'failed', 'deny', 'cancel' => [$label ?? 'Gagal', 'bg-red-50 text-red-700'],
         'expired', 'expire' => [$label ?? 'Kedaluwarsa', 'bg-slate-100 text-slate-600'],
         'scheduled' => [$label ?? 'Dijadwalkan', 'bg-admin-blue/10 text-admin-blue'],
+        'completed' => [$label ?? 'Selesai', 'bg-emerald-50 text-emerald-700'],
+        'approved' => [$label ?? 'Disetujui', 'bg-admin-blue/10 text-admin-blue'],
         'overdue', 'terlambat' => [$label ?? 'Terlambat', 'bg-red-50 text-red-700'],
         'rejected', 'ditolak' => [$label ?? 'Ditolak', 'bg-red-50 text-red-700'],
         default => [$label ?? 'Belum diketahui', 'bg-slate-100 text-slate-600'],

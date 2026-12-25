@@ -24,12 +24,12 @@ class SupervisorDashboardController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $seasonRentals = Rental::query()
-            ->where('supervisor_id', $supervisor->id)
-            ->whereYear('harvest_date', $seasonYear);
+            ->where('pengawas_id', $supervisor->id)
+            ->whereYear('tanggal_panen', $seasonYear);
 
         $pendingCount = (int) Rental::query()
-            ->where('supervisor_id', $supervisor->id)
-            ->where('payment_status', Rental::PAYMENT_UNPAID)
+            ->where('pengawas_id', $supervisor->id)
+            ->where('status_pembayaran', Rental::PAYMENT_UNPAID)
             ->count();
 
         $pendingHarvestCount = (int) HarvestRequest::query()
@@ -37,24 +37,24 @@ class SupervisorDashboardController extends Controller
             ->count();
 
         $todayScheduled = HarvestRequest::query()
-            ->where('supervisor_id', $supervisor->id)
+            ->where('pengawas_id', $supervisor->id)
             ->where('status', HarvestRequest::STATUS_SCHEDULED)
-            ->whereDate('scheduled_at', today())
+            ->whereDate('dijadwalkan_pada', today())
             ->exists();
 
         $unpaidAmount = (int) Rental::query()
-            ->where('supervisor_id', $supervisor->id)
-            ->where('payment_status', Rental::PAYMENT_UNPAID)
-            ->sum('total_amount');
+            ->where('pengawas_id', $supervisor->id)
+            ->where('status_pembayaran', Rental::PAYMENT_UNPAID)
+            ->sum('total_biaya');
 
         $seasonPaidAmount = (int) (clone $seasonRentals)
-            ->where('payment_status', Rental::PAYMENT_PAID)
-            ->sum('total_amount');
+            ->where('status_pembayaran', Rental::PAYMENT_PAID)
+            ->sum('total_biaya');
 
-        $seasonBags = (int) (clone $seasonRentals)->sum('bag_count');
+        $seasonBags = (int) (clone $seasonRentals)->sum('jumlah_karung');
 
         $villageCash = (clone $seasonRentals)
-            ->where('payment_status', Rental::PAYMENT_PAID)
+            ->where('status_pembayaran', Rental::PAYMENT_PAID)
             ->with('tariff')
             ->get()
             ->sum(function (Rental $rental): int {
@@ -64,23 +64,23 @@ class SupervisorDashboardController extends Controller
                     return 0;
                 }
 
-                $villageSharePerBag = (int) $rental->price_per_bag
-                    - (int) $tariff->supervisor_share
-                    - (int) $tariff->operator_share
-                    - (int) $tariff->helper_share;
+                $villageSharePerBag = (int) $rental->harga_per_karung
+                    - (int) $tariff->bagian_pengawas
+                    - (int) $tariff->bagian_operator
+                    - (int) $tariff->bagian_pembantu;
 
-                return max(0, $villageSharePerBag) * (int) $rental->bag_count;
+                return max(0, $villageSharePerBag) * (int) $rental->jumlah_karung;
             });
 
         $weeklyRows = (clone $seasonRentals)
-            ->get(['harvest_date', 'bag_count'])
-            ->groupBy(fn (Rental $rental): string => $rental->harvest_date->copy()->startOfWeek()->toDateString())
+            ->get(['tanggal_panen', 'jumlah_karung'])
+            ->groupBy(fn (Rental $rental): string => $rental->tanggal_panen->copy()->startOfWeek()->toDateString())
             ->map(function ($group, string $weekStart): array {
                 $start = Carbon::parse($weekStart);
 
                 return [
                     'label' => $start->locale('id')->translatedFormat('j M'),
-                    'bags' => (int) $group->sum('bag_count'),
+                    'bags' => (int) $group->sum('jumlah_karung'),
                     'current' => $start->isSameWeek(now()),
                 ];
             })
@@ -90,41 +90,52 @@ class SupervisorDashboardController extends Controller
 
         $upcomingHarvest = HarvestRequest::query()
             ->with('farmer')
-            ->where('supervisor_id', $supervisor->id)
+            ->where('pengawas_id', $supervisor->id)
             ->where('status', HarvestRequest::STATUS_SCHEDULED)
-            ->where('scheduled_at', '>=', now())
-            ->orderBy('scheduled_at')
+            ->where('dijadwalkan_pada', '>=', now())
+            ->orderBy('dijadwalkan_pada')
+            ->first();
+
+        $completeHarvest = HarvestRequest::query()
+            ->with(['farmer', 'operator', 'helper', 'machine'])
+            ->where('pengawas_id', $supervisor->id)
+            ->where('status', HarvestRequest::STATUS_SCHEDULED)
+            ->orderBy('dijadwalkan_pada')
+            ->orderBy('id')
             ->first();
 
         $pendingRentalsQuery = Rental::query()
             ->with('farmer')
-            ->where('supervisor_id', $supervisor->id)
-            ->where('payment_status', Rental::PAYMENT_UNPAID)
-            ->orderBy('harvest_date')
+            ->where('pengawas_id', $supervisor->id)
+            ->where('status_pembayaran', Rental::PAYMENT_UNPAID)
+            ->orderBy('tanggal_panen')
             ->orderBy('id');
 
         if ($search !== '') {
-            $pendingRentalsQuery->whereHas('farmer', fn ($query) => $query->where('nama_lengkap', 'like', '%'.$search.'%'));
+            $pendingRentalsQuery->where(function ($query) use ($search): void {
+                $query->where('desa', 'like', '%'.$search.'%')
+                    ->orWhereHas('farmer', fn ($farmerQuery) => $farmerQuery->where('nama_lengkap', 'like', '%'.$search.'%'));
+            });
         }
 
         $pendingRentals = $pendingRentalsQuery->limit(5)->get();
-        $oldestPendingRental = (clone $pendingRentalsQuery)->reorder()->orderBy('harvest_date')->orderBy('id')->first();
+        $oldestPendingRental = (clone $pendingRentalsQuery)->reorder()->orderBy('tanggal_panen')->orderBy('id')->first();
 
         $seasonRentalCount = (int) (clone $seasonRentals)->count();
-        $seasonPaidCount = (int) (clone $seasonRentals)->where('payment_status', Rental::PAYMENT_PAID)->count();
+        $seasonPaidCount = (int) (clone $seasonRentals)->where('status_pembayaran', Rental::PAYMENT_PAID)->count();
         $paymentPercentage = $seasonRentalCount > 0
             ? (int) round(($seasonPaidCount / $seasonRentalCount) * 100)
             : 0;
 
         $paidSeasonRentals = (clone $seasonRentals)
             ->with('tariff')
-            ->where('payment_status', Rental::PAYMENT_PAID)
+            ->where('status_pembayaran', Rental::PAYMENT_PAID)
             ->get();
 
         $teamShares = [
-            'supervisor' => (int) $paidSeasonRentals->sum(fn (Rental $rental): int => (int) ($rental->tariff?->supervisor_share ?? 0) * (int) $rental->bag_count),
-            'operator' => (int) $paidSeasonRentals->sum(fn (Rental $rental): int => (int) ($rental->tariff?->operator_share ?? 0) * (int) $rental->bag_count),
-            'helper' => (int) $paidSeasonRentals->sum(fn (Rental $rental): int => (int) ($rental->tariff?->helper_share ?? 0) * (int) $rental->bag_count),
+            'supervisor' => (int) $paidSeasonRentals->sum(fn (Rental $rental): int => (int) ($rental->tariff?->bagian_pengawas ?? 0) * (int) $rental->jumlah_karung),
+            'operator' => (int) $paidSeasonRentals->sum(fn (Rental $rental): int => (int) ($rental->tariff?->bagian_operator ?? 0) * (int) $rental->jumlah_karung),
+            'helper' => (int) $paidSeasonRentals->sum(fn (Rental $rental): int => (int) ($rental->tariff?->bagian_pembantu ?? 0) * (int) $rental->jumlah_karung),
         ];
 
         $activities = ActivityLog::query()
@@ -144,6 +155,7 @@ class SupervisorDashboardController extends Controller
             'villageCash' => (int) $villageCash,
             'weeklyRows' => $weeklyRows,
             'upcomingHarvest' => $upcomingHarvest,
+            'completeHarvest' => $completeHarvest,
             'pendingRentals' => $pendingRentals,
             'oldestPendingRental' => $oldestPendingRental,
             'paymentPercentage' => $paymentPercentage,

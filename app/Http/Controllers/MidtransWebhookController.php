@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Rental;
+use App\Models\Pembayaran;
 use App\Services\MidtransSnap;
+use App\Services\PembayaranService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class MidtransWebhookController extends Controller
 {
-    public function __construct(private readonly MidtransSnap $midtrans) {}
+    public function __construct(
+        private readonly MidtransSnap $midtrans,
+        private readonly PembayaranService $pembayaran,
+    ) {}
 
     public function receive(Request $request): JsonResponse
     {
@@ -34,14 +37,13 @@ class MidtransWebhookController extends Controller
             return response()->json(['status' => false, 'message' => 'Invalid signature.'], 403);
         }
 
-        $rentalId = $this->midtrans->rentalIdFromOrderId($validated['order_id']);
-        $rental = $rentalId !== null ? Rental::query()->find($rentalId) : null;
+        $payment = Pembayaran::query()->where('midtrans_order_id', $validated['order_id'])->first();
 
-        if (! $rental) {
+        if (! $payment) {
             return response()->json(['status' => true, 'message' => 'Unknown order ignored.']);
         }
 
-        if ((int) round((float) $validated['gross_amount']) !== (int) $rental->total_amount) {
+        if ((int) round((float) $validated['gross_amount']) !== (int) $payment->jumlah) {
             return response()->json(['status' => false, 'message' => 'Amount mismatch.'], 422);
         }
 
@@ -50,29 +52,13 @@ class MidtransWebhookController extends Controller
             $validated['fraud_status'] ?? null,
         );
 
-        DB::transaction(function () use ($rental, $validated, $paymentStatus): void {
-            $locked = Rental::query()->lockForUpdate()->find($rental->id);
+        $payload = array_merge($validated, [
+            'midtrans_transaction_id' => $validated['transaction_id'] ?? null,
+            'midtrans_payment_type' => $validated['payment_type'] ?? null,
+            'midtrans_status' => $validated['transaction_status'],
+        ]);
 
-            if (! $locked) {
-                return;
-            }
-
-            $locked->midtrans_order_id = $validated['order_id'];
-            $locked->midtrans_transaction_id = $validated['transaction_id'] ?? $locked->midtrans_transaction_id;
-            $locked->midtrans_payment_type = $validated['payment_type'] ?? $locked->midtrans_payment_type;
-            $locked->midtrans_status = $validated['transaction_status'];
-
-            if ($paymentStatus === Rental::PAYMENT_PAID) {
-                if ($locked->payment_status !== Rental::PAYMENT_PAID) {
-                    $locked->payment_status = Rental::PAYMENT_PAID;
-                    $locked->paid_at = $locked->paid_at ?? now();
-                }
-            } elseif ($paymentStatus !== null && $locked->payment_status !== Rental::PAYMENT_PAID) {
-                $locked->payment_status = $paymentStatus;
-            }
-
-            $locked->save();
-        });
+        $this->pembayaran->handleNotification($payment, $paymentStatus, $payload);
 
         return response()->json(['status' => true]);
     }

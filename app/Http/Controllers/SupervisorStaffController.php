@@ -34,7 +34,7 @@ class SupervisorStaffController extends Controller
         User::query()->create([
             ...$this->accountData($validated),
             'password' => $validated['password'],
-            'is_active' => true,
+            'aktif' => true,
         ]);
 
         return back()->with('status', 'Staf alat berhasil ditambahkan.');
@@ -61,16 +61,16 @@ class SupervisorStaffController extends Controller
     {
         $this->ensureManageable($staff);
 
-        $staff->is_active = ! $staff->is_active;
+        $staff->aktif = ! $staff->aktif;
         $staff->save();
 
         return back()->with('status', 'Status staf alat berhasil diperbarui.');
     }
 
-    private function staffQuery(string $role): Builder
+    private function staffQuery(string $peran): Builder
     {
         return User::query()
-            ->where('role', $role)
+            ->where('peran', $peran)
             ->withCount(['operatedRentals', 'assistedRentals'])
             ->orderBy('nama_lengkap');
     }
@@ -80,8 +80,8 @@ class SupervisorStaffController extends Controller
      */
     private function rules(?User $staff = null): array
     {
-        $emailRule = Rule::unique('users', 'email');
-        $phoneRule = Rule::unique('users', 'no_hp');
+        $emailRule = Rule::unique('pengguna', 'email');
+        $phoneRule = Rule::unique('pengguna', 'no_hp');
 
         if ($staff) {
             $emailRule->ignore($staff);
@@ -90,7 +90,7 @@ class SupervisorStaffController extends Controller
 
         return [
             'nama_lengkap' => ['required', 'string', 'max:255'],
-            'role' => ['required', Rule::in(self::MANAGEABLE_ROLES)],
+            'peran' => ['required', Rule::in(self::MANAGEABLE_ROLES)],
             'email' => ['required', 'email', 'max:254', $emailRule],
             'no_hp' => ['required', 'string', 'max:15', $phoneRule],
             'password' => [$staff ? 'nullable' : 'required', 'string', 'min:8', 'max:255'],
@@ -105,7 +105,7 @@ class SupervisorStaffController extends Controller
     {
         return [
             'nama_lengkap' => $validated['nama_lengkap'],
-            'role' => $validated['role'],
+            'peran' => $validated['peran'],
             'email' => $validated['email'],
             'no_hp' => $validated['no_hp'],
         ];
@@ -113,6 +113,6 @@ class SupervisorStaffController extends Controller
 
     private function ensureManageable(User $staff): void
     {
-        abort_unless(in_array($staff->role, self::MANAGEABLE_ROLES, true), 404);
+        abort_unless(in_array($staff->peran, self::MANAGEABLE_ROLES, true), 404);
     }
 }

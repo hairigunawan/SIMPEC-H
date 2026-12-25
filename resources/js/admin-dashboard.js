@@ -14,7 +14,7 @@ if (canvas instanceof HTMLCanvasElement) {
             if (bucket) {
                 bucket.bags += row.bags;
                 bucket.transactions += row.transactions;
-                bucket.total_amount += row.total_amount;
+                bucket.total_biaya += row.total_biaya;
 
                 return;
             }
@@ -23,7 +23,7 @@ if (canvas instanceof HTMLCanvasElement) {
                 label: row.date.replace(/^\d+\s+/, ''),
                 bags: row.bags,
                 transactions: row.transactions,
-                total_amount: row.total_amount,
+                total_biaya: row.total_biaya,
             });
         });
 
@@ -158,7 +158,7 @@ if (canvas instanceof HTMLCanvasElement) {
                         afterBody: (items) => {
                             const row = chartRows[items[0]?.dataIndex];
 
-                            return row ? [`Total tagihan: ${rupiah.format(row.total_amount)}`] : [];
+                            return row ? [`Total tagihan: ${rupiah.format(row.total_biaya)}`] : [];
                         },
                     },
                 },

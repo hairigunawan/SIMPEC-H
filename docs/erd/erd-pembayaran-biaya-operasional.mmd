@@ -1,0 +1,144 @@
+erDiagram
+    %% Generated: 2026-12-21 13:53:24 UTC
+    %% Sumber: information_schema; schema read-only.
+    %% Migration terakhir: 2026_12_21_180000_tambah_bagian_kas_desa_dan_snapshot_transaksi
+    %% Catatan: kolom turunan disembunyikan; deprecated/duplikat ada di kamus-data.md.
+    %% Diagram kelompok; tabel induk FK ditambahkan sebagai konteks.
+    %% Relasi ke tabel di luar subset tidak digambar.
+    %% FK: lahan.petani_id -> pengguna.id (lahan_petani_id_foreign)
+    pengguna ||--o{ lahan : "Memiliki"
+    %% FK: pembayaran.dikonfirmasi_oleh -> pengguna.id (pembayaran_dikonfirmasi_oleh_foreign)
+    pengguna |o--o{ pembayaran : "Mencatat Konfirmasi"
+    %% FK: pembayaran.transaksi_penyewaan_id -> transaksi_penyewaan.id (pembayaran_transaksi_penyewaan_id_foreign)
+    transaksi_penyewaan ||--o{ pembayaran : "Dibayar"
+    %% FK: pengajuan_penyewaan.petani_id -> pengguna.id (harvest_requests_farmer_id_foreign)
+    pengguna ||--o{ pengajuan_penyewaan : "Mengajukan"
+    %% FK: pengajuan_penyewaan.pembantu_id -> pengguna.id (harvest_requests_helper_id_foreign)
+    pengguna |o--o{ pengajuan_penyewaan : "Bertugas"
+    %% FK: pengajuan_penyewaan.alat_id -> alat_combine_harvester.id (harvest_requests_machine_id_foreign)
+    alat_combine_harvester |o--o{ pengajuan_penyewaan : "Digunakan Pada"
+    %% FK: pengajuan_penyewaan.operator_id -> pengguna.id (harvest_requests_operator_id_foreign)
+    pengguna |o--o{ pengajuan_penyewaan : "Ditugaskan"
+    %% FK: pengajuan_penyewaan.pengawas_id -> pengguna.id (harvest_requests_supervisor_id_foreign)
+    pengguna |o--o{ pengajuan_penyewaan : "Menyetujui"
+    %% FK: pengajuan_penyewaan.lahan_id -> lahan.id (pengajuan_penyewaan_lahan_id_foreign)
+    lahan |o--o{ pengajuan_penyewaan : "Digunakan Pada"
+    %% FK: tarif_desa.dibuat_oleh -> pengguna.id (village_tariffs_created_by_foreign)
+    pengguna |o--o{ tarif_desa : "Membuat Tarif"
+    %% FK: transaksi_penyewaan.dibuat_oleh -> pengguna.id (rentals_created_by_foreign)
+    pengguna ||--o{ transaksi_penyewaan : "Mencatat"
+    %% FK: transaksi_penyewaan.petani_id -> pengguna.id (rentals_farmer_id_foreign)
+    pengguna ||--o{ transaksi_penyewaan : "Memiliki"
+    %% FK: transaksi_penyewaan.pengajuan_penyewaan_id -> pengajuan_penyewaan.id (rentals_harvest_request_id_foreign)
+    pengajuan_penyewaan |o--o| transaksi_penyewaan : "Menghasilkan"
+    %% FK: transaksi_penyewaan.pembantu_id -> pengguna.id (rentals_helper_id_foreign)
+    pengguna ||--o{ transaksi_penyewaan : "Bertugas"
+    %% FK: transaksi_penyewaan.alat_id -> alat_combine_harvester.id (rentals_machine_id_foreign)
+    alat_combine_harvester ||--o{ transaksi_penyewaan : "Digunakan Pada"
+    %% FK: transaksi_penyewaan.operator_id -> pengguna.id (rentals_operator_id_foreign)
+    pengguna ||--o{ transaksi_penyewaan : "Ditugaskan"
+    %% FK: transaksi_penyewaan.dibayar_oleh -> pengguna.id (rentals_paid_by_foreign)
+    pengguna |o--o{ transaksi_penyewaan : "Dibayar"
+    %% FK: transaksi_penyewaan.pengawas_id -> pengguna.id (rentals_supervisor_id_foreign)
+    pengguna ||--o{ transaksi_penyewaan : "Menjadi Target"
+    %% FK: transaksi_penyewaan.tarif_desa_id -> tarif_desa.id (rentals_village_tariff_id_foreign)
+    tarif_desa ||--o{ transaksi_penyewaan : "Menggunakan Tarif"
+    %% FK: transaksi_penyewaan.diverifikasi_oleh -> pengguna.id (transaksi_penyewaan_diverifikasi_oleh_foreign)
+    pengguna |o--o{ transaksi_penyewaan : "Memverifikasi"
+    %% FK: transaksi_penyewaan.lahan_id -> lahan.id (transaksi_penyewaan_lahan_id_foreign)
+    lahan |o--o{ transaksi_penyewaan : "Digunakan Pada"
+    %% FK: tutup_hari_kerja.alat_id -> alat_combine_harvester.id (tutup_hari_kerja_alat_id_foreign)
+    alat_combine_harvester ||--o{ tutup_hari_kerja : "Mencatat BBM"
+    %% FK: tutup_hari_kerja.dicatat_oleh -> pengguna.id (tutup_hari_kerja_dicatat_oleh_foreign)
+    pengguna ||--o{ tutup_hari_kerja : "Mencatat"
+    pembayaran {
+        bigint id PK
+        bigint transaksi_penyewaan_id FK
+        varchar metode
+        varchar status
+        bigint jumlah
+        bigint biaya_midtrans
+        varchar midtrans_order_id UK
+        varchar midtrans_status
+        timestamp dibayar_pada
+    }
+    tutup_hari_kerja {
+        bigint id PK
+        bigint alat_id FK
+        date tanggal
+        bigint dicatat_oleh FK
+        decimal liter_bbm
+        bigint harga_per_liter
+        bigint total_biaya
+        decimal lintang
+        decimal bujur
+        int jumlah_karung
+    }
+    pengguna {
+        bigint id PK
+        varchar peran
+        tinyint aktif
+        varchar email UK
+        varchar no_hp UK
+        char nik UK
+        varchar desa
+        varchar alamat
+        decimal lintang
+        decimal bujur
+    }
+    transaksi_penyewaan {
+        bigint id PK
+        bigint petani_id FK
+        bigint pengajuan_penyewaan_id FK
+        bigint lahan_id FK
+        bigint tarif_desa_id FK
+        bigint pengawas_id FK
+        bigint operator_id FK
+        bigint pembantu_id FK
+        bigint alat_id FK
+        int jumlah_karung
+    }
+    pengajuan_penyewaan {
+        bigint id PK
+        bigint petani_id FK
+        bigint lahan_id FK
+        varchar desa
+        varchar status
+        bigint pengawas_id FK
+        bigint operator_id FK
+        bigint pembantu_id FK
+        bigint alat_id FK
+        date tanggal_diinginkan
+    }
+    alat_combine_harvester {
+        bigint id PK
+        varchar kode_unit UK
+        varchar nama
+        varchar model
+        varchar nomor_seri_mesin
+        varchar status
+        smallint tahun_perolehan
+        decimal lintang_pangkalan
+        decimal bujur_pangkalan
+    }
+    tarif_desa {
+        bigint id PK
+        varchar desa
+        bigint harga_per_karung
+        bigint bagian_pengawas
+        bigint bagian_operator
+        bigint bagian_pembantu
+        date berlaku_mulai
+        bigint dibuat_oleh FK
+    }
+    lahan {
+        bigint id PK
+        bigint petani_id FK
+        varchar nama_lahan
+        varchar alamat_patokan
+        varchar desa
+        decimal lintang
+        decimal bujur
+        decimal luas_hektar
+        timestamp diarsipkan_pada
+    }

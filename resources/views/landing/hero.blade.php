@@ -1,27 +1,38 @@
-<section id="beranda" class="hero-section relative flex min-h-[min(900px,100svh)] items-end overflow-hidden bg-forest text-white">
-    <img
-        class="hero-image absolute inset-0 size-full object-cover object-center"
-        src="{{ asset('images/alat-bg.png') }}"
-        alt="Combine Harvester bekerja di hamparan sawah"
-        fetchpriority="high"
-    >
-    <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/65" aria-hidden="true"></div>
-
-    <div class="relative mx-auto  backdrop-blur-xs flex w-full max-w-[1440px] flex-col px-5 pb-9 pt-36 sm:px-8 sm:pb-12 lg:px-12 lg:pb-14">
-        <p class="hero-reveal mb-5 text-xs font-medium tracking-[0.16em] text-white/80 uppercase">Sewa Combine Harvester Terpercaya</p>
-        <h1 data-letter-animationl="Panen Lebih Cepat, Bagi Hasil Lebih Transparan." class="max-w-4xl text-[clamp(2.75rem,7.5vw,7rem)] leading-[0.98] font-normal tracking-[-0.065em] text-balance">
-            Panen Lebih Cepat, Bagi Hasil Lebih Transpsran.</span> 
+<section id="beranda" data-hero class="hero-section" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <p class="hero-identity">SIMPEC-H</p>
+        <h1 id="hero-title" class="font-bold">
+            <span data-headline class="block">Panen lebih mudah</span>
+            <span data-headline class="block"><span class="text-burnt-green">bersama</span> SIMPEC-H</span>
         </h1>
-
-        <div class="hero-reveal mt-8 flex flex-col gap-7 border-t border-white/35 pt-5 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
-            <div class="max-w-lg">
-                <p class="text-sm leading-6 text-white/85 sm:text-base">Dari pengajuan sewa sampai bagi hasil, semuanya tercatat rapi, tanpa buku tulis.</p>
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <a href="#mulai" class="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-medium text-forest transition hover:bg-mist">Ajukan Sewa</a>
-                    <a href="#alur" class="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 px-6 text-sm font-medium text-white transition hover:bg-white/10">Lihat Alur</a>
-                </div>
-            </div>
-            <p class="text-sm text-white/80 sm:text-right">Desa Tungkaran</p>
+        <p data-intro class="hero-description">Ajukan sewa combine harvester dan pantau jadwal panen dengan lebih mudah.</p>
+        <div class="hero-actions">
+            <a href="#mulai" data-hero-action class="hero-primary-action">
+                <span data-magnetic-target class="inline-flex items-center gap-2">
+                    Ajukan Sewa
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 12h16m-7-7 7 7-7 7"/>
+                    </svg>
+                </span>
+            </a>
+            <a href="#alur" class="hero-secondary-action">Lihat Cara Kerja <span aria-hidden="true">&rarr;</span></a>
         </div>
+    </div>
+    <div class="hero-gallery">
+        @foreach ([
+            4 => [572, 349, 'Operator mengemudikan combine harvester oranye di sawah'],
+            1 => [1536, 1024, 'Petani mengumpulkan gabah di sawah berlatar pegunungan'],
+            2 => [640, 428, 'Dua petani di antara padi yang menguning'],
+            6 => [700, 466, 'Pisau pemotong combine harvester merah di tengah tanaman padi'],
+            3 => [480, 320, 'Petani merontokkan bulir padi secara manual'],
+            5 => [675, 450, 'Mesin panen putih menyusuri petak sawah'],
+            7 => [738, 369, 'Combine harvester memanen padi di samping jalur yang sudah dipotong'],
+        ] as $number => [$width, $height, $description])
+            <div data-photo class="hero-card hero-card-{{ $number }}">
+                <img src="{{ asset("images/bahan-leading-page/foto-{$number}.webp") }}"
+                    width="{{ $width }}" height="{{ $height }}" alt="{{ $description }}"
+                    @if ($loop->index >= 4) loading="lazy" @endif @if ($loop->first) fetchpriority="high" @endif>
+            </div>
+        @endforeach
     </div>
 </section>

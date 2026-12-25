@@ -26,21 +26,21 @@ class AdminAccountController extends Controller
             'group' => ['nullable', Rule::in(['staff', 'farmers'])],
         ]);
         $group = $filters['group'] ?? '';
-        $accounts = User::query()->whereIn('role', array_keys(self::MANAGED_ROLES));
+        $accounts = User::query()->whereIn('peran', array_keys(self::MANAGED_ROLES));
 
         if ($group === 'staff') {
-            $accounts->whereIn('role', [
+            $accounts->whereIn('peran', [
                 User::ROLE_SUPERVISOR,
                 User::ROLE_OPERATOR,
                 User::ROLE_HELPER,
             ]);
         } elseif ($group === 'farmers') {
-            $accounts->where('role', User::ROLE_FARMER);
+            $accounts->where('peran', User::ROLE_FARMER);
         }
 
         return view('admin.accounts.index', [
             'accounts' => $accounts
-                ->orderBy('role')
+                ->orderBy('peran')
                 ->orderBy('nama_lengkap')
                 ->paginate(20)
                 ->withQueryString(),
@@ -73,7 +73,7 @@ class AdminAccountController extends Controller
         $accountMode = $request->input('account_mode');
 
         if ($accountMode === 'farmer') {
-            $request->merge(['role' => User::ROLE_FARMER]);
+            $request->merge(['peran' => User::ROLE_FARMER]);
             $allowedRoles = [User::ROLE_FARMER];
         } elseif ($accountMode === 'staff') {
             $allowedRoles = [
@@ -89,10 +89,10 @@ class AdminAccountController extends Controller
 
         User::query()->create([
             ...$this->accountData($validated),
-            'is_active' => true,
+            'aktif' => true,
         ]);
 
-        $group = $validated['role'] === User::ROLE_FARMER ? 'farmers' : 'staff';
+        $group = $validated['peran'] === User::ROLE_FARMER ? 'farmers' : 'staff';
 
         return redirect()->route('admin.accounts.index', ['group' => $group])
             ->with('status', 'Akun berhasil dibuat.');
@@ -101,7 +101,7 @@ class AdminAccountController extends Controller
     public function edit(User $account): View
     {
         $this->ensureManagedAccount($account);
-        $accountMode = $account->role === User::ROLE_FARMER ? 'farmer' : 'staff';
+        $accountMode = $account->peran === User::ROLE_FARMER ? 'farmer' : 'staff';
         $roles = $accountMode === 'farmer'
             ? [User::ROLE_FARMER => 'Petani']
             : [
@@ -123,8 +123,8 @@ class AdminAccountController extends Controller
     {
         $this->ensureManagedAccount($account);
 
-        if ($account->role === User::ROLE_FARMER) {
-            $request->merge(['role' => User::ROLE_FARMER]);
+        if ($account->peran === User::ROLE_FARMER) {
+            $request->merge(['peran' => User::ROLE_FARMER]);
             $allowedRoles = [User::ROLE_FARMER];
         } else {
             $allowedRoles = [
@@ -143,7 +143,7 @@ class AdminAccountController extends Controller
 
         $account->save();
 
-        $group = $account->role === User::ROLE_FARMER ? 'farmers' : 'staff';
+        $group = $account->peran === User::ROLE_FARMER ? 'farmers' : 'staff';
 
         return redirect()->route('admin.accounts.index', ['group' => $group])
             ->with('status', 'Perubahan akun berhasil disimpan.');
@@ -152,10 +152,13 @@ class AdminAccountController extends Controller
     public function toggleStatus(User $account): RedirectResponse
     {
         $this->ensureManagedAccount($account);
-        $account->is_active = ! $account->is_active;
+        $account->aktif = ! $account->aktif;
         $account->save();
 
-        return redirect()->route('admin.accounts.index')->with('status', 'Status akun berhasil diperbarui.');
+        $group = $account->peran === User::ROLE_FARMER ? 'farmers' : 'staff';
+
+        return redirect()->route('admin.accounts.index', ['group' => $group])
+            ->with('status', 'Status akun berhasil diperbarui.');
     }
 
     /**
@@ -163,9 +166,9 @@ class AdminAccountController extends Controller
      */
     private function rules(?User $account = null, ?array $allowedRoles = null): array
     {
-        $emailRule = Rule::unique('users', 'email');
-        $phoneRule = Rule::unique('users', 'no_hp');
-        $nikRule = Rule::unique('users', 'nik');
+        $emailRule = Rule::unique('pengguna', 'email');
+        $phoneRule = Rule::unique('pengguna', 'no_hp');
+        $nikRule = Rule::unique('pengguna', 'nik');
 
         if ($account) {
             $emailRule->ignore($account);
@@ -177,10 +180,10 @@ class AdminAccountController extends Controller
 
         return [
             'nama_lengkap' => ['required', 'string', 'max:255'],
-            'role' => ['required', Rule::in($roleValues)],
+            'peran' => ['required', Rule::in($roleValues)],
             'email' => [
                 'nullable',
-                'required_if:role,'.User::ROLE_SUPERVISOR.','.User::ROLE_OPERATOR.','.User::ROLE_HELPER,
+                'required_if:peran,'.User::ROLE_SUPERVISOR.','.User::ROLE_OPERATOR.','.User::ROLE_HELPER,
                 'email',
                 'max:254',
                 $emailRule,
@@ -188,17 +191,18 @@ class AdminAccountController extends Controller
             'no_hp' => ['required', 'string', 'max:15', $phoneRule],
             'nik' => [
                 'nullable',
-                'required_if:role,'.User::ROLE_FARMER,
+                'required_if:peran,'.User::ROLE_FARMER,
                 'digits:16',
                 $nikRule,
             ],
             'desa' => [
                 'nullable',
-                'required_if:role,'.User::ROLE_FARMER,
+                'required_if:peran,'.User::ROLE_FARMER,
                 Rule::in(config('farmer.villages')),
             ],
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'decimal:0,8', 'between:-90,90'],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'decimal:0,8', 'between:-180,180'],
+            'alamat' => ['nullable', 'string', 'max:255'],
+            'lintang' => ['nullable', 'required_with:bujur', 'numeric', 'decimal:0,8', 'between:-90,90'],
+            'bujur' => ['nullable', 'required_with:lintang', 'numeric', 'decimal:0,8', 'between:-180,180'],
             'password' => [$account ? 'nullable' : 'required', 'string', 'min:8'],
         ];
     }
@@ -209,23 +213,39 @@ class AdminAccountController extends Controller
      */
     private function accountData(array $validated): array
     {
-        $isFarmer = $validated['role'] === User::ROLE_FARMER;
+        $isFarmer = $validated['peran'] === User::ROLE_FARMER;
+        $coordinates = $isFarmer ? $this->villageCoordinates($validated['desa'] ?? null) : null;
 
         return [
             'nama_lengkap' => $validated['nama_lengkap'],
-            'role' => $validated['role'],
+            'peran' => $validated['peran'],
             'email' => $validated['email'] ?? null,
             'no_hp' => $validated['no_hp'],
             'nik' => $isFarmer ? $validated['nik'] : null,
             'desa' => $isFarmer ? $validated['desa'] : null,
-            'latitude' => $isFarmer ? ($validated['latitude'] ?? null) : null,
-            'longitude' => $isFarmer ? ($validated['longitude'] ?? null) : null,
+            'alamat' => $isFarmer ? ($validated['alamat'] ?? null) : null,
+            'lintang' => $isFarmer ? ($validated['lintang'] ?? $coordinates['lintang'] ?? null) : null,
+            'bujur' => $isFarmer ? ($validated['bujur'] ?? $coordinates['bujur'] ?? null) : null,
             ...(! empty($validated['password']) ? ['password' => $validated['password']] : []),
         ];
     }
 
+    /**
+     * @return array{lintang: string, bujur: string}|null
+     */
+    private function villageCoordinates(?string $desa): ?array
+    {
+        if ($desa === null || $desa === '') {
+            return null;
+        }
+
+        $coordinates = config('farmer.village_coordinates.'.$desa);
+
+        return is_array($coordinates) ? $coordinates : null;
+    }
+
     private function ensureManagedAccount(User $account): void
     {
-        abort_unless(in_array($account->role, array_keys(self::MANAGED_ROLES), true), 404);
+        abort_unless(in_array($account->peran, array_keys(self::MANAGED_ROLES), true), 404);
     }
 }

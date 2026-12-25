@@ -1,0 +1,78 @@
+<mxfile host="65bd71144e">
+    <diagram id="admin-bukti-penyewaan" name="Bukti Foto Penyewaan">
+        <mxGraphModel dx="1615" dy="2190" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="600" pageHeight="940" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="lane0" parent="1" style="swimlane;horizontal=1;html=1;startSize=40;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=3;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;collapsible=0;recursiveResize=0;" value="Admin" vertex="1">
+                    <mxGeometry height="940" width="300" x="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="X2GprNjrHDNGHkHEf9sm-4" parent="lane0" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#ff0000;" value="" vertex="1">
+                    <mxGeometry height="30" width="30" x="125" y="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="X2GprNjrHDNGHkHEf9sm-6" parent="lane0" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#ff0000;" value="" vertex="1">
+                    <mxGeometry height="30" width="30" x="125" y="800" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane1" parent="1" style="swimlane;horizontal=1;html=1;startSize=40;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=3;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;collapsible=0;recursiveResize=0;" value="Sistem SIMPEC-H" vertex="1">
+                    <mxGeometry height="940" width="360" x="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="a5" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=0;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Melihat/mengunduh bukti foto" vertex="1">
+                    <mxGeometry height="64" width="210" x="-255" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="n5" edge="1" parent="lane1" source="a4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;endSize=6;strokeColor=#000000;strokeWidth=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a5" value="">
+                    <mxGeometry relative="1" x="0.0024" as="geometry"/>
+                </mxCell>
+                <mxCell id="a2" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=0;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Memproses GET /admin/rentals/{id}/bukti" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="260" as="geometry"/>
+                </mxCell>
+                <mxCell id="d3" parent="lane1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=11;fontStyle=0;fontColor=#000000;align=center;verticalAlign=middle;" value="Bukti tersedia?" vertex="1">
+                    <mxGeometry height="76" width="160" x="145" y="352" as="geometry"/>
+                </mxCell>
+                <mxCell id="n3" edge="1" parent="lane1" source="a2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;endSize=6;strokeColor=#000000;strokeWidth=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d3" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="a4" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=0;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Mengalirkan file bukti foto" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="X2GprNjrHDNGHkHEf9sm-1" edge="1" parent="lane1" source="d3" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a4">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="X2GprNjrHDNGHkHEf9sm-2" connectable="0" parent="X2GprNjrHDNGHkHEf9sm-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="ya" vertex="1">
+                    <mxGeometry relative="1" x="-0.1096" y="-1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="a1" parent="1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=0;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Membuka pratinjau bukti foto" vertex="1">
+                    <mxGeometry height="64" width="210" x="45" y="158" as="geometry"/>
+                </mxCell>
+                <mxCell id="n2" edge="1" parent="1" source="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;endSize=6;strokeColor=#000000;strokeWidth=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a2" value="">
+                    <mxGeometry relative="1" x="0.0024" as="geometry"/>
+                </mxCell>
+                <mxCell id="n7" edge="1" parent="1" source="d3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=oval;endFill=1;endSize=6;strokeColor=#000000;strokeWidth=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" value="">
+                    <mxGeometry relative="1" x="-0.1776" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="360" y="390"/>
+                            <mxPoint x="360" y="720"/>
+                        </Array>
+                        <mxPoint x="150" y="720" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="X2GprNjrHDNGHkHEf9sm-3" connectable="0" parent="n7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="tidak" vertex="1">
+                    <mxGeometry relative="1" x="-0.8656" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="X2GprNjrHDNGHkHEf9sm-5" edge="1" parent="1" source="X2GprNjrHDNGHkHEf9sm-4" style="edgeStyle=orthogonalEdgeStyle;html=1;verticalAlign=bottom;endArrow=open;endSize=8;strokeColor=#ff0000;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a1" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="150" y="180" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="n6" edge="1" parent="1" source="a5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;endFill=1;endSize=6;strokeColor=#000000;strokeWidth=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="X2GprNjrHDNGHkHEf9sm-6" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="150" y="695" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

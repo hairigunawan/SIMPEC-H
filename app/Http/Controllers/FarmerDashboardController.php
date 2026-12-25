@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreHarvestRequestRequest;
 use App\Models\HarvestRequest;
+use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class FarmerDashboardController extends Controller
 {
@@ -14,47 +18,86 @@ class FarmerDashboardController extends Controller
     {
         $farmer = $request->user();
 
-        abort_unless($farmer instanceof User && $farmer->role === 'petani' && $farmer->is_active, 403);
+        abort_unless($farmer instanceof User && $farmer->peran === 'petani' && $farmer->aktif, 403);
 
         $rentals = $farmer->farmerRentals()
-            ->latest('harvest_date')
+            ->latest('tanggal_panen')
             ->latest('id')
             ->get();
 
         return view('dashboard.farmer', [
             'farmer' => $farmer,
             'rentals' => $rentals,
+            'lahans' => $farmer->lahans()
+                ->whereNull('diarsipkan_pada')
+                ->orderBy('nama_lahan')
+                ->get(),
             'harvestRequests' => HarvestRequest::query()
-                ->where('farmer_id', $farmer->id)
-                ->latest('preferred_date')
+                ->with('lahan')
+                ->where('petani_id', $farmer->id)
+                ->latest('tanggal_diinginkan')
                 ->latest('id')
                 ->get(),
         ]);
     }
 
-    public function storeHarvestRequest(Request $request): RedirectResponse
+    public function storeHarvestRequest(StoreHarvestRequestRequest $request): RedirectResponse
     {
         $farmer = $request->user();
-        abort_unless($farmer instanceof User && $farmer->role === User::ROLE_FARMER && $farmer->is_active, 403);
+        abort_unless($farmer instanceof User && $farmer->peran === User::ROLE_FARMER && $farmer->aktif, 403);
 
-        $validated = $request->validate([
-            'preferred_date' => ['required', 'date', 'after_or_equal:today'],
-            'estimated_kg' => ['nullable', 'numeric', 'decimal:0,2', 'gt:0', 'max:1000000'],
-            'estimated_bag_count' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+        $validated = $request->validated();
 
         if (! $farmer->desa) {
-            return back()->withErrors(['notes' => 'Data desa akun petani belum lengkap.']);
+            return back()->withErrors(['catatan' => 'Data desa akun petani belum lengkap.']);
         }
 
-        HarvestRequest::query()->create([
-            ...$validated,
-            'farmer_id' => $farmer->id,
-            'village' => $farmer->desa,
-            'status' => HarvestRequest::STATUS_PENDING,
-        ]);
+        try {
+            HarvestRequest::query()->create([
+                ...$validated,
+                'petani_id' => $farmer->id,
+                'desa' => $farmer->desa,
+                'status' => HarvestRequest::STATUS_PENDING,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return back()->withInput()->withErrors([
+                'lahan_id' => 'Lahan ini masih memiliki pengajuan aktif. Selesaikan atau tolak pengajuan tersebut sebelum mengajukan kembali.',
+            ]);
+        }
 
         return back()->with('status', 'Pengajuan panen berhasil dikirim.');
+    }
+
+    public function konfirmasiKarung(Request $request, Rental $rental): RedirectResponse
+    {
+        $farmer = $request->user();
+        abort_unless($farmer instanceof User && $farmer->peran === User::ROLE_FARMER && $farmer->aktif, 403);
+        abort_unless($rental->petani_id === $farmer->id, 403);
+        abort_unless($rental->status_verifikasi === Rental::STATUS_VERIFIKASI_MENUNGGU, 409, 'Karung belum menunggu verifikasi petani.');
+
+        $validated = $request->validate([
+            'konfirmasi' => ['required', Rule::in(['sesuai', 'tidak_sesuai'])],
+            'alasan' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        if ($validated['konfirmasi'] === 'sesuai') {
+            $rental->update([
+                'status_verifikasi' => Rental::STATUS_VERIFIKASI_KONFIRMASI_PETANI,
+                'diverifikasi_pada' => now(),
+                'diverifikasi_oleh' => $farmer->id,
+                'catatan_sengketa' => null,
+            ]);
+
+            return back()->with('status', 'Karung panen telah Anda konfirmasi sebagai sesuai.');
+        }
+
+        abort_unless(filled($validated['alasan']), 422, 'Alasan wajib diisi apabila karung tidak sesuai.');
+
+        $rental->update([
+            'status_verifikasi' => Rental::STATUS_VERIFIKASI_DISENGKETAKAN,
+            'catatan_sengketa' => $validated['alasan'],
+        ]);
+
+        return back()->with('status', 'Karung panen dicatat sebagai tidak sesuai dan mengajukan sengketa.');
     }
 }

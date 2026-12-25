@@ -14,9 +14,9 @@ class DashboardRedirectController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $user->is_active, 403);
+        abort_unless($user instanceof User && $user->aktif, 403);
 
-        return match ($user->role) {
+        return match ($user->peran) {
             User::ROLE_ADMIN => redirect()->route('admin.dashboard'),
             User::ROLE_SUPERVISOR => redirect()->route('supervisor.dashboard'),
             User::ROLE_FARMER => redirect()->route('dashboard.farmer'),

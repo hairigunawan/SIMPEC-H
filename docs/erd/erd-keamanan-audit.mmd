@@ -1,0 +1,44 @@
+erDiagram
+    %% Generated: 2026-12-21 13:53:24 UTC
+    %% Sumber: information_schema; schema read-only.
+    %% Migration terakhir: 2026_12_21_180000_tambah_bagian_kas_desa_dan_snapshot_transaksi
+    %% Catatan: kolom turunan disembunyikan; deprecated/duplikat ada di kamus-data.md.
+    %% Diagram kelompok; tabel induk FK ditambahkan sebagai konteks.
+    %% Relasi ke tabel di luar subset tidak digambar.
+    %% FK: log_aktivitas.pengguna_id -> pengguna.id (activity_logs_user_id_foreign)
+    pengguna |o--o{ log_aktivitas : "Mencatat Log"
+    %% FK: tantangan_reset_password.pengguna_id -> pengguna.id (password_reset_challenges_user_id_foreign)
+    pengguna ||--|| tantangan_reset_password : "Memiliki Tantangan"
+    %% LOGIS: log_aktivitas.tipe_subjek + id_subjek -> pengguna
+    log_aktivitas }o..o| pengguna : "logis: subjek polimorfik"
+    log_aktivitas {
+        bigint id PK
+        bigint pengguna_id FK
+        varchar aksi
+        varchar tipe_subjek
+        bigint id_subjek
+        varchar label_subjek
+        varchar deskripsi
+        json perubahan
+        varchar alamat_ip
+    }
+    tantangan_reset_password {
+        bigint id PK
+        bigint pengguna_id FK
+        varchar hash_token UK
+        varchar hash_otp
+        tinyint percobaan
+        timestamp kedaluwarsa_pada
+    }
+    pengguna {
+        bigint id PK
+        varchar peran
+        tinyint aktif
+        varchar email UK
+        varchar no_hp UK
+        char nik UK
+        varchar desa
+        varchar alamat
+        decimal lintang
+        decimal bujur
+    }

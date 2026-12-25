@@ -44,7 +44,7 @@ unset($__defined_vars, $__key, $__value); ?>
             data-sidebar-brand
             class="flex items-center gap-2.5 mr-4 rounded-admin-control py-1"
         >
-            <img src="../images/logo2.png" alt="Logo SIMPEC-H" class="h-10 mr-3" />
+            <img src="<?php echo e(asset('images/logo2.png')); ?>" alt="Logo SIMPEC-H" class="h-10 mr-3" />
         </a>
         <button
             type="button"
@@ -96,11 +96,8 @@ unset($__defined_vars, $__key, $__value); ?>
                             'is-active' => request()->routeIs('admin.accounts.*') && request('group') === 'staff',
                         ]); ?>"
                     >
-                        <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
                         </svg>
                         <span data-sidebar-label class="truncate">Akun Staf</span>
                     </a>
@@ -113,10 +110,8 @@ unset($__defined_vars, $__key, $__value); ?>
                             'is-active' => request()->routeIs('admin.accounts.*') && request('group') === 'farmers',
                         ]); ?>"
                     >
-                        <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="5" width="20" height="14" rx="2"/>
-                            <circle cx="8" cy="11" r="2"/>
-                            <path d="M14 10h4M14 14h4M4.5 17c.8-1.3 2-2 3.5-2s2.7.7 3.5 2"/>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 27 27" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
                         </svg>
                         <span data-sidebar-label class="truncate">Data Petani</span>
                     </a>
@@ -129,17 +124,15 @@ unset($__defined_vars, $__key, $__value); ?>
                             'is-active' => request()->routeIs('admin.machines.*'),
                         ]); ?>"
                     >
-                        <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M3 16h18M5 16l1-7h8l2 7M8 9V6h5v3m4 0 2-3h2l2 3"/>
-                            <circle cx="8" cy="19" r="1.5"/>
-                            <circle cx="17" cy="19" r="1.5"/>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z" />
                         </svg>
                         <span data-sidebar-label class="truncate">Data Alat</span>
                     </a>
                     <a
                         href="<?php echo e(route('admin.regions.index')); ?>"
                         data-sidebar-link
-                        data-searchable="Wilayah Layanan"
+                        data-searchable="Sebaran Lahan"
                         class="<?php echo \Illuminate\Support\Arr::toCssClasses([
                             'side-nav-link side-nav-sub',
                             'is-active' => request()->routeIs('admin.regions.*'),
@@ -149,7 +142,7 @@ unset($__defined_vars, $__key, $__value); ?>
                             <path d="M9 18 3 21V6l6-3 6 3 6-3v15l-6 3-6-3Z"/>
                             <path d="M9 3v15M15 6v15"/>
                         </svg>
-                        <span data-sidebar-label class="truncate">Wilayah Layanan</span>
+                        <span data-sidebar-label class="truncate">Sebaran Lahan</span>
                     </a>
                     <a
                         href="<?php echo e(route('admin.tariffs.index')); ?>"
@@ -160,10 +153,8 @@ unset($__defined_vars, $__key, $__value); ?>
                             'is-active' => request()->routeIs('admin.tariffs.*'),
                         ]); ?>"
                     >
-                        <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="6" width="20" height="12" rx="2"/>
-                            <circle cx="12" cy="12" r="2.5"/>
-                            <path d="M6 12h.01M18 12h.01"/>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 15.75V18m-7.5-6.75h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V13.5Zm0 2.25h.008v.008H8.25v-.008Zm0 2.25h.008v.008H8.25V18Zm2.498-6.75h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V13.5Zm0 2.25h.007v.008h-.007v-.008Zm0 2.25h.007v.008h-.007V18Zm2.504-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5Zm0 2.25h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V18Zm2.498-6.75h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V13.5ZM8.25 6h7.5v2.25h-7.5V6ZM12 2.25c-1.892 0-3.758.11-5.593.322C5.307 2.7 4.5 3.65 4.5 4.757V19.5a2.25 2.25 0 0 0 2.25 2.25h10.5a2.25 2.25 0 0 0 2.25-2.25V4.757c0-1.108-.806-2.057-1.907-2.185A48.507 48.507 0 0 0 12 2.25Z" />
                         </svg>
                         <span data-sidebar-label class="truncate">Tarif</span>
                     </a>
@@ -172,8 +163,8 @@ unset($__defined_vars, $__key, $__value); ?>
 
             <details data-sidebar-group open class="group pt-5">
                 <summary class="side-nav-group list-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 26 26" stroke-width="1.5" stroke="currentColor" class="size-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28" stroke-width="1.5" stroke="currentColor" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m3.75 9v7.5m2.25-6.466a9.016 9.016 0 0 0-3.461-.203c-.536.072-.974.478-1.021 1.017a4.559 4.559 0 0 0-.018.402c0 .464.336.844.775.994l2.95 1.012c.44.15.775.53.775.994 0 .136-.006.27-.018.402-.047.539-.485.945-1.021 1.017a9.077 9.077 0 0 1-3.461-.203M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                     </svg>
                     <span data-sidebar-label class="flex-1 truncate">Transaksi</span>
                     <svg class="size-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -204,9 +195,8 @@ unset($__defined_vars, $__key, $__value); ?>
                             'is-active' => request()->routeIs('admin.payments.*'),
                         ]); ?>"
                     >
-                        <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="5" width="20" height="14" rx="2"/>
-                            <path d="M2 10h20"/>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 29 29" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
                         </svg>
                         <span data-sidebar-label class="truncate">Pembayaran</span>
                     </a>
@@ -267,32 +257,136 @@ unset($__defined_vars, $__key, $__value); ?>
                 </div>
             </details>
         <?php else: ?>
-            <?php $__currentLoopData = [
-                'dashboard' => ['Dashboard', 'supervisor.dashboard', 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z'],
-                'harvests.index' => ['Pemanenan', 'supervisor.harvests.index', 'M12 3v18M5 8l7-5 7 5M4 21h16'],
-                'harvests.schedule' => ['Jadwal', 'supervisor.harvests.schedule', 'M4 5h16v15H4V5Zm4-3v6m8-6v6M4 10h16'],
-                'finance.index' => ['Keuangan', 'supervisor.finance.index', 'M3 6h18v12H3V6Zm0 4h18M7 14h3'],
-                'machines.index' => ['Alat', 'supervisor.machines.index', 'M3 16h18M5 16l1-7h8l2 7M8 9V6h5v3'],
-                'staff.index' => ['Staf Alat', 'supervisor.staff.index', 'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3 20v-2a5 5 0 0 1 10 0v2m1-3a4 4 0 0 1 7 3'],
-            ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $key => $menu): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <a
-                    href="<?php echo e(route($menu[1])); ?>"
-                    data-sidebar-link
-                    data-searchable="<?php echo e($menu[0]); ?>"
-                    class="<?php echo \Illuminate\Support\Arr::toCssClasses([
-                        'side-nav-link',
-                        'is-active' => request()->routeIs($menu[1]),
-                    ]); ?>"
-                >
-                    <svg class="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="<?php echo e($menu[2]); ?>"/>
+            <a
+                href="<?php echo e(route('supervisor.dashboard')); ?>"
+                data-sidebar-link
+                data-searchable="Dashboard"
+                class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                    'side-nav-link',
+                    'is-active' => request()->routeIs('supervisor.dashboard'),
+                ]); ?>"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 26 26" stroke-width="1.5" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                </svg>
+                <span data-sidebar-label class="truncate">Dashboard</span>
+            </a>
+
+            <details data-sidebar-group open class="group pt-5">
+                <summary class="side-nav-group list-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
                     </svg>
-                    <span data-sidebar-label class="truncate"><?php echo e($menu[0]); ?></span>
-                    <?php if($key === 'harvests.index' && $pendingHarvestCount > 0): ?>
-                        <span data-sidebar-label class="side-nav-badge" aria-label="<?php echo e($pendingHarvestCount); ?> pengajuan menunggu"><?php echo e($pendingHarvestCount); ?></span>
-                    <?php endif; ?>
-                </a>
-            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    <span data-sidebar-label class="flex-1 truncate">Operasional</span>
+                    <svg class="size-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </summary>
+                <div class="ml-3 mt-1 space-y-0.5 border-l border-admin-line pl-3">
+                    <a
+                        href="<?php echo e(route('supervisor.regions.index')); ?>"
+                        data-sidebar-link
+                        data-searchable="Sebaran Lahan"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'side-nav-link side-nav-sub',
+                            'is-active' => request()->routeIs('supervisor.regions.*'),
+                        ]); ?>"
+                    >
+                        <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18 3 21V6l6-3 6 3 6-3v15l-6 3-6-3Z"/>
+                            <path d="M9 3v15M15 6v15"/>
+                        </svg>
+                        <span data-sidebar-label class="truncate">Sebaran Lahan</span>
+                    </a>
+                    <a
+                        href="<?php echo e(route('supervisor.harvests.index')); ?>"
+                        data-sidebar-link
+                        data-searchable="Pemanenan"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'side-nav-link side-nav-sub',
+                            'is-active' => request()->routeIs('supervisor.harvests.index'),
+                        ]); ?>"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0 1 18 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3 1.5 1.5 3-3.75" />
+                        </svg>
+                        <span data-sidebar-label class="truncate">Pemanenan</span>
+                        <?php if($pendingHarvestCount > 0): ?>
+                            <span data-sidebar-label class="side-nav-badge" aria-label="<?php echo e($pendingHarvestCount); ?> pengajuan menunggu"><?php echo e($pendingHarvestCount); ?></span>
+                        <?php endif; ?>
+                    </a>
+                    <a
+                        href="<?php echo e(route('supervisor.harvests.schedule')); ?>"
+                        data-sidebar-link
+                        data-searchable="Jadwal"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'side-nav-link side-nav-sub',
+                            'is-active' => request()->routeIs('supervisor.harvests.schedule'),
+                        ]); ?>"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                        </svg>
+                        <span data-sidebar-label class="truncate">Jadwal</span>
+                    </a>
+                </div>
+            </details>
+
+            <details data-sidebar-group open class="group pt-5">
+                <summary class="side-nav-group list-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                    </svg>
+                    <span data-sidebar-label class="flex-1 truncate">Keuangan &amp; Armada</span>
+                    <svg class="size-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </summary>
+                <div class="ml-3 mt-1 space-y-0.5 border-l border-admin-line pl-3">
+                    <a
+                        href="<?php echo e(route('supervisor.finance.index')); ?>"
+                        data-sidebar-link
+                        data-searchable="Keuangan"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'side-nav-link side-nav-sub',
+                            'is-active' => request()->routeIs('supervisor.finance.*'),
+                        ]); ?>"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 29 29" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
+                        </svg>
+                        <span data-sidebar-label class="truncate">Keuangan</span>
+                    </a>
+                    <a
+                        href="<?php echo e(route('supervisor.machines.index')); ?>"
+                        data-sidebar-link
+                        data-searchable="Alat"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'side-nav-link side-nav-sub',
+                            'is-active' => request()->routeIs('supervisor.machines.*'),
+                        ]); ?>"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z" />
+                        </svg>
+                        <span data-sidebar-label class="truncate">Alat</span>
+                    </a>
+                    <a
+                        href="<?php echo e(route('supervisor.staff.index')); ?>"
+                        data-sidebar-link
+                        data-searchable="Staf Alat"
+                        class="<?php echo \Illuminate\Support\Arr::toCssClasses([
+                            'side-nav-link side-nav-sub',
+                            'is-active' => request()->routeIs('supervisor.staff.*'),
+                        ]); ?>"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 28 28" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                        </svg>
+                        <span data-sidebar-label class="truncate">Staf Alat</span>
+                    </a>
+                </div>
+            </details>
         <?php endif; ?>
     </nav>
 

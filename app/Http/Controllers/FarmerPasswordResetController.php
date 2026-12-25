@@ -36,7 +36,7 @@ class FarmerPasswordResetController extends Controller
 
         $user = User::query()
             ->where('no_hp', $this->normalizePhone($validated['no_hp']))
-            ->where('is_active', true)
+            ->where('aktif', true)
             ->first();
 
         $token = bin2hex(random_bytes(32));
@@ -51,13 +51,13 @@ class FarmerPasswordResetController extends Controller
             $otp = (string) random_int(100000, 999999);
             $expiresAt = now()->addMinutes(10);
 
-            DB::table('password_reset_challenges')->updateOrInsert(
-                ['user_id' => $user->getKey()],
+            DB::table('tantangan_reset_password')->updateOrInsert(
+                ['pengguna_id' => $user->getKey()],
                 [
-                    'token_hash' => hash('sha256', $token),
-                    'otp_hash' => Hash::make($otp),
-                    'attempts' => 0,
-                    'expires_at' => $expiresAt,
+                    'hash_token' => hash('sha256', $token),
+                    'hash_otp' => Hash::make($otp),
+                    'percobaan' => 0,
+                    'kedaluwarsa_pada' => $expiresAt,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ],
@@ -66,9 +66,9 @@ class FarmerPasswordResetController extends Controller
             try {
                 $this->whatsApp->sendPasswordReset($user->no_hp, $otp, $resetUrl);
             } catch (ConnectionException|RuntimeException $exception) {
-                DB::table('password_reset_challenges')
-                    ->where('user_id', $user->getKey())
-                    ->where('token_hash', hash('sha256', $token))
+                DB::table('tantangan_reset_password')
+                    ->where('pengguna_id', $user->getKey())
+                    ->where('hash_token', hash('sha256', $token))
                     ->delete();
 
                 Log::error('Fonnte API could not send a farmer password reset link.', [
@@ -103,43 +103,43 @@ class FarmerPasswordResetController extends Controller
         ]);
 
         $result = DB::transaction(function () use ($token, $validated): string {
-            $challenge = DB::table('password_reset_challenges')
-                ->where('token_hash', hash('sha256', $token))
+            $challenge = DB::table('tantangan_reset_password')
+                ->where('hash_token', hash('sha256', $token))
                 ->lockForUpdate()
                 ->first();
 
-            if ($challenge === null || now()->greaterThanOrEqualTo($challenge->expires_at) || $challenge->attempts >= 3) {
+            if ($challenge === null || now()->greaterThanOrEqualTo($challenge->kedaluwarsa_pada) || $challenge->percobaan >= 3) {
                 return 'invalid';
             }
 
-            if (! Hash::check($validated['otp'], $challenge->otp_hash)) {
-                $attempts = $challenge->attempts + 1;
+            if (! Hash::check($validated['otp'], $challenge->hash_otp)) {
+                $percobaan = $challenge->percobaan + 1;
 
-                if ($attempts >= 3) {
-                    DB::table('password_reset_challenges')->where('id', $challenge->id)->delete();
+                if ($percobaan >= 3) {
+                    DB::table('tantangan_reset_password')->where('id', $challenge->id)->delete();
                 } else {
-                    DB::table('password_reset_challenges')
+                    DB::table('tantangan_reset_password')
                         ->where('id', $challenge->id)
-                        ->update(['attempts' => $attempts, 'updated_at' => now()]);
+                        ->update(['percobaan' => $percobaan, 'updated_at' => now()]);
                 }
 
                 return 'invalid';
             }
 
             $user = User::query()
-                ->whereKey($challenge->user_id)
-                ->where('is_active', true)
+                ->whereKey($challenge->pengguna_id)
+                ->where('aktif', true)
                 ->lockForUpdate()
                 ->first();
 
             if ($user === null) {
-                DB::table('password_reset_challenges')->where('id', $challenge->id)->delete();
+                DB::table('tantangan_reset_password')->where('id', $challenge->id)->delete();
 
                 return 'invalid';
             }
 
             $user->forceFill(['password' => $validated['password']])->save();
-            DB::table('password_reset_challenges')->where('id', $challenge->id)->delete();
+            DB::table('tantangan_reset_password')->where('id', $challenge->id)->delete();
 
             return 'updated';
         });

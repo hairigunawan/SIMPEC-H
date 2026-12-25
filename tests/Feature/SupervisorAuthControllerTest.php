@@ -21,7 +21,7 @@ class SupervisorAuthControllerTest extends TestCase
     public function test_active_supervisor_can_sign_in_and_open_supervisor_dashboard(): void
     {
         $supervisor = User::factory()->create([
-            'role' => User::ROLE_SUPERVISOR,
+            'peran' => User::ROLE_SUPERVISOR,
             'email' => 'supervisor@example.test',
             'password' => 'supervisor-test-password',
         ]);
@@ -41,7 +41,7 @@ class SupervisorAuthControllerTest extends TestCase
     public function test_operator_credentials_are_rejected_by_supervisor_login(): void
     {
         User::factory()->create([
-            'role' => User::ROLE_OPERATOR,
+            'peran' => User::ROLE_OPERATOR,
             'email' => 'operator@example.test',
             'password' => 'operator-test-password',
         ]);
@@ -57,10 +57,10 @@ class SupervisorAuthControllerTest extends TestCase
     public function test_inactive_supervisor_cannot_sign_in(): void
     {
         User::factory()->create([
-            'role' => User::ROLE_SUPERVISOR,
+            'peran' => User::ROLE_SUPERVISOR,
             'email' => 'inactive-supervisor@example.test',
             'password' => 'supervisor-test-password',
-            'is_active' => false,
+            'aktif' => false,
         ]);
 
         $this->post(route('supervisor.login.store'), [

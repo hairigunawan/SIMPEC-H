@@ -219,21 +219,21 @@
                     <tr class="transition hover:bg-admin-page/50">
                         <td class="whitespace-nowrap px-2.5 py-3.5 text-center">
                             <p class="text-xs font-semibold text-admin-ink">SWH-{{ str_pad((string) $rental->id, 5, '0', STR_PAD_LEFT) }}</p>
-                            <p class="mt-1 text-[11px] text-admin-muted">{{ $rental->harvest_date->locale('id')->translatedFormat('j M Y') }}</p>
+                            <p class="mt-1 text-[11px] text-admin-muted">{{ $rental->tanggal_panen->locale('id')->translatedFormat('j M Y') }}</p>
                         </td>
                         <td class="px-2.5 py-3.5 text-center">
                             <div class="flex items-center justify-center gap-2.5 text-center">
                                 <div class="min-w-0 max-w-full">
                                     <p class="truncate text-xs font-medium text-admin-ink">{{ $rental->farmer->nama_lengkap }}</p>
-                                    <p class="mt-0.5 truncate text-[11px] text-admin-muted">{{ $rental->farmer->desa ?: $rental->village }}</p>
+                                    <p class="mt-0.5 truncate text-[11px] text-admin-muted">{{ $rental->farmer->desa ?: $rental->desa }}</p>
                                 </div>
                             </div>
                         </td>
                         <td class="px-2.5 py-3.5 text-center">
-                            <p class="text-xs font-medium text-admin-ink">{{ $rental->village }}</p>
+                            <p class="text-xs font-medium text-admin-ink">{{ $rental->desa }}</p>
                             <p class="mt-0.5 text-[11px] text-admin-muted">
-                                @if ($rental->farmer->latitude && $rental->farmer->longitude)
-                                    {{ $rental->farmer->latitude }}, {{ $rental->farmer->longitude }}
+                                @if ($rental->farmer->lintang && $rental->farmer->bujur)
+                                    {{ $rental->farmer->lintang }}, {{ $rental->farmer->bujur }}
                                 @else
                                     Titik lahan belum dicatat
                                 @endif
@@ -243,9 +243,9 @@
                             <span class="text-xs text-admin-muted">—</span>
                             <p class="mt-0.5 text-[10px] text-admin-muted">Belum tersedia</p>
                         </td>
-                        <td class="px-2.5 py-3.5 text-right text-xs tabular-nums text-admin-ink">{{ number_format($rental->bag_count, 0, ',', '.') }}</td>
-                        <td class="whitespace-nowrap px-2.5 py-3.5 text-right text-xs font-semibold tabular-nums text-admin-ink">Rp {{ number_format($rental->total_amount, 0, ',', '.') }}</td>
-                        <td class="px-2.5 py-3.5 text-center"><x-admin.status-badge :status="$rental->payment_status" /></td>
+                        <td class="px-2.5 py-3.5 text-right text-xs tabular-nums text-admin-ink">{{ number_format($rental->jumlah_karung, 0, ',', '.') }}</td>
+                        <td class="whitespace-nowrap px-2.5 py-3.5 text-right text-xs font-semibold tabular-nums text-admin-ink">Rp {{ number_format($rental->total_biaya, 0, ',', '.') }}</td>
+                        <td class="px-2.5 py-3.5 text-center"><x-admin.status-badge :status="$rental->status_pembayaran" /></td>
                     </tr>
                 @empty
                     <tr>

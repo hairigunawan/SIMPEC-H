@@ -20,20 +20,20 @@ class HarvestRequestFactory extends Factory
     public function definition(): array
     {
         return [
-            'farmer_id' => User::factory()->state(['role' => User::ROLE_FARMER]),
-            'village' => fake()->randomElement(config('farmer.villages')),
-            'preferred_date' => now()->addDays(3)->toDateString(),
-            'estimated_kg' => 1000,
-            'estimated_bag_count' => 20,
-            'notes' => fake()->optional()->sentence(),
+            'petani_id' => User::factory()->state(['peran' => User::ROLE_FARMER]),
+            'desa' => fake()->randomElement(config('farmer.villages')),
+            'tanggal_diinginkan' => now()->addDays(3)->toDateString(),
+            'perkiraan_kg' => 1000,
+            'perkiraan_jumlah_karung' => 20,
+            'catatan' => fake()->optional()->sentence(),
             'status' => HarvestRequest::STATUS_PENDING,
-            'supervisor_id' => null,
+            'pengawas_id' => null,
             'operator_id' => null,
-            'helper_id' => null,
-            'machine_id' => null,
-            'scheduled_at' => null,
-            'agreed_at' => null,
-            'decision_notes' => null,
+            'pembantu_id' => null,
+            'alat_id' => null,
+            'dijadwalkan_pada' => null,
+            'disepakati_pada' => null,
+            'catatan_keputusan' => null,
         ];
     }
 
@@ -41,12 +41,12 @@ class HarvestRequestFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'status' => HarvestRequest::STATUS_SCHEDULED,
-            'supervisor_id' => User::factory()->state(['role' => User::ROLE_SUPERVISOR]),
-            'operator_id' => User::factory()->state(['role' => User::ROLE_OPERATOR]),
-            'helper_id' => User::factory()->state(['role' => User::ROLE_HELPER]),
-            'machine_id' => Machine::factory(),
-            'scheduled_at' => now()->addDay(),
-            'agreed_at' => now(),
+            'pengawas_id' => User::factory()->state(['peran' => User::ROLE_SUPERVISOR]),
+            'operator_id' => User::factory()->state(['peran' => User::ROLE_OPERATOR]),
+            'pembantu_id' => User::factory()->state(['peran' => User::ROLE_HELPER]),
+            'alat_id' => Machine::factory(),
+            'dijadwalkan_pada' => now()->addDay(),
+            'disepakati_pada' => now(),
         ]);
     }
 }

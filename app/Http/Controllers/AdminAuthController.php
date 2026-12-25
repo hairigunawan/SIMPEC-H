@@ -31,8 +31,8 @@ class AdminAuthController extends Controller
 
         $admin = User::query()
             ->where('email', Str::lower($validated['email']))
-            ->where('role', 'admin')
-            ->where('is_active', true)
+            ->where('peran', 'admin')
+            ->where('aktif', true)
             ->first();
 
         if (! $admin || ! Hash::check($validated['password'], $admin->password)) {

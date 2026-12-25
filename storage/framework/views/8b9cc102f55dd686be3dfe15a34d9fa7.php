@@ -1,0 +1,2 @@
+<img data-auth-logo src="<?php echo e(asset('images/logo.png')); ?>" alt="SIMPEC-H" class="h-auto w-28 max-w-[42%] shrink-0">
+<?php /**PATH C:\Users\Win 11\SIMPEC-H\resources\views/components/auth/logo.blade.php ENDPATH**/ ?>

@@ -27,8 +27,8 @@ class SupervisorAuthController extends Controller
 
         $supervisor = User::query()
             ->where('email', Str::lower($validated['email']))
-            ->where('role', User::ROLE_SUPERVISOR)
-            ->where('is_active', true)
+            ->where('peran', User::ROLE_SUPERVISOR)
+            ->where('aktif', true)
             ->first();
 
         if (! $supervisor || ! Hash::check($validated['password'], $supervisor->password)) {

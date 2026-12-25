@@ -1,0 +1,33 @@
+{
+  "checks": [
+    [
+      "entrance, keyboard, focus and password",
+      true
+    ],
+    [
+      "register, recovery, back",
+      true
+    ],
+    [
+      "native validation, submit loading, double submit, server error",
+      true
+    ],
+    [
+      "success only after response",
+      true
+    ],
+    [
+      "small height and mobile keyboard area",
+      true
+    ],
+    [
+      "reduced motion, filled labels, password confirmation",
+      true
+    ],
+    [
+      "JS disabled",
+      true
+    ]
+  ],
+  "log": []
+}

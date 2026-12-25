@@ -13,6 +13,8 @@ class ActivityLog extends Model
     /** @use HasFactory<ActivityLogFactory> */
     use HasFactory;
 
+    protected $table = 'log_aktivitas';
+
     public const ACTION_CREATED = 'created';
 
     public const ACTION_UPDATED = 'updated';
@@ -20,14 +22,14 @@ class ActivityLog extends Model
     public const ACTION_DELETED = 'deleted';
 
     protected $fillable = [
-        'user_id',
-        'action',
-        'subject_type',
-        'subject_id',
-        'subject_label',
-        'description',
-        'changes',
-        'ip_address',
+        'pengguna_id',
+        'aksi',
+        'tipe_subjek',
+        'id_subjek',
+        'label_subjek',
+        'deskripsi',
+        'perubahan',
+        'alamat_ip',
     ];
 
     /**
@@ -36,17 +38,17 @@ class ActivityLog extends Model
     protected function casts(): array
     {
         return [
-            'changes' => 'array',
+            'perubahan' => 'array',
         ];
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     public function subject(): MorphTo
     {
-        return $this->morphTo();
+        return $this->morphTo(__FUNCTION__, 'tipe_subjek', 'id_subjek');
     }
 }

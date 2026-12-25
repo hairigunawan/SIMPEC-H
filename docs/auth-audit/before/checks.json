@@ -1,0 +1,362 @@
+{
+  "results": [
+    {
+      "name": "farmer-login",
+      "width": 1366,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "admin-login",
+      "width": 1366,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "supervisor-login",
+      "width": 1366,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "farmer-register",
+      "width": 1366,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "farmer-password-request",
+      "width": 1366,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "farmer-password-reset",
+      "width": 1366,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "farmer-otp",
+      "width": 1366,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true,
+      "hover": "0px -2px"
+    },
+    {
+      "name": "farmer-login",
+      "width": 390,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "admin-login",
+      "width": 390,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "supervisor-login",
+      "width": 390,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-register",
+      "width": 390,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-password-request",
+      "width": 390,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-password-reset",
+      "width": 390,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-otp",
+      "width": 390,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-login",
+      "width": 1920,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "admin-login",
+      "width": 1920,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "supervisor-login",
+      "width": 1920,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-register",
+      "width": 1920,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-password-request",
+      "width": 1920,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-password-reset",
+      "width": 1920,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-otp",
+      "width": 1920,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-login",
+      "width": 360,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "admin-login",
+      "width": 360,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "supervisor-login",
+      "width": 360,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-register",
+      "width": 360,
+      "changed": [
+        "field",
+        "heading"
+      ],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": false,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-password-request",
+      "width": 360,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-password-reset",
+      "width": 360,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    },
+    {
+      "name": "farmer-otp",
+      "width": 360,
+      "changed": [],
+      "overflow": false,
+      "assets": 1,
+      "init": true,
+      "status": true,
+      "focus": true,
+      "button": true
+    }
+  ],
+  "log": []
+}

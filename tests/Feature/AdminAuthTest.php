@@ -36,7 +36,7 @@ class AdminAuthTest extends TestCase
 
     public function test_farmer_cannot_open_admin_dashboard(): void
     {
-        $farmer = User::factory()->create(['role' => 'petani']);
+        $farmer = User::factory()->create(['peran' => 'petani']);
 
         $this->actingAs($farmer)
             ->get(route('admin.dashboard'))

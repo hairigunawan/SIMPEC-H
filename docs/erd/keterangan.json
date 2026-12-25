@@ -1,0 +1,1291 @@
+{
+    "metadata": {
+        "sumber": "information_schema MySQL 8.4.3 database simpec_h; migration terakhir dibaca dari tabel migrations",
+        "bahasa": "Indonesia",
+        "catatan": "Nama tabel dan kolom ditulis persis seperti di database. ERD memakai notasi Chen satu halaman; kolom turunan teknis (lahan_aktif_key, aktif_key) tidak digambar tetapi dicatat di kamus beserta rumusnya. Atribut turunan bisnis (tarif_desa.bagian_kas_desa) digambar sebagai elips bergaris putus-putus. Kolom deprecated/duplikat tetap ada di kamus."
+    },
+    "kelompok": {
+        "akun_lahan": "AKUN & LAHAN",
+        "permintaan_penugasan": "PERMINTAAN & PENUGASAN",
+        "transaksi_pembayaran": "TRANSAKSI & PEMBAYARAN",
+        "distribusi_dana": "DISTRIBUSI DANA",
+        "biaya_operasional_alat": "BIAYA OPERASIONAL & ALAT",
+        "keamanan_audit": "KEAMANAN & AUDIT",
+        "teknis": "Tabel teknis Laravel"
+    },
+    "diagram_kelompok": {
+        "akun_lahan": [
+            "pengguna",
+            "lahan"
+        ],
+        "permintaan_penugasan": [
+            "pengguna",
+            "pengajuan_penyewaan",
+            "lahan",
+            "alat_combine_harvester"
+        ],
+        "transaksi_pembayaran": [
+            "transaksi_penyewaan",
+            "pengguna",
+            "pembayaran",
+            "lahan",
+            "tarif_desa",
+            "pengajuan_penyewaan",
+            "alat_combine_harvester"
+        ],
+        "distribusi_dana": [
+            "distribusi_dana",
+            "pengguna",
+            "tarif_desa",
+            "transaksi_penyewaan"
+        ],
+        "biaya_operasional_alat": [
+            "tutup_hari_kerja",
+            "pengguna",
+            "alat_combine_harvester"
+        ],
+        "keamanan_audit": [
+            "log_aktivitas",
+            "tantangan_reset_password",
+            "pengguna"
+        ]
+    },
+    "diagram_kelompok_judul": {
+        "akun_lahan": "AKUN & LAHAN",
+        "permintaan_penugasan": "PERMINTAAN & PENUGASAN",
+        "transaksi_pembayaran": "TRANSAKSI & PEMBAYARAN",
+        "distribusi_dana": "DISTRIBUSI DANA",
+        "biaya_operasional_alat": "BIAYA OPERASIONAL & ALAT",
+        "keamanan_audit": "KEAMANAN & AUDIT"
+    },
+    "tabel": {
+        "pengguna": {
+            "kelompok": "akun_lahan",
+            "diagram": true,
+            "fungsi": "Akun pengguna dengan peran admin, pengawas, operator, pembantu_operator, atau petani; data login dan kontak pendukung.",
+            "penting": [
+                "id",
+                "nama_lengkap",
+                "nik",
+                "email",
+                "no_hp",
+                "desa",
+                "alamat",
+                "peran",
+                "aktif"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier internal akun (PK auto-increment)."
+                },
+                "nama_lengkap": {
+                    "keterangan": "Nama lengkap pengguna."
+                },
+                "nik": {
+                    "keterangan": "NIK 16 digit; unik dan boleh kosong. Aturan bisnis menyebut NIK hidden dan tidak boleh ditampilkan penuh atau ditulis ke log."
+                },
+                "email": {
+                    "keterangan": "Email login; unik dan boleh kosong."
+                },
+                "email_verified_at": {
+                    "keterangan": "Waktu verifikasi email; kosong sebelum diverifikasi."
+                },
+                "password": {
+                    "keterangan": "Hash password Laravel; bukan teks plain."
+                },
+                "remember_token": {
+                    "keterangan": "Token ingatan sesi Laravel; boleh kosong."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                },
+                "no_hp": {
+                    "keterangan": "Nomor HP; unik dan boleh kosong. Aturan bisnis menyebut no HP boleh kosong, tetapi validasi registrasi saat ini mewajibkan no_hp; ini ketidaksesuaian yang sudah dikenal."
+                },
+                "desa": {
+                    "keterangan": "Desa tempat pengguna berdomisili atau beroperasi."
+                },
+                "alamat": {
+                    "keterangan": "Alamat lengkap pengguna."
+                },
+                "lintang": {
+                    "keterangan": "Lintang koordinat pengguna (decimal 11,8)."
+                },
+                "bujur": {
+                    "keterangan": "Bujur koordinat pengguna (decimal 11,8)."
+                },
+                "peran": {
+                    "keterangan": "Peran pengguna: admin, pengawas, operator, pembantu_operator, atau petani."
+                },
+                "aktif": {
+                    "keterangan": "Status akun: 1 aktif, 0 nonaktif."
+                },
+                "no_hp_terverifikasi_pada": {
+                    "keterangan": "Waktu nomor HP terverifikasi; kosong jika belum."
+                },
+                "persetujuan_otp_wa_pada": {
+                    "keterangan": "Waktu persetujuan pengiriman OTP WhatsApp; kosong jika belum."
+                }
+            }
+        },
+        "lahan": {
+            "kelompok": "akun_lahan",
+            "diagram": true,
+            "fungsi": "Data lahan milik/diajukan petani, termasuk luas, koordinat, dan status arsip.",
+            "penting": [
+                "id",
+                "nama_lahan",
+                "alamat_patokan",
+                "desa",
+                "lintang",
+                "bujur",
+                "luas_hektar",
+                "diarsipkan_pada"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier lahan (PK auto-increment)."
+                },
+                "petani_id": {
+                    "keterangan": "FK ke pengguna.id; pemilik/pengaju lahan. ON DELETE RESTRICT."
+                },
+                "nama_lahan": {
+                    "keterangan": "Nama atau label lahan."
+                },
+                "alamat_patokan": {
+                    "keterangan": "Alamat patokan lokasi lahan."
+                },
+                "desa": {
+                    "keterangan": "Desa lahan."
+                },
+                "lintang": {
+                    "keterangan": "Lintang koordinat lahan (decimal 10,7)."
+                },
+                "bujur": {
+                    "keterangan": "Bujur koordinat lahan (decimal 10,7)."
+                },
+                "luas_hektar": {
+                    "keterangan": "Luas lahan dalam hektar; boleh kosong. Aturan bisnis menyebut biaya tidak dihitung dari luas lahan."
+                },
+                "diarsipkan_pada": {
+                    "keterangan": "Waktu lahan diarsipkan; kosong jika masih aktif."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "alat_combine_harvester": {
+            "kelompok": "permintaan_penugasan",
+            "diagram": true,
+            "fungsi": "Master alat combine harvester, termasuk kode unit, identitas mesin, status, dan koordinat pangkalan.",
+            "penting": [
+                "id",
+                "kode_unit",
+                "nama",
+                "model",
+                "nomor_seri_mesin",
+                "nomor_seri_rangka",
+                "tahun_perolehan",
+                "status",
+                "catatan"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier alat (PK auto-increment)."
+                },
+                "kode_unit": {
+                    "keterangan": "Kode unit alat; unik."
+                },
+                "nama": {
+                    "keterangan": "Nama alat."
+                },
+                "model": {
+                    "keterangan": "Model alat."
+                },
+                "nomor_seri_mesin": {
+                    "keterangan": "Nomor seri mesin."
+                },
+                "nomor_seri_rangka": {
+                    "keterangan": "Nomor seri rangka."
+                },
+                "tahun_perolehan": {
+                    "keterangan": "Tahun perolehan alat."
+                },
+                "sumber_perolehan": {
+                    "keterangan": "Sumber perolehan alat."
+                },
+                "status": {
+                    "keterangan": "Status alat; default available."
+                },
+                "catatan": {
+                    "keterangan": "Catatan alat."
+                },
+                "lintang_pangkalan": {
+                    "keterangan": "Lintang koordinat pangkalan/alat (decimal 11,8)."
+                },
+                "bujur_pangkalan": {
+                    "keterangan": "Bujur koordinat pangkalan/alat (decimal 11,8)."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "pengajuan_penyewaan": {
+            "kelompok": "permintaan_penugasan",
+            "diagram": true,
+            "fungsi": "Permintaan penyewaan panen dari petani, berstatus pending/approved/scheduled/completed, beserta penugasan pengawas, operator, pembantu, dan alat.",
+            "penting": [
+                "id",
+                "desa",
+                "jarak_km",
+                "durasi_menit",
+                "tanggal_diinginkan",
+                "perkiraan_kg",
+                "perkiraan_jumlah_karung",
+                "status",
+                "catatan"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier pengajuan (PK auto-increment)."
+                },
+                "petani_id": {
+                    "keterangan": "FK ke pengguna.id; petani pengajuan. ON DELETE RESTRICT."
+                },
+                "lahan_id": {
+                    "keterangan": "FK nullable ke lahan.id; lahan yang diajukan. ON DELETE RESTRICT."
+                },
+                "desa": {
+                    "keterangan": "Desa permintaan."
+                },
+                "jarak_km": {
+                    "keterangan": "Jarak informasi dari pool ke lahan; tidak dipakai menghitung biaya."
+                },
+                "durasi_menit": {
+                    "keterangan": "Durasi kerja dalam menit; fungsi singkatnya perlu konfirmasi."
+                },
+                "tanggal_diinginkan": {
+                    "keterangan": "Tanggal yang diinginkan petani."
+                },
+                "perkiraan_kg": {
+                    "keterangan": "Perkiraan bobot panen dalam kg."
+                },
+                "perkiraan_jumlah_karung": {
+                    "keterangan": "Perkiraan jumlah karung."
+                },
+                "catatan": {
+                    "keterangan": "Catatan permintaan."
+                },
+                "status": {
+                    "keterangan": "Status pengajuan; alur acuan pending, approved, scheduled, dan completed. Tidak ada CHECK constraint di skema; daftar nilai perlu konfirmasi."
+                },
+                "pengawas_id": {
+                    "keterangan": "FK nullable ke pengguna.id; pengawas penanggung jawab. ON DELETE RESTRICT."
+                },
+                "operator_id": {
+                    "keterangan": "FK nullable ke pengguna.id; operator yang ditugaskan. ON DELETE RESTRICT."
+                },
+                "pembantu_id": {
+                    "keterangan": "FK nullable ke pengguna.id; pembantu operator yang ditugaskan. ON DELETE RESTRICT."
+                },
+                "alat_id": {
+                    "keterangan": "FK nullable ke alat_combine_harvester.id; alat yang dipakai. ON DELETE RESTRICT."
+                },
+                "dijadwalkan_pada": {
+                    "keterangan": "Waktu jadwal pekerjaan; kosong sebelum dijadwalkan."
+                },
+                "disepakati_pada": {
+                    "keterangan": "Waktu kesepakatan; kosong sebelum disepakati."
+                },
+                "catatan_keputusan": {
+                    "keterangan": "Catatan keputusan pengawas."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                },
+                "lahan_aktif_key": {
+                    "keterangan": "Kolom turunan VIRTUAL; kunci unik untuk mencegah lebih dari satu pengajuan aktif per lahan.",
+                    "tipe": "turunan",
+                    "rumus": "CASE WHEN status IN ('pending','approved','scheduled') THEN lahan_id END",
+                    "catatan": "Unique index pengajuan_penyewaan_lahan_aktif_unique. Nilai NULL tidak dihitung unik di MySQL."
+                }
+            }
+        },
+        "transaksi_penyewaan": {
+            "kelompok": "transaksi_pembayaran",
+            "diagram": true,
+            "fungsi": "Transaksi penyewaan/panen yang membuat snapshot tarif, bagian hasil, status verifikasi, dan data pembayaran Midtrans.",
+            "penting": [
+                "id",
+                "desa",
+                "tanggal_panen",
+                "jumlah_karung",
+                "harga_per_karung",
+                "total_biaya",
+                "status_pembayaran",
+                "status_verifikasi",
+                "status"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier transaksi (PK auto-increment)."
+                },
+                "petani_id": {
+                    "keterangan": "FK ke pengguna.id; petani transaksi. ON DELETE RESTRICT."
+                },
+                "pengajuan_penyewaan_id": {
+                    "keterangan": "FK nullable ke pengajuan_penyewaan.id; permintaan yang menjadi transaksi. Unique: satu transaksi per pengajuan. ON DELETE SET NULL."
+                },
+                "lahan_id": {
+                    "keterangan": "FK nullable ke lahan.id; lahan transaksi. ON DELETE RESTRICT."
+                },
+                "tarif_desa_id": {
+                    "keterangan": "FK ke tarif_desa.id; tarif yang dipakai. ON DELETE RESTRICT."
+                },
+                "pengawas_id": {
+                    "keterangan": "FK ke pengguna.id; pengawas transaksi. ON DELETE RESTRICT."
+                },
+                "operator_id": {
+                    "keterangan": "FK ke pengguna.id; operator transaksi. ON DELETE RESTRICT."
+                },
+                "pembantu_id": {
+                    "keterangan": "FK ke pengguna.id; pembantu transaksi. ON DELETE RESTRICT."
+                },
+                "alat_id": {
+                    "keterangan": "FK ke alat_combine_harvester.id; alat transaksi. ON DELETE RESTRICT."
+                },
+                "dibuat_oleh": {
+                    "keterangan": "FK ke pengguna.id; pencatat transaksi. ON DELETE RESTRICT."
+                },
+                "desa": {
+                    "keterangan": "Desa transaksi (salinan dari permintaan/tarif)."
+                },
+                "tanggal_panen": {
+                    "keterangan": "Tanggal panen/transaksi."
+                },
+                "jumlah_karung": {
+                    "keterangan": "Jumlah karung panen."
+                },
+                "bagian_pengawas": {
+                    "keterangan": "Snapshot bagian Rp Pengawas dari tarif pada saat transaksi."
+                },
+                "bagian_operator": {
+                    "keterangan": "Snapshot bagian Rp Operator dari tarif pada saat transaksi."
+                },
+                "bagian_pembantu": {
+                    "keterangan": "Snapshot bagian Rp Pembantu dari tarif pada saat transaksi."
+                },
+                "bagian_kas_desa": {
+                    "keterangan": "Snapshot porsi kas desa dari tarif pada saat transaksi."
+                },
+                "harga_per_karung": {
+                    "keterangan": "Snapshot harga per karung dari tarif pada saat transaksi."
+                },
+                "total_biaya": {
+                    "keterangan": "Snapshot total biaya transaksi."
+                },
+                "status_pembayaran": {
+                    "keterangan": "Status pembayaran pada transaksi; masih dipakai sebagai kolom legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.status; sumber pembayaran non-tunai adalah tabel pembayaran dan webhook. Kolom tidak dihapus."
+                },
+                "status_verifikasi": {
+                    "keterangan": "Status verifikasi karung/transaksi; default menunggu."
+                },
+                "diverifikasi_pada": {
+                    "keterangan": "Waktu verifikasi; kosong jika belum."
+                },
+                "status": {
+                    "keterangan": "Status transaksi; default active."
+                },
+                "dibayar_oleh": {
+                    "keterangan": "FK nullable ke pengguna.id; pembayar tunai/terima bayar. ON DELETE RESTRICT."
+                },
+                "dibayar_pada": {
+                    "keterangan": "Waktu pembayaran; kosong jika belum."
+                },
+                "selesai_pada": {
+                    "keterangan": "Waktu penyewaan selesai; kosong jika belum."
+                },
+                "bukti_foto": {
+                    "keterangan": "Path bukti foto transaksi."
+                },
+                "catatan": {
+                    "keterangan": "Catatan transaksi."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                },
+                "midtrans_order_id": {
+                    "keterangan": "ID order Midtrans lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.midtrans_order_id; unique. Kolom tidak dihapus."
+                },
+                "midtrans_transaction_id": {
+                    "keterangan": "ID transaksi Midtrans lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.midtrans_transaction_id. Kolom tidak dihapus."
+                },
+                "midtrans_payment_type": {
+                    "keterangan": "Jenis pembayaran Midtrans lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.midtrans_payment_type. Kolom tidak dihapus."
+                },
+                "midtrans_status": {
+                    "keterangan": "Status Midtrans lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.midtrans_status. Kolom tidak dihapus."
+                },
+                "snap_token": {
+                    "keterangan": "Snap token Midtrans lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.snap_token. Kolom tidak dihapus."
+                },
+                "snap_redirect_url": {
+                    "keterangan": "URL redirect Snap lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.snap_redirect_url. Kolom tidak dihapus."
+                },
+                "kedaluwarsa_pembayaran_pada": {
+                    "keterangan": "Kedaluwarsa pembayaran lama; legacy.",
+                    "tipe": "deprecated/duplikat",
+                    "catatan": "Duplikat dengan pembayaran.kedaluwarsa_pada. Kolom tidak dihapus."
+                },
+                "diverifikasi_oleh": {
+                    "keterangan": "FK nullable ke pengguna.id; pengguna yang memverifikasi. ON DELETE RESTRICT."
+                },
+                "catatan_sengketa": {
+                    "keterangan": "Catatan sengketa verifikasi."
+                }
+            }
+        },
+        "pembayaran": {
+            "kelompok": "transaksi_pembayaran",
+            "diagram": true,
+            "fungsi": "Record pembayaran per transaksi, termasuk metode, status, biaya Midtrans, snap, payload webhook, dan kunci aktif.",
+            "penting": [
+                "id",
+                "metode",
+                "status",
+                "jumlah",
+                "biaya_midtrans",
+                "midtrans_order_id",
+                "midtrans_payment_type",
+                "kedaluwarsa_pada",
+                "dibayar_pada"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier pembayaran (PK auto-increment)."
+                },
+                "transaksi_penyewaan_id": {
+                    "keterangan": "FK ke transaksi_penyewaan.id; transaksi yang dibayar. Unique: satu pembayaran per transaksi. ON DELETE RESTRICT."
+                },
+                "metode": {
+                    "keterangan": "Metode pembayaran (misalnya qris, va, tunai); daftar nilai tidak dibatasi CHECK di skema, perlu konfirmasi."
+                },
+                "status": {
+                    "keterangan": "Status pembayaran; default pending."
+                },
+                "jumlah": {
+                    "keterangan": "Jumlah pembayaran dalam rupiah."
+                },
+                "biaya_midtrans": {
+                    "keterangan": "Biaya/fee Midtrans, bila ada."
+                },
+                "midtrans_order_id": {
+                    "keterangan": "ID order Midtrans; unik dan boleh kosong."
+                },
+                "midtrans_transaction_id": {
+                    "keterangan": "ID transaksi Midtrans."
+                },
+                "midtrans_payment_type": {
+                    "keterangan": "Jenis pembayaran Midtrans."
+                },
+                "midtrans_status": {
+                    "keterangan": "Status Midtrans dari webhook/API."
+                },
+                "snap_token": {
+                    "keterangan": "Snap token Midtrans."
+                },
+                "snap_redirect_url": {
+                    "keterangan": "URL redirect Snap Midtrans."
+                },
+                "kedaluwarsa_pada": {
+                    "keterangan": "Kedaluwarsa pembayaran."
+                },
+                "dibayar_pada": {
+                    "keterangan": "Waktu pembayaran lunas; kosong jika belum."
+                },
+                "dikonfirmasi_oleh": {
+                    "keterangan": "FK nullable ke pengguna.id; pengguna yang mengonfirmasi pembayaran. ON DELETE RESTRICT."
+                },
+                "payload_webhook": {
+                    "keterangan": "Payload webhook mentah dalam JSON."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                },
+                "aktif_key": {
+                    "keterangan": "Kolom turunan VIRTUAL; kunci unik untuk mencegah lebih dari satu pembayaran aktif per transaksi.",
+                    "tipe": "turunan",
+                    "rumus": "CASE WHEN status IN ('pending','paid') THEN transaksi_penyewaan_id END",
+                    "catatan": "Unique index pembayaran_aktif_unique. Nilai NULL tidak dihitung unik di MySQL."
+                }
+            }
+        },
+        "distribusi_dana": {
+            "kelompok": "distribusi_dana",
+            "diagram": true,
+            "fungsi": "Satu baris distribusi bagi hasil per transaksi, berisi porsi Pengawas, Operator, Pembantu, dan Kas Desa serta status penerimaan.",
+            "penting": [
+                "id",
+                "jumlah_karung",
+                "bagian_pengawas",
+                "bagian_operator",
+                "bagian_pembantu",
+                "bagian_kas_desa",
+                "pengawas_diterima_pada",
+                "operator_diterima_pada",
+                "pembantu_diterima_pada"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier distribusi (PK auto-increment)."
+                },
+                "transaksi_penyewaan_id": {
+                    "keterangan": "FK ke transaksi_penyewaan.id; transaksi sumber distribusi. Unique: satu distribusi per transaksi. ON DELETE RESTRICT."
+                },
+                "jumlah_karung": {
+                    "keterangan": "Jumlah karung yang dibagi."
+                },
+                "bagian_pengawas": {
+                    "keterangan": "Porsi rupiah untuk Pengawas."
+                },
+                "bagian_operator": {
+                    "keterangan": "Porsi rupiah untuk Operator."
+                },
+                "bagian_pembantu": {
+                    "keterangan": "Porsi rupiah untuk Pembantu Operator."
+                },
+                "bagian_kas_desa": {
+                    "keterangan": "Porsi rupiah kas desa; snapshot dari tarif."
+                },
+                "pengawas_id": {
+                    "keterangan": "FK nullable ke pengguna.id; penerima/pengawas. ON DELETE RESTRICT."
+                },
+                "operator_id": {
+                    "keterangan": "FK nullable ke pengguna.id; penerima/operator. ON DELETE RESTRICT."
+                },
+                "pembantu_id": {
+                    "keterangan": "FK nullable ke pengguna.id; penerima/pembantu. ON DELETE RESTRICT."
+                },
+                "pengawas_diterima_pada": {
+                    "keterangan": "Waktu porsi Pengawas diterima; kosong jika belum."
+                },
+                "operator_diterima_pada": {
+                    "keterangan": "Waktu porsi Operator diterima; kosong jika belum."
+                },
+                "pembantu_diterima_pada": {
+                    "keterangan": "Waktu porsi Pembantu diterima; kosong jika belum."
+                },
+                "kas_desa_diterima_pada": {
+                    "keterangan": "Waktu porsi kas desa diterima; kosong jika belum."
+                },
+                "kas_desa_dikonfirmasi_oleh": {
+                    "keterangan": "FK nullable ke pengguna.id; pengguna yang mengonfirmasi penerimaan kas desa. ON DELETE RESTRICT."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "tarif_desa": {
+            "kelompok": "distribusi_dana",
+            "diagram": true,
+            "fungsi": "Tarif per desa dan tanggal berlaku, termasuk harga per karung dan porsi bagi hasil; bagian kas desa adalah kolom turunan.",
+            "penting": [
+                "id",
+                "desa",
+                "harga_per_karung",
+                "bagian_pengawas",
+                "bagian_operator",
+                "bagian_pembantu",
+                "bagian_kas_desa",
+                "berlaku_mulai"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier tarif (PK auto-increment)."
+                },
+                "desa": {
+                    "keterangan": "Desa tarif."
+                },
+                "harga_per_karung": {
+                    "keterangan": "Harga per karung dalam rupiah."
+                },
+                "bagian_pengawas": {
+                    "keterangan": "Porsi rupiah Pengawas per karung."
+                },
+                "bagian_operator": {
+                    "keterangan": "Porsi rupiah Operator per karung."
+                },
+                "bagian_pembantu": {
+                    "keterangan": "Porsi rupiah Pembantu Operator per karung."
+                },
+                "bagian_kas_desa": {
+                    "keterangan": "Kolom turunan STORED; sisa harga setelah porsi pegawai.",
+                    "tipe": "turunan",
+                    "rumus": "harga_per_karung - bagian_pengawas - bagian_operator - bagian_pembantu",
+                    "catatan": "Constraint CHECK tarif_desa_bagian_tidak_melebihi_harga memastikan jumlah porsi pegawai tidak melebihi harga."
+                },
+                "berlaku_mulai": {
+                    "keterangan": "Tanggal berlaku tarif."
+                },
+                "dibuat_oleh": {
+                    "keterangan": "FK nullable ke pengguna.id; pencipta tarif. ON DELETE SET NULL."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "tutup_hari_kerja": {
+            "kelompok": "biaya_operasional_alat",
+            "diagram": true,
+            "fungsi": "Rekap tutup hari kerja alat: pemakaian BBM, biaya, koordinat, dan jumlah karung; satu catatan per alat dan tanggal.",
+            "penting": [
+                "id",
+                "tanggal",
+                "liter_bbm",
+                "harga_per_liter",
+                "total_biaya",
+                "lintang",
+                "bujur",
+                "jumlah_karung"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier rekap tutup hari (PK auto-increment)."
+                },
+                "alat_id": {
+                    "keterangan": "FK ke alat_combine_harvester.id; alat yang tutup hari. Unique gabungan dengan tanggal. ON DELETE RESTRICT."
+                },
+                "tanggal": {
+                    "keterangan": "Tanggal tutup hari."
+                },
+                "dicatat_oleh": {
+                    "keterangan": "FK ke pengguna.id; pencatat. ON DELETE RESTRICT."
+                },
+                "liter_bbm": {
+                    "keterangan": "Konsumsi BBM dalam liter."
+                },
+                "harga_per_liter": {
+                    "keterangan": "Harga BBM per liter."
+                },
+                "total_biaya": {
+                    "keterangan": "Total biaya; skema menyimpan nilai, tidak berupa kolom generated. Rumus perhitungan perlu konfirmasi."
+                },
+                "lintang": {
+                    "keterangan": "Lintang koordinat; titik yang diinginkan perlu konfirmasi (lokasi alat/operasi)."
+                },
+                "bujur": {
+                    "keterangan": "Bujur koordinat; titik yang diinginkan perlu konfirmasi."
+                },
+                "jumlah_karung": {
+                    "keterangan": "Jumlah karung pada hari tutup."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "log_aktivitas": {
+            "kelompok": "keamanan_audit",
+            "diagram": true,
+            "fungsi": "Audit aktivitas CRUD dan aksi sistem dengan subjek polimorfik, perubahan JSON, dan IP.",
+            "penting": [
+                "id",
+                "aksi",
+                "tipe_subjek",
+                "id_subjek",
+                "label_subjek",
+                "deskripsi",
+                "perubahan",
+                "alamat_ip"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier log (PK auto-increment)."
+                },
+                "pengguna_id": {
+                    "keterangan": "FK nullable ke pengguna.id; pengguna yang melakukan aksi. ON DELETE SET NULL."
+                },
+                "aksi": {
+                    "keterangan": "Nama aksi/verb audit."
+                },
+                "tipe_subjek": {
+                    "keterangan": "Polimorfik: jenis subjek (misalnya nama tabel model); daftar nilai tidak ada CHECK, perlu konfirmasi."
+                },
+                "id_subjek": {
+                    "keterangan": "Polimorfik: ID subjek; tanpa FK."
+                },
+                "label_subjek": {
+                    "keterangan": "Label denormalisasi subjek untuk tampilan."
+                },
+                "deskripsi": {
+                    "keterangan": "Deskripsi singkat aktivitas."
+                },
+                "perubahan": {
+                    "keterangan": "Perubahan nilai dalam JSON."
+                },
+                "alamat_ip": {
+                    "keterangan": "Alamat IP pembuat aktivitas (maksimal 45 karakter)."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "tantangan_reset_password": {
+            "kelompok": "keamanan_audit",
+            "diagram": true,
+            "fungsi": "Tantangan/antrian reset password dan OTP per pengguna, dengan hash token/OTP dan batas percobaan.",
+            "penting": [
+                "id",
+                "hash_token",
+                "hash_otp",
+                "percobaan",
+                "kedaluwarsa_pada"
+            ],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier tantangan (PK auto-increment)."
+                },
+                "pengguna_id": {
+                    "keterangan": "FK ke pengguna.id; pengguna terkait. Unique: satu tantangan per pengguna. ON DELETE CASCADE."
+                },
+                "hash_token": {
+                    "keterangan": "Hash token reset; unik."
+                },
+                "hash_otp": {
+                    "keterangan": "Hash OTP."
+                },
+                "percobaan": {
+                    "keterangan": "Jumlah percobaan OTP/token."
+                },
+                "kedaluwarsa_pada": {
+                    "keterangan": "Waktu kedaluwarsa tantangan."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created otomatis Laravel."
+                },
+                "updated_at": {
+                    "keterangan": "Timestamp updated otomatis Laravel."
+                }
+            }
+        },
+        "cache": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel cache Laravel untuk menyimpan nilai cache beserta kedaluwarsanya.",
+            "penting": [],
+            "kolom": {
+                "key": {
+                    "keterangan": "Kunci cache (PK)."
+                },
+                "value": {
+                    "keterangan": "Nilai cache."
+                },
+                "expiration": {
+                    "keterangan": "Timestamp kedaluwarsa cache."
+                }
+            }
+        },
+        "cache_locks": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel lock cache Laravel untuk mencegah hilangnya lock.",
+            "penting": [],
+            "kolom": {
+                "key": {
+                    "keterangan": "Kunci lock (PK)."
+                },
+                "owner": {
+                    "keterangan": "Pemilik lock."
+                },
+                "expiration": {
+                    "keterangan": "Timestamp kedaluwarsa lock."
+                }
+            }
+        },
+        "failed_jobs": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel job gagal Laravel untuk rekonsiliasi queue.",
+            "penting": [],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier job gagal (PK auto-increment)."
+                },
+                "uuid": {
+                    "keterangan": "UUID job; unik."
+                },
+                "connection": {
+                    "keterangan": "Koneksi queue."
+                },
+                "queue": {
+                    "keterangan": "Nama queue."
+                },
+                "payload": {
+                    "keterangan": "Payload job dalam JSON."
+                },
+                "exception": {
+                    "keterangan": "Pesan exception penyebab gagal."
+                },
+                "failed_at": {
+                    "keterangan": "Waktu job gagal."
+                }
+            }
+        },
+        "job_batches": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel batch job Laravel untuk memantau kelompok job.",
+            "penting": [],
+            "kolom": {
+                "id": {
+                    "keterangan": "ID batch (PK string)."
+                },
+                "name": {
+                    "keterangan": "Nama batch."
+                },
+                "total_jobs": {
+                    "keterangan": "Jumlah job dalam batch."
+                },
+                "pending_jobs": {
+                    "keterangan": "Jumlah job pending."
+                },
+                "failed_jobs": {
+                    "keterangan": "Jumlah job gagal."
+                },
+                "failed_job_ids": {
+                    "keterangan": "ID job gagal dalam batch."
+                },
+                "options": {
+                    "keterangan": "Opsi batch dalam JSON."
+                },
+                "cancelled_at": {
+                    "keterangan": "Waktu batch dibatalkan."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created batch."
+                },
+                "finished_at": {
+                    "keterangan": "Waktu batch selesai."
+                }
+            }
+        },
+        "jobs": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel queue job Laravel untuk pekerjaan yang dijadwalkan/dijalan.",
+            "penting": [],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier job (PK auto-increment)."
+                },
+                "queue": {
+                    "keterangan": "Nama queue job."
+                },
+                "payload": {
+                    "keterangan": "Payload job dalam JSON."
+                },
+                "attempts": {
+                    "keterangan": "Jumlah percobaan job."
+                },
+                "reserved_at": {
+                    "keterangan": "Waktu job di-reserve; kosong jika tidak di-reserve."
+                },
+                "available_at": {
+                    "keterangan": "Waktu job tersedia untuk dijalankan."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp created job."
+                }
+            }
+        },
+        "migrations": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel pelacakan migration Laravel.",
+            "penting": [],
+            "kolom": {
+                "id": {
+                    "keterangan": "Identifier migration (PK)."
+                },
+                "migration": {
+                    "keterangan": "Nama file migration."
+                },
+                "batch": {
+                    "keterangan": "Batch angka migration."
+                }
+            }
+        },
+        "password_reset_tokens": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel token reset password bawaan Laravel; aplikasi ini juga memakai tantangan_reset_password.",
+            "penting": [],
+            "kolom": {
+                "email": {
+                    "keterangan": "Email pengguna (PK)."
+                },
+                "token": {
+                    "keterangan": "Token reset password."
+                },
+                "created_at": {
+                    "keterangan": "Timestamp pembuatan token."
+                }
+            }
+        },
+        "sessions": {
+            "kelompok": "teknis",
+            "diagram": false,
+            "fungsi": "Tabel sesi auth Laravel.",
+            "penting": [],
+            "kolom": {
+                "id": {
+                    "keterangan": "ID sesi (PK)."
+                },
+                "user_id": {
+                    "keterangan": "FK nullable ke pengguna id (logis, tidak ada FK constraint di skema); ID pengguna."
+                },
+                "ip_address": {
+                    "keterangan": "Alamat IP sesi."
+                },
+                "user_agent": {
+                    "keterangan": "User agent browser/aplikasi."
+                },
+                "payload": {
+                    "keterangan": "Payload sesi."
+                },
+                "last_activity": {
+                    "keterangan": "Timestamp aktivitas terakhir sesi."
+                }
+            }
+        }
+    },
+    "erd_lama_entitas": [
+        {
+            "lama": "USERS",
+            "sekarang": "pengguna",
+            "ada_di_database": true
+        },
+        {
+            "lama": "PASSWORD_RESET_CHALLENGES",
+            "sekarang": "tantangan_reset_password",
+            "ada_di_database": true
+        },
+        {
+            "lama": "ACTIVITY_LOGS",
+            "sekarang": "log_aktivitas",
+            "ada_di_database": true
+        },
+        {
+            "lama": "HARVEST_REQUESTS",
+            "sekarang": "pengajuan_penyewaan",
+            "ada_di_database": true
+        },
+        {
+            "lama": "RENTALS",
+            "sekarang": "transaksi_penyewaan",
+            "ada_di_database": true
+        },
+        {
+            "lama": "VILLAGE_TARIFFS",
+            "sekarang": "tarif_desa",
+            "ada_di_database": true
+        },
+        {
+            "lama": "MACHINES",
+            "sekarang": "alat_combine_harvester",
+            "ada_di_database": true
+        },
+        {
+            "lama": "MACHINE_EXPENSES",
+            "sekarang": "tutup_hari_kerja",
+            "ada_di_database": true
+        },
+        {
+            "lama": "penugasan_operator",
+            "sekarang": "kolom operator_id dan pembantu_id di pengajuan_penyewaan/transaksi_penyewaan",
+            "ada_di_database": false
+        },
+        {
+            "lama": "pengeluaran_alat / biaya_mobilisasi_harian",
+            "sekarang": "tutup_hari_kerja",
+            "ada_di_database": false
+        },
+        {
+            "lama": "permintaan_sewa / permintaan_panen",
+            "sekarang": "pengajuan_penyewaan",
+            "ada_di_database": false
+        },
+        {
+            "lama": "transaksi_panen / penyewaan",
+            "sekarang": "transaksi_penyewaan",
+            "ada_di_database": false
+        }
+    ],
+    "relasi_nama": {
+        "distribusi_dana.kas_desa_dikonfirmasi_oleh": "Mengonfirmasi Kas Desa",
+        "distribusi_dana.operator_id": "Menerima Bagi Hasil Operator",
+        "distribusi_dana.pembantu_id": "Menerima Bagi Hasil Pembantu",
+        "distribusi_dana.pengawas_id": "Menerima Bagi Hasil Pengawas",
+        "distribusi_dana.transaksi_penyewaan_id": "Dibagi",
+        "lahan.petani_id": "Memiliki",
+        "log_aktivitas.pengguna_id": "Mencatat Log",
+        "pembayaran.dikonfirmasi_oleh": "Mengonfirmasi Pembayaran",
+        "pembayaran.transaksi_penyewaan_id": "Dibayar",
+        "pengajuan_penyewaan.petani_id": "Mengajukan",
+        "pengajuan_penyewaan.pembantu_id": "Ditugaskan Sebagai Pembantu",
+        "pengajuan_penyewaan.alat_id": "Digunakan Pada",
+        "pengajuan_penyewaan.operator_id": "Ditugaskan Sebagai Operator",
+        "pengajuan_penyewaan.pengawas_id": "Ditugaskan Sebagai Pengawas",
+        "pengajuan_penyewaan.lahan_id": "Menjadi Target",
+        "tantangan_reset_password.pengguna_id": "Memiliki Tantangan",
+        "tarif_desa.dibuat_oleh": "Membuat Tarif",
+        "transaksi_penyewaan.dibuat_oleh": "Dibuat Oleh",
+        "transaksi_penyewaan.petani_id": "Menyewa",
+        "transaksi_penyewaan.pengajuan_penyewaan_id": "Menghasilkan",
+        "transaksi_penyewaan.pembantu_id": "Ditugaskan Sebagai Pembantu",
+        "transaksi_penyewaan.alat_id": "Digunakan Pada",
+        "transaksi_penyewaan.operator_id": "Ditugaskan Sebagai Operator",
+        "transaksi_penyewaan.dibayar_oleh": "Dibayar Oleh",
+        "transaksi_penyewaan.pengawas_id": "Ditugaskan Sebagai Pengawas",
+        "transaksi_penyewaan.tarif_desa_id": "Menggunakan Tarif",
+        "transaksi_penyewaan.diverifikasi_oleh": "Diverifikasi Oleh",
+        "transaksi_penyewaan.lahan_id": "Berlokasi Di",
+        "tutup_hari_kerja.alat_id": "Mencatat BBM",
+        "tutup_hari_kerja.dicatat_oleh": "Dicatat Oleh"
+    },
+    "relasi_logis": [
+        {
+            "dari": "log_aktivitas",
+            "ke": "pengguna",
+            "kolom": "tipe_subjek + id_subjek",
+            "label": "logis: subjek polimorfik",
+            "keterangan": "Log dapat merujuk pengguna; tanpa FK."
+        },
+        {
+            "dari": "log_aktivitas",
+            "ke": "alat_combine_harvester",
+            "kolom": "tipe_subjek + id_subjek",
+            "label": "logis: subjek polimorfik",
+            "keterangan": "Log dapat merujuk alat; tanpa FK."
+        },
+        {
+            "dari": "log_aktivitas",
+            "ke": "tarif_desa",
+            "kolom": "tipe_subjek + id_subjek",
+            "label": "logis: subjek polimorfik",
+            "keterangan": "Log dapat merujuk tarif; tanpa FK."
+        },
+        {
+            "dari": "log_aktivitas",
+            "ke": "pengajuan_penyewaan",
+            "kolom": "tipe_subjek + id_subjek",
+            "label": "logis: subjek polimorfik",
+            "keterangan": "Log dapat merujuk pengajuan; tanpa FK."
+        },
+        {
+            "dari": "log_aktivitas",
+            "ke": "transaksi_penyewaan",
+            "kolom": "tipe_subjek + id_subjek",
+            "label": "logis: subjek polimorfik",
+            "keterangan": "Log dapat merujuk transaksi; tanpa FK."
+        },
+        {
+            "dari": "log_aktivitas",
+            "ke": "tutup_hari_kerja",
+            "kolom": "tipe_subjek + id_subjek",
+            "label": "logis: subjek polimorfik",
+            "keterangan": "Log dapat merujuk tutup hari kerja; tanpa FK."
+        }
+    ],
+    "catatan_desain": [
+        "Nilai snapshot: transaksi_penyewaan menyimpan harga_per_karung, total_biaya, dan bagian_pengawas/operator/pembantu/kas_desa pada saat transaksi; tarif_desa menyimpan tarif master. ERD tidak menghitung ulang dari tarif saat menampilkan.",
+        "Unique index penjaga aturan bisnis: pengajuan_penyewaan_lahan_aktif_unique (lahan_aktif_key) mencegah lebih dari satu pengajuan aktif per lahan; pembayaran_aktif_unique (aktif_key) mencegah lebih dari satu pembayaran aktif per transaksi; rentals_harvest_request_id_unique memastikan satu transaksi per pengajuan; distribusi_dana_transaksi_penyewaan_id_unique memastikan satu distribusi per transaksi; village_tariffs_village_effective_from_unique memastikan satu tarif per desa/tanggal berlaku; tutup_hari_kerja_alat_id_tanggal_unique memastikan satu rekap per alat/tanggal.",
+        "Constraint CHECK tarif_desa_bagian_tidak_melebihi_harga: bagian_pengawas + bagian_operator + bagian_pembantu <= harga_per_karung. Bagian kas desa adalah sisa dan berupa kolom generated STORED.",
+        "ON DELETE: sebagian besar FK domain RESTRICT; log_aktivitas.pengguna_id dan tarif_desa.dibuat_oleh SET NULL; transaksi_penyewaan.pengajuan_penyewaan_id SET NULL; tantangan_reset_password.pengguna_id CASCADE. Ini mencegah penghapusan referensi domain tanpa pertimbangan.",
+        "Kolom turunan: pengajuan_penyewaan.lahan_aktif_key (VIRTUAL) dan pembayaran.aktif_key (VIRTUAL) adalah kolom teknis yang disembunyikan dari diagram dan dicatat di kamus dengan rumus. tarif_desa.bagian_kas_desa (STORED) adalah atribut turunan bisnis yang digambar sebagai elips putus-putus dan juga dicatat di kamus.",
+        "Deprecated/duplikat: transaksi_penyewaan.status_pembayaran dan kolom midtrans_*/snap_token/kedaluwarsa_pembayaran_pada masih ada di database, sedangkan pembayaran adalah tabel pembayaran baru. Kamus menandai kolom tersebut; perintah tidak menghapusnya.",
+        "Unique index gabungan bukan relasi: tutup_hari_kerja (alat_id, tanggal), tarif_desa (desa, berlaku_mulai), dan log_aktivitas (tipe_subjek, id_subjek) untuk pencarian. Indeks non-unik lain dicatat di kamus, bukan digambarkan sebagai relasi.",
+        "Kolom generated VIRTUAL tidak disimpan di disk; STORED disimpan. Keduanya dihitung oleh database.",
+        "Tabel teknis Laravel tidak masuk diagram; fungsi satu kalimatnya ada di lampiran daftar-entitas-relasi.md.",
+        "Tabel notifikasi_whatsapp dan biaya_perbaikan_alat belum ada di database saat ini; nama pada dokumen kebijakan bukan tabel.",
+        "Indeks unique pada kolom generated dengan nilai NULL: MySQL mengizinkan banyak NULL, sehingga baris non-aktif dapat lebih dari satu per kunci; ini fakta skema, bukan keputusan bisnis yang terbukti.",
+        "Diagram Chen disusun satu halaman A3 landscape dengan 11 entitas unik tanpa salinan visual. Setiap FK digambar tepat satu kali: FK yang digambar dirangkum menjadi 18 belah ketupat relasi per kelompok pasangan tabel/makna, sedangkan 6 FK audit (dibuat_oleh, dibayar_oleh, diverifikasi_oleh, dikonfirmasi_oleh, kas_desa_dikonfirmasi_oleh) tidak digambar dan ditandai relasi audit pada daftar.",
+        "Relasi logis log_aktivitas.tipe_subjek + id_subjek merupakan relasi polimorfik yang terbukti dari ActivityLogObserver (User, Machine, VillageTariff, Rental, HarvestRequest, TutupHariKerja). Diagram menampilkan satu belah ketupat relasi logis dan satu kotak catatan dengan garis putus-putus berlabel logis; relasi ini bukan FK database."
+    ],
+    "perbedaan_erd_lama": [
+        {
+            "lama": "USERS",
+            "sekarang": "pengguna",
+            "status": "rename"
+        },
+        {
+            "lama": "PASSWORD_RESET_CHALLENGES",
+            "sekarang": "tantangan_reset_password",
+            "status": "rename"
+        },
+        {
+            "lama": "ACTIVITY_LOGS",
+            "sekarang": "log_aktivitas",
+            "status": "rename"
+        },
+        {
+            "lama": "HARVEST_REQUESTS",
+            "sekarang": "pengajuan_penyewaan",
+            "status": "rename"
+        },
+        {
+            "lama": "RENTALS",
+            "sekarang": "transaksi_penyewaan",
+            "status": "rename"
+        },
+        {
+            "lama": "VILLAGE_TARIFFS",
+            "sekarang": "tarif_desa",
+            "status": "rename"
+        },
+        {
+            "lama": "MACHINES",
+            "sekarang": "alat_combine_harvester",
+            "status": "rename"
+        },
+        {
+            "lama": "MACHINE_EXPENSES",
+            "sekarang": "tutup_hari_kerja",
+            "status": "diganti"
+        },
+        {
+            "lama": "permintaan_sewa / permintaan_panen",
+            "sekarang": "pengajuan_penyewaan",
+            "status": "rename"
+        },
+        {
+            "lama": "transaksi_panen / penyewaan",
+            "sekarang": "transaksi_penyewaan",
+            "status": "rename"
+        },
+        {
+            "lama": "penugasan_operator",
+            "sekarang": "kolom operator_id dan pembantu_id di pengajuan_penyewaan",
+            "status": "menyatu"
+        },
+        {
+            "lama": "pengeluaran_alat / biaya_mobilisasi_harian",
+            "sekarang": "tutup_hari_kerja",
+            "status": "diganti"
+        },
+        {
+            "lama": "(tidak ada)",
+            "sekarang": "lahan",
+            "status": "tabel baru"
+        },
+        {
+            "lama": "(tidak ada)",
+            "sekarang": "pembayaran",
+            "status": "tabel baru"
+        },
+        {
+            "lama": "(tidak ada)",
+            "sekarang": "distribusi_dana",
+            "status": "tabel baru"
+        },
+        {
+            "lama": "(tidak ada)",
+            "sekarang": "tutup_hari_kerja",
+            "status": "tabel baru/ganti"
+        }
+    ],
+    "lampiran_teknis": [
+        {
+            "tabel": "cache",
+            "fungsi": "Tabel cache Laravel untuk nilai dan kedaluwarsa cache."
+        },
+        {
+            "tabel": "cache_locks",
+            "fungsi": "Tabel lock cache Laravel untuk mencegah hilangnya lock."
+        },
+        {
+            "tabel": "failed_jobs",
+            "fungsi": "Tabel job gagal Laravel untuk rekonsiliasi queue."
+        },
+        {
+            "tabel": "job_batches",
+            "fungsi": "Tabel batch job Laravel untuk memantau kelompok job."
+        },
+        {
+            "tabel": "jobs",
+            "fungsi": "Tabel queue job Laravel untuk pekerjaan yang dijadwalkan."
+        },
+        {
+            "tabel": "migrations",
+            "fungsi": "Tabel pelacakan migration Laravel."
+        },
+        {
+            "tabel": "password_reset_tokens",
+            "fungsi": "Tabel token reset password bawaan Laravel; aplikasi juga memakai tantangan_reset_password."
+        },
+        {
+            "tabel": "sessions",
+            "fungsi": "Tabel sesi auth Laravel."
+        }
+    ],
+    "perlu_konfirmasi": [
+        "Daftar nilai status pada pengajuan_penyewaan, transaksi_penyewaan, pembayaran, dan log_aktivitas tidak dibatasi CHECK; skema saja tidak membuktikan nilai yang diizinkan.",
+        "Fungsi durasi_menit pada pengajuan_penyewaan dan titik koordinat lintang/bujur pada tutup_hari_kerja tidak dijelaskan migrasi; perlu konfirmasi maksud bisnis.",
+        "Rumus total_biaya pada tutup_hari_kerja tidak berupa kolom generated; perlu konfirmasi apakah sama dengan liter_bbm x harga_per_liter.",
+        "Apakah transaksi_penyewaan.status_pembayaran dan kolom midtrans_*/snap_token masih ditulis aplikasi, atau hanya warisan dari migrasi 150000; perlu konfirmasi pola tulis.",
+        "Apakah transaksi_penyewaan.dibayar_oleh/dibayar_pada dipakai untuk pembayaran tunai sedangkan pembayaran untuk Midtrans, atau keduanya tumpang tindih; perlu konfirmasi.",
+        "Mekanisme penggantian baris tantangan_reset_password per pengguna (unique pengguna_id) tidak dijelaskan migrasi; perlu konfirmasi.",
+        "Nilai allowed metode pembayaran pada pembayaran.metode dan tipe_subjek pada log_aktivitas.tipe_subjek tidak ada di skema; perlu konfirmasi daftar nilai.",
+        "Perlu konfirmasi apakah bagian_kas_desa pada distribusi_dana selalu sama dengan sisa tarif dan apakah jumlah_karung selalu sama dengan transaksi_penyewaan.jumlah_karung; tidak ada constraint antartabel.",
+        "Tabel biaya_perbaikan_alat dan notifikasi belum ada di database aktif; keduanya tidak digambar dan tidak dihitung sebagai entitas."
+    ]
+}

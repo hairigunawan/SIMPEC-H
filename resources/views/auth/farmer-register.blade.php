@@ -1,6 +1,4 @@
-@extends('layouts.landing')
-
-@section('hide-navigation', 'true')
+@extends('layouts.auth')
 
 @section('title', 'Daftar Petani — SIMPEC-H')
 
@@ -57,7 +55,42 @@
                     :selected="old('desa')"
                     placeholder="Pilih desa"
                     required
+                    data-desa-select
                 />
+
+                <label data-auth-field for="alamat" class="block">
+                    <span class="mb-2 block text-sm font-medium text-ink">Alamat / dusun <span class="font-normal text-muted">(opsional)</span></span>
+                    <textarea id="alamat" name="alamat" aria-describedby="alamat-hint{{ $errors->has('alamat') ? ' auth-error-alamat' : '' }}" @error('alamat') aria-invalid="true" @enderror rows="2" maxlength="255" placeholder="Contoh: Dusun Mawar RT 2" class="min-h-12 w-full rounded-xl border px-4 py-3 text-sm text-ink">{{ old('alamat') }}</textarea>
+                    <span id="alamat-hint" class="mt-2 block text-xs text-muted">Nama dusun, RT/RW, atau patokan lokasi lahan.</span>
+                </label>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-auth.field
+                        label="Latitude"
+                        name="lintang"
+                        type="number"
+                        step="any"
+                        :value="old('lintang')"
+                        placeholder="Otomatis dari desa"
+                        readonly
+                        data-desa-lintang
+                    >
+                        Terisi otomatis sesuai desa yang dipilih.
+                    </x-auth.field>
+
+                    <x-auth.field
+                        label="Longitude"
+                        name="bujur"
+                        type="number"
+                        step="any"
+                        :value="old('bujur')"
+                        placeholder="Otomatis dari desa"
+                        readonly
+                        data-desa-bujur
+                    />
+                </div>
+
+                <script type="application/json" data-desa-coordinates>@json(config('farmer.village_coordinates'))</script>
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-auth.field
@@ -77,7 +110,7 @@
                         required
                     />
                 </div>
-                <p class="-mt-3 text-xs text-muted">Minimal 8 karakter dan harus mengandung huruf serta angka.</p>
+                <p data-auth-hint class="-mt-3 text-xs text-muted">Minimal 8 karakter dan harus mengandung huruf serta angka.</p>
 
                 <x-auth.checkbox name="otp_consent" :checked="old('otp_consent')" alignment="start" required>
                     Saya setuju menerima kode verifikasi dan informasi terkait pendaftaran melalui WhatsApp ke nomor di atas.
@@ -85,6 +118,7 @@
 
                 <x-auth.submit-button>Kirim kode verifikasi</x-auth.submit-button>
             </x-auth.form>
+            <p class="mt-5 text-center text-sm text-body"><a data-auth-links href="{{ route('login') }}" class="font-semibold text-forest">Kembali ke login</a></p>
         </x-auth.panel>
     </section>
 @endsection

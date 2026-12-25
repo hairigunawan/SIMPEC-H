@@ -14,22 +14,22 @@ class AdminReportController extends Controller
     public function index(Request $request): View
     {
         $filters = $this->validatedFilters($request);
-        $query = $this->paidRentals($filters['year'], $filters['village'] ?? null, $filters['search']);
+        $query = $this->paidRentals($filters['year'], $filters['desa'] ?? null, $filters['search']);
         $summary = (clone $query)
-            ->selectRaw('COUNT(*) AS rental_count, COALESCE(SUM(bag_count), 0) AS total_bags, COALESCE(SUM(total_amount), 0) AS total_income')
+            ->selectRaw('COUNT(*) AS rental_count, COALESCE(SUM(jumlah_karung), 0) AS total_bags, COALESCE(SUM(total_biaya), 0) AS total_income')
             ->first();
 
         return view('admin.reports.index', [
             'rentals' => $query
                 ->with(['farmer', 'supervisor', 'operator', 'helper', 'machine', 'paymentVerifier'])
-                ->latest('harvest_date')
+                ->latest('tanggal_panen')
                 ->latest('id')
                 ->paginate(20)
                 ->withQueryString(),
             'summary' => $summary,
             'year' => $filters['year'],
             'yearOptions' => range(now()->year, 2000),
-            'village' => $filters['village'] ?? '',
+            'desa' => $filters['desa'] ?? '',
             'villages' => config('farmer.villages'),
             'search' => $filters['search'],
         ]);
@@ -38,7 +38,7 @@ class AdminReportController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $filters = $this->validatedFilters($request);
-        $query = $this->paidRentals($filters['year'], $filters['village'] ?? null, $filters['search'])
+        $query = $this->paidRentals($filters['year'], $filters['desa'] ?? null, $filters['search'])
             ->with(['farmer', 'supervisor', 'operator', 'helper', 'machine', 'paymentVerifier']);
 
         return response()->streamDownload(function () use ($query): void {
@@ -55,7 +55,6 @@ class AdminReportController extends Controller
                 'Nama petani',
                 'NIK',
                 'Nomor HP',
-                'Hasil panen (kg)',
                 'Jumlah karung',
                 'Tarif per karung (Rp)',
                 'Total biaya (Rp)',
@@ -70,21 +69,20 @@ class AdminReportController extends Controller
             $query->chunkById(500, function ($rentals) use ($stream): void {
                 foreach ($rentals as $rental) {
                     $row = [
-                        $rental->harvest_date->format('Y-m-d'),
-                        $rental->village,
+                        $rental->tanggal_panen->format('Y-m-d'),
+                        $rental->desa,
                         $rental->farmer->nama_lengkap,
                         $rental->farmer->nik,
                         $rental->farmer->no_hp,
-                        $rental->harvest_kg,
-                        $rental->bag_count,
-                        $rental->price_per_bag,
-                        $rental->total_amount,
+                        $rental->jumlah_karung,
+                        $rental->harga_per_karung,
+                        $rental->total_biaya,
                         $rental->supervisor->nama_lengkap,
                         $rental->operator->nama_lengkap,
                         $rental->helper->nama_lengkap,
-                        $rental->machine->name,
+                        $rental->machine->nama,
                         $rental->paymentVerifier?->nama_lengkap,
-                        $rental->paid_at?->format('Y-m-d H:i:s'),
+                        $rental->dibayar_pada?->format('Y-m-d H:i:s'),
                     ];
                     $row = array_map(fn (mixed $value): string => $this->escapeCsvCell((string) ($value ?? '')), $row);
 
@@ -99,7 +97,7 @@ class AdminReportController extends Controller
     }
 
     /**
-     * @return array{year: int, village?: string, search: string}
+     * @return array{year: int, desa?: string, search: string}
      */
     private function validatedFilters(Request $request): array
     {
@@ -107,13 +105,13 @@ class AdminReportController extends Controller
 
         $validated = $request->validate([
             'year' => ['required', 'integer', 'between:2000,2100'],
-            'village' => ['nullable', Rule::in(config('farmer.villages'))],
+            'desa' => ['nullable', Rule::in(config('farmer.villages'))],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
         return [
             'year' => (int) $validated['year'],
-            ...(! empty($validated['village']) ? ['village' => $validated['village']] : []),
+            ...(! empty($validated['desa']) ? ['desa' => $validated['desa']] : []),
             'search' => trim($validated['search'] ?? ''),
         ];
     }
@@ -121,19 +119,19 @@ class AdminReportController extends Controller
     /**
      * @return Builder<Rental>
      */
-    private function paidRentals(int $year, ?string $village, string $search = ''): Builder
+    private function paidRentals(int $year, ?string $desa, string $search = ''): Builder
     {
         $numericSearch = preg_match('/^(?:SWH-)?0*(\d+)$/i', $search, $matches) === 1
             ? (int) $matches[1]
             : null;
 
         return Rental::query()
-            ->where('payment_status', Rental::PAYMENT_PAID)
-            ->whereBetween('harvest_date', [sprintf('%d-01-01', $year), sprintf('%d-12-31', $year)])
-            ->when($village, fn (Builder $query) => $query->where('village', $village))
+            ->where('status_pembayaran', Rental::PAYMENT_PAID)
+            ->whereBetween('tanggal_panen', [sprintf('%d-01-01', $year), sprintf('%d-12-31', $year)])
+            ->when($desa, fn (Builder $query) => $query->where('desa', $desa))
             ->when($search !== '', function (Builder $query) use ($numericSearch, $search): void {
                 $query->where(function (Builder $query) use ($numericSearch, $search): void {
-                    $query->where('village', 'like', '%'.$search.'%')
+                    $query->where('desa', 'like', '%'.$search.'%')
                         ->orWhereHas('farmer', fn (Builder $farmerQuery) => $farmerQuery
                             ->where('nama_lengkap', 'like', '%'.$search.'%')
                             ->orWhere('desa', 'like', '%'.$search.'%'));

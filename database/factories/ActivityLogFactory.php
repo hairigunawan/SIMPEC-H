@@ -19,18 +19,18 @@ class ActivityLogFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
-            'action' => fake()->randomElement([
+            'pengguna_id' => User::factory(),
+            'aksi' => fake()->randomElement([
                 ActivityLog::ACTION_CREATED,
                 ActivityLog::ACTION_UPDATED,
                 ActivityLog::ACTION_DELETED,
             ]),
-            'subject_type' => null,
-            'subject_id' => null,
-            'subject_label' => null,
-            'description' => fake()->sentence(4),
-            'changes' => null,
-            'ip_address' => fake()->ipv4(),
+            'tipe_subjek' => null,
+            'id_subjek' => null,
+            'label_subjek' => null,
+            'deskripsi' => fake()->sentence(4),
+            'perubahan' => null,
+            'alamat_ip' => fake()->ipv4(),
         ];
     }
 }

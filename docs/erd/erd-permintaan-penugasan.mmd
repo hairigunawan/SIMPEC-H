@@ -1,0 +1,67 @@
+erDiagram
+    %% Generated: 2026-12-21 13:53:24 UTC
+    %% Sumber: information_schema; schema read-only.
+    %% Migration terakhir: 2026_12_21_180000_tambah_bagian_kas_desa_dan_snapshot_transaksi
+    %% Catatan: kolom turunan disembunyikan; deprecated/duplikat ada di kamus-data.md.
+    %% Diagram kelompok; tabel induk FK ditambahkan sebagai konteks.
+    %% Relasi ke tabel di luar subset tidak digambar.
+    %% FK: lahan.petani_id -> pengguna.id (lahan_petani_id_foreign)
+    pengguna ||--o{ lahan : "Memiliki"
+    %% FK: pengajuan_penyewaan.petani_id -> pengguna.id (harvest_requests_farmer_id_foreign)
+    pengguna ||--o{ pengajuan_penyewaan : "Mengajukan"
+    %% FK: pengajuan_penyewaan.pembantu_id -> pengguna.id (harvest_requests_helper_id_foreign)
+    pengguna |o--o{ pengajuan_penyewaan : "Bertugas"
+    %% FK: pengajuan_penyewaan.alat_id -> alat_combine_harvester.id (harvest_requests_machine_id_foreign)
+    alat_combine_harvester |o--o{ pengajuan_penyewaan : "Digunakan Pada"
+    %% FK: pengajuan_penyewaan.operator_id -> pengguna.id (harvest_requests_operator_id_foreign)
+    pengguna |o--o{ pengajuan_penyewaan : "Ditugaskan"
+    %% FK: pengajuan_penyewaan.pengawas_id -> pengguna.id (harvest_requests_supervisor_id_foreign)
+    pengguna |o--o{ pengajuan_penyewaan : "Menyetujui"
+    %% FK: pengajuan_penyewaan.lahan_id -> lahan.id (pengajuan_penyewaan_lahan_id_foreign)
+    lahan |o--o{ pengajuan_penyewaan : "Digunakan Pada"
+    pengajuan_penyewaan {
+        bigint id PK
+        bigint petani_id FK
+        bigint lahan_id FK
+        varchar desa
+        varchar status
+        bigint pengawas_id FK
+        bigint operator_id FK
+        bigint pembantu_id FK
+        bigint alat_id FK
+        date tanggal_diinginkan
+    }
+    pengguna {
+        bigint id PK
+        varchar peran
+        tinyint aktif
+        varchar email UK
+        varchar no_hp UK
+        char nik UK
+        varchar desa
+        varchar alamat
+        decimal lintang
+        decimal bujur
+    }
+    alat_combine_harvester {
+        bigint id PK
+        varchar kode_unit UK
+        varchar nama
+        varchar model
+        varchar nomor_seri_mesin
+        varchar status
+        smallint tahun_perolehan
+        decimal lintang_pangkalan
+        decimal bujur_pangkalan
+    }
+    lahan {
+        bigint id PK
+        bigint petani_id FK
+        varchar nama_lahan
+        varchar alamat_patokan
+        varchar desa
+        decimal lintang
+        decimal bujur
+        decimal luas_hektar
+        timestamp diarsipkan_pada
+    }

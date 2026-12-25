@@ -59,7 +59,6 @@
                             <option value="{{ $optionYear }}" @selected($year === $optionYear)>{{ $optionYear }} · {{ $optionYear === now()->year ? 'hingga hari ini' : 'tahun panen' }}</option>
                         @endforeach
                     </select>
-                    <svg class="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-admin-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </form>
 
                 <button
@@ -70,7 +69,7 @@
                     aria-haspopup="dialog"
                     aria-controls="admin-notifications"
                 >
-                    <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg>
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     @if ($pendingCount > 0)
                         <span class="absolute right-2.5 top-2.5 size-2 rounded-full bg-admin-ink ring-2 ring-admin-surface" aria-hidden="true"></span>
                     @endif

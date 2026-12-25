@@ -138,7 +138,7 @@
                             <x-chip label="Tungkaran" :active="false" />
                             <x-chip label="Panggung" :active="false" />
                             <x-chip label="Kramat" :active="false" />
-                            <x-chip label="Penjaratan" :active="false" />
+                            <x-chip label="Panjaratan" :active="false" />
                         </div>
 
                         <div class="mt-5">
@@ -184,14 +184,14 @@
                                 <x-input name="bag_count_err" label="Jumlah Karung" value="0" error="Jumlah karung minimal 1 karung." />
                                 <x-input name="disabled_field" label="Tarif per Karung" value="Rp35.000" :disabled="true" hint="Otomatis dari tarif desa aktif" />
                                 <x-select
-                                    name="village"
+                                    name="desa"
                                     label="Desa Layanan"
                                     value="Tungkaran"
                                     :options="[
                                         ['value' => 'Tungkaran', 'label' => 'Desa Tungkaran', 'icon' => 'location_on'],
                                         ['value' => 'Panggung', 'label' => 'Desa Panggung', 'icon' => 'location_on'],
                                         ['value' => 'Kramat', 'label' => 'Desa Kramat', 'icon' => 'location_on'],
-                                        ['value' => 'Penjaratan', 'label' => 'Desa Penjaratan', 'icon' => 'location_on'],
+                                        ['value' => 'Panjaratan', 'label' => 'Desa Panjaratan', 'icon' => 'location_on'],
                                     ]"
                                 />
 
@@ -267,16 +267,16 @@
                                 </thead>
                                 <tbody class="divide-y divide-m3-outline-variant">
                                     @foreach ([
-                                        ['name' => 'Ahmad Fauzi', 'date' => '12 Des 2026', 'village' => 'Tungkaran', 'bags' => 42, 'total' => 'Rp1.470.000', 'status' => 'pending', 'label' => 'Menunggu'],
-                                        ['name' => 'Siti Aminah', 'date' => '10 Des 2026', 'village' => 'Panggung', 'bags' => 38, 'total' => 'Rp1.330.000', 'status' => 'overdue', 'label' => 'Terlambat'],
-                                        ['name' => 'Hendra Wijaya', 'date' => '11 Des 2026', 'village' => 'Kramat', 'bags' => 55, 'total' => 'Rp1.925.000', 'status' => 'paid', 'label' => 'Lunas'],
+                                        ['name' => 'Ahmad Fauzi', 'date' => '12 Des 2026', 'desa' => 'Tungkaran', 'bags' => 42, 'total' => 'Rp1.470.000', 'status' => 'pending', 'label' => 'Menunggu'],
+                                        ['name' => 'Siti Aminah', 'date' => '10 Des 2026', 'desa' => 'Panggung', 'bags' => 38, 'total' => 'Rp1.330.000', 'status' => 'overdue', 'label' => 'Terlambat'],
+                                        ['name' => 'Hendra Wijaya', 'date' => '11 Des 2026', 'desa' => 'Kramat', 'bags' => 55, 'total' => 'Rp1.925.000', 'status' => 'paid', 'label' => 'Lunas'],
                                     ] as $row)
                                         <tr class="group m3-transition min-h-[52px] hover:bg-m3-surface-hover/60">
                                             <td class="px-4 py-3">
                                                 <p class="font-medium text-m3-on-surface">{{ $row['name'] }}</p>
                                                 <p class="text-xs text-m3-on-surface-variant">{{ $row['date'] }}</p>
                                             </td>
-                                            <td class="px-4 py-3 text-m3-on-surface-variant">{{ $row['village'] }}</td>
+                                            <td class="px-4 py-3 text-m3-on-surface-variant">{{ $row['desa'] }}</td>
                                             <td class="px-4 py-3 text-right tabular-nums text-m3-on-surface-variant">{{ $row['bags'] }}</td>
                                             <td class="px-4 py-3 text-right font-medium tabular-nums text-m3-on-surface">{{ $row['total'] }}</td>
                                             <td class="px-4 py-3"><x-badge :status="$row['status']" :label="$row['label']" /></td>
@@ -307,13 +307,13 @@
                             {{-- Mobile list (< 768px) --}}
                             <div class="divide-y divide-m3-outline-variant md:hidden">
                                 @foreach ([
-                                    ['name' => 'Ahmad Fauzi', 'village' => 'Tungkaran', 'bags' => 42, 'total' => 'Rp1.470.000', 'status' => 'pending', 'label' => 'Menunggu'],
-                                    ['name' => 'Siti Aminah', 'village' => 'Panggung', 'bags' => 38, 'total' => 'Rp1.330.000', 'status' => 'overdue', 'label' => 'Terlambat'],
+                                    ['name' => 'Ahmad Fauzi', 'desa' => 'Tungkaran', 'bags' => 42, 'total' => 'Rp1.470.000', 'status' => 'pending', 'label' => 'Menunggu'],
+                                    ['name' => 'Siti Aminah', 'desa' => 'Panggung', 'bags' => 38, 'total' => 'Rp1.330.000', 'status' => 'overdue', 'label' => 'Terlambat'],
                                 ] as $row)
                                     <div class="flex items-center justify-between gap-3 p-4">
                                         <div class="min-w-0">
                                             <p class="truncate font-medium text-m3-on-surface">{{ $row['name'] }}</p>
-                                            <p class="mt-0.5 text-xs text-m3-on-surface-variant">{{ $row['village'] }} · {{ $row['bags'] }} karung</p>
+                                            <p class="mt-0.5 text-xs text-m3-on-surface-variant">{{ $row['desa'] }} · {{ $row['bags'] }} karung</p>
                                             <div class="mt-2"><x-badge :status="$row['status']" :label="$row['label']" /></div>
                                         </div>
                                         <p class="shrink-0 text-sm font-medium tabular-nums text-m3-on-surface">{{ $row['total'] }}</p>

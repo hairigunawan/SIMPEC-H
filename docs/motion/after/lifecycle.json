@@ -1,0 +1,74 @@
+[
+  {
+    "stage": "initial",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1384,
+    "heap": 1938084
+  },
+  {
+    "stage": "cycle1",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1162,
+    "heap": 2131388
+  },
+  {
+    "stage": "cycle2",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1162,
+    "heap": 2208192
+  },
+  {
+    "stage": "cycle3",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1162,
+    "heap": 2272712
+  },
+  {
+    "stage": "cycle4",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1162,
+    "heap": 2286512
+  },
+  {
+    "stage": "cycle5",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1162,
+    "heap": 2294256
+  },
+  {
+    "stage": "reduced",
+    "triggers": 5,
+    "timeline": 0,
+    "tracks": 1,
+    "jsListeners": 52,
+    "nodes": 1077,
+    "heap": 1945644
+  },
+  {
+    "stage": "restored",
+    "triggers": 27,
+    "timeline": 1,
+    "tracks": 2,
+    "jsListeners": 55,
+    "nodes": 1162,
+    "heap": 2162160
+  }
+]

@@ -23,15 +23,15 @@ class DatabaseSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('users', 2);
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseCount('pengguna', 2);
+        $this->assertDatabaseHas('pengguna', [
             'email' => 'test@example.com',
             'nama_lengkap' => 'Test User',
         ]);
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas('pengguna', [
             'email' => 'admin@example.test',
             'nama_lengkap' => 'Admin SIMPEC-H',
-            'role' => 'admin',
+            'peran' => 'admin',
         ]);
         $this->assertTrue(Hash::check(
             'local-admin-test-password',

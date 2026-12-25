@@ -16,16 +16,17 @@ use Illuminate\Notifications\Notifiable;
     'nik',
     'no_hp',
     'desa',
-    'role',
-    'is_active',
-    'no_hp_verified_at',
-    'wa_otp_consent_at',
-    'latitude',
-    'longitude',
+    'alamat',
+    'peran',
+    'aktif',
+    'no_hp_terverifikasi_pada',
+    'persetujuan_otp_wa_pada',
+    'lintang',
+    'bujur',
     'email',
     'password',
 ])]
-#[Hidden(['password', 'remember_token', 'nik', 'no_hp', 'latitude', 'longitude'])]
+#[Hidden(['password', 'remember_token', 'nik', 'no_hp', 'lintang', 'bujur'])]
 class User extends Authenticatable
 {
     public const ROLE_ADMIN = 'admin';
@@ -41,14 +42,16 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $table = 'pengguna';
+
     public function farmerRentals(): HasMany
     {
-        return $this->hasMany(Rental::class, 'farmer_id');
+        return $this->hasMany(Rental::class, 'petani_id');
     }
 
     public function supervisedRentals(): HasMany
     {
-        return $this->hasMany(Rental::class, 'supervisor_id');
+        return $this->hasMany(Rental::class, 'pengawas_id');
     }
 
     public function operatedRentals(): HasMany
@@ -58,7 +61,12 @@ class User extends Authenticatable
 
     public function assistedRentals(): HasMany
     {
-        return $this->hasMany(Rental::class, 'helper_id');
+        return $this->hasMany(Rental::class, 'pembantu_id');
+    }
+
+    public function lahans(): HasMany
+    {
+        return $this->hasMany(Lahan::class, 'petani_id');
     }
 
     /**
@@ -70,11 +78,11 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'no_hp_verified_at' => 'datetime',
-            'wa_otp_consent_at' => 'datetime',
-            'is_active' => 'boolean',
-            'latitude' => 'decimal:8',
-            'longitude' => 'decimal:8',
+            'no_hp_terverifikasi_pada' => 'datetime',
+            'persetujuan_otp_wa_pada' => 'datetime',
+            'aktif' => 'boolean',
+            'lintang' => 'decimal:8',
+            'bujur' => 'decimal:8',
             'password' => 'hashed',
         ];
     }

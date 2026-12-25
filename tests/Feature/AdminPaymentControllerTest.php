@@ -15,17 +15,17 @@ class AdminPaymentControllerTest extends TestCase
     public function test_admin_can_filter_payment_records_by_status_and_harvest_year(): void
     {
         $this->travelTo('2026-12-02 12:00:00');
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $farmer = User::factory()->create(['role' => User::ROLE_FARMER]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
+        $farmer = User::factory()->create(['peran' => User::ROLE_FARMER]);
         $tariff = VillageTariff::factory()->create();
 
         $pendingRental = Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-03-10',
-            'payment_status' => Rental::PAYMENT_UNPAID,
+            'tanggal_panen' => '2026-03-10',
+            'status_pembayaran' => Rental::PAYMENT_UNPAID,
         ]);
         Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-03-11',
-            'payment_status' => Rental::PAYMENT_PAID,
+            'tanggal_panen' => '2026-03-11',
+            'status_pembayaran' => Rental::PAYMENT_PAID,
         ]);
 
         $this->actingAs($admin)
@@ -38,7 +38,7 @@ class AdminPaymentControllerTest extends TestCase
 
     public function test_payment_list_does_not_accept_unknown_status_filters(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)
             ->get(route('admin.payments.index', ['status' => 'unknown']))
@@ -49,24 +49,24 @@ class AdminPaymentControllerTest extends TestCase
     public function test_admin_can_search_payment_records_by_farmer_name(): void
     {
         $this->travelTo('2026-12-02 12:00:00');
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
         $matchingFarmer = User::factory()->create([
-            'role' => User::ROLE_FARMER,
+            'peran' => User::ROLE_FARMER,
             'nama_lengkap' => 'Tini Pembayaran Cari',
         ]);
         $otherFarmer = User::factory()->create([
-            'role' => User::ROLE_FARMER,
+            'peran' => User::ROLE_FARMER,
             'nama_lengkap' => 'Joko Pembayaran Lain',
         ]);
         $tariff = VillageTariff::factory()->create();
 
         Rental::factory()->for($matchingFarmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-04-10',
-            'payment_status' => Rental::PAYMENT_PAID,
+            'tanggal_panen' => '2026-04-10',
+            'status_pembayaran' => Rental::PAYMENT_PAID,
         ]);
         Rental::factory()->for($otherFarmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-04-11',
-            'payment_status' => Rental::PAYMENT_PAID,
+            'tanggal_panen' => '2026-04-11',
+            'status_pembayaran' => Rental::PAYMENT_PAID,
         ]);
 
         $this->actingAs($admin)

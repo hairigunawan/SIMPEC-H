@@ -1,0 +1,195 @@
+@font-face {
+    font-family: 'Plus Jakarta Sans Nav';
+    src: url('../../public/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+html:has(.harvest-nav) { scroll-padding-top: 104px; }
+
+.harvest-nav {
+    --green: #174e35;
+    --ease: cubic-bezier(.22, .8, .32, 1);
+    position: fixed;
+    z-index: 40;
+    inset: 20px 0 auto;
+    margin-inline: auto;
+    width: min(92%, 1280px);
+    height: 72px;
+    padding: 0 16px 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 24px;
+    background: rgba(255,255,255,.8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 24px rgb(25 47 37 / 9%), 0 1px 3px rgb(25 47 37 / 5%);
+    color: #283c33;
+    cursor: auto;
+    font: 600 14px/1.5 'Plus Jakarta Sans Nav', var(--font-sans);
+    transition: scale 260ms var(--ease), background-color 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+
+.harvest-nav.is-scrolled {
+    scale: .98;
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 8px 24px rgb(25 47 37 / 14%);
+}
+.harvest-brand img { width: 184px; height: auto; }
+.harvest-nav :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+    transition: color 180ms var(--ease), background-color 180ms var(--ease);
+}
+.harvest-nav :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.harvest-nav svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    transition: transform 200ms var(--ease);
+}
+.harvest-nav .harvest-toggle { display: none; }
+.harvest-links, .harvest-actions { display: flex; align-items: center; gap: 24px; }
+.harvest-links {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    gap: clamp(20px, 2vw, 32px);
+}
+.harvest-links a, .harvest-login { position: relative; }
+.harvest-links a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 3px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--green);
+    transform: scaleX(0);
+    transition: transform 250ms var(--ease);
+}
+.harvest-links a:is(:hover, [aria-current])::after { transform: scaleX(1); }
+.harvest-links a:is(:hover, [aria-current]), .harvest-login button:hover { color: var(--green); }
+.harvest-login [aria-expanded=true] svg { transform: rotate(180deg); }
+#harvest-roles {
+    position: absolute;
+    top: calc(100% + 20px);
+    right: 0;
+    width: 180px;
+    padding: 8px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 28px #17251d21;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 180ms;
+}
+#harvest-roles a { border-radius: 8px; padding-inline: 12px; }
+#harvest-roles a:hover { background: #edf4ef; }
+.harvest-login [aria-expanded=true] + #harvest-roles { visibility: visible; opacity: 1; transform: none; }
+.harvest-cta { justify-content: center; padding-inline: 20px; border-radius: 14px; background: var(--green); color: white; }
+.harvest-cta:hover { background: #103e29; }
+.harvest-cta:hover svg { transform: translate(2px,-2px); }
+.harvest-cta:active { transform: scale(.98); }
+
+@media (min-width: 68rem) {
+    .landing-page .harvest-nav {
+        inset: 0 0 auto;
+        width: 100%;
+        height: 84px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    .landing-page .harvest-brand,
+    .landing-page .harvest-links {
+        display: none;
+    }
+
+    .landing-page #harvest-panel {
+        position: static;
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+    }
+
+    .landing-page .harvest-actions {
+        margin-left: auto;
+    }
+
+    .landing-page .harvest-actions .harvest-cta {
+        display: none;
+    }
+
+    .landing-page .harvest-login > button {
+        min-height: 40px;
+        padding: 0 8px;
+        color: #283c33;
+        font-size: 13px;
+    }
+
+    .landing-page .harvest-login > button svg {
+        display: none;
+    }
+}
+
+@media (width < 68rem) {
+    .harvest-nav { height: 64px; padding-inline: 20px 10px; }
+    .harvest-brand img { width: min(48vw, 164px); }
+    .harvest-nav .harvest-toggle { display: grid; place-content: center; gap: 5px; width: 44px; }
+    .harvest-toggle span {
+        width: 22px;
+        height: 2px;
+        background: var(--green);
+        transition: transform 200ms var(--ease), opacity 160ms var(--ease);
+    }
+    .harvest-toggle[aria-expanded=true] span:first-child { transform: translateY(7px) rotate(45deg); }
+    .harvest-toggle[aria-expanded=true] span:nth-child(2) { opacity: 0; }
+    .harvest-toggle[aria-expanded=true] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+    #harvest-panel {
+        position: absolute;
+        inset: calc(100% + 8px) 0 auto;
+        max-height: calc(100dvh - 112px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-radius: 20px;
+        padding: 12px 20px 20px;
+        background: #fff;
+        box-shadow: 0 8px 28px #17251d21;
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(-8px) scaleY(.97);
+        transform-origin: top;
+        transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 200ms;
+    }
+    .harvest-toggle[aria-expanded=true] + #harvest-panel { visibility: visible; opacity: 1; transform: none; }
+    .harvest-links, .harvest-actions { position: static; transform: none; flex-direction: column; align-items: stretch; gap: 0; }
+    .harvest-links a::after { right: auto; width: 32px; }
+    .harvest-actions { border-top: 1px solid #dde6df; margin-top: 8px; gap: 8px; }
+    .harvest-login button { width: 100%; justify-content: space-between; }
+    #harvest-roles { position: static; width: 100%; box-shadow: none; padding: 0; max-height: 0; overflow: hidden; }
+    #harvest-roles a:focus-visible { outline-offset: -2px; }
+    .harvest-login [aria-expanded=true] + #harvest-roles { max-height: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(.harvest-nav) { scroll-behavior: auto; }
+    .harvest-nav, .harvest-nav *, .harvest-nav *::after { animation: none !important; transition: none !important; }
+}

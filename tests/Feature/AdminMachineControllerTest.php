@@ -13,7 +13,7 @@ class AdminMachineControllerTest extends TestCase
 
     public function test_admin_machine_page_shows_complete_inventory_fields(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)
             ->get(route('admin.machines.index'))
@@ -28,43 +28,43 @@ class AdminMachineControllerTest extends TestCase
 
     public function test_admin_adds_and_updates_machine_inventory(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)
             ->post(route('admin.machines.store'), [
-                'unit_code' => 'CH-001',
-                'name' => 'Combine Harvester Utama',
+                'kode_unit' => 'CH-001',
+                'nama' => 'Combine Harvester Utama',
                 'model' => 'Model A',
-                'machine_serial_number' => 'MESIN-001',
-                'chassis_serial_number' => 'RANGKA-001',
-                'acquisition_year' => 2024,
-                'acquisition_source' => 'APBDes',
+                'nomor_seri_mesin' => 'MESIN-001',
+                'nomor_seri_rangka' => 'RANGKA-001',
+                'tahun_perolehan' => 2024,
+                'sumber_perolehan' => 'APBDes',
                 'status' => Machine::STATUS_AVAILABLE,
-                'notes' => 'Unit pertama',
+                'catatan' => 'Unit pertama',
             ])
             ->assertRedirect(route('admin.machines.index'));
 
-        $machine = Machine::query()->where('unit_code', 'CH-001')->firstOrFail();
+        $machine = Machine::query()->where('kode_unit', 'CH-001')->firstOrFail();
         $this->assertModelExists($machine);
-        $this->assertSame('MESIN-001', $machine->machine_serial_number);
-        $this->assertSame('RANGKA-001', $machine->chassis_serial_number);
-        $this->assertSame(2024, $machine->acquisition_year);
-        $this->assertSame('APBDes', $machine->acquisition_source);
+        $this->assertSame('MESIN-001', $machine->nomor_seri_mesin);
+        $this->assertSame('RANGKA-001', $machine->nomor_seri_rangka);
+        $this->assertSame(2024, $machine->tahun_perolehan);
+        $this->assertSame('APBDes', $machine->sumber_perolehan);
 
         $this->actingAs($admin)
             ->put(route('admin.machines.update', $machine), [
-                'unit_code' => 'CH-001',
-                'name' => 'Combine Harvester Utama',
+                'kode_unit' => 'CH-001',
+                'nama' => 'Combine Harvester Utama',
                 'model' => 'Model A',
                 'status' => Machine::STATUS_MAINTENANCE,
-                'notes' => 'Sedang dirawat',
+                'catatan' => 'Sedang dirawat',
             ])
             ->assertRedirect(route('admin.machines.index'));
 
-        $this->assertDatabaseHas('machines', [
+        $this->assertDatabaseHas('alat_combine_harvester', [
             'id' => $machine->id,
             'status' => Machine::STATUS_MAINTENANCE,
-            'notes' => 'Sedang dirawat',
+            'catatan' => 'Sedang dirawat',
         ]);
     }
 }

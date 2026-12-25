@@ -13,7 +13,7 @@ class AdminActivityLogController extends Controller
     public function index(Request $request): View
     {
         $filters = $request->validate([
-            'action' => ['nullable', Rule::in([
+            'aksi' => ['nullable', Rule::in([
                 ActivityLog::ACTION_CREATED,
                 ActivityLog::ACTION_UPDATED,
                 ActivityLog::ACTION_DELETED,
@@ -25,11 +25,11 @@ class AdminActivityLogController extends Controller
 
         $logs = ActivityLog::query()
             ->with('user')
-            ->when($filters['action'] ?? null, fn (Builder $query, string $action): Builder => $query->where('action', $action))
+            ->when($filters['aksi'] ?? null, fn (Builder $query, string $aksi): Builder => $query->where('aksi', $aksi))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $query) use ($search): void {
-                    $query->where('description', 'like', '%'.$search.'%')
-                        ->orWhere('subject_label', 'like', '%'.$search.'%')
+                    $query->where('deskripsi', 'like', '%'.$search.'%')
+                        ->orWhere('label_subjek', 'like', '%'.$search.'%')
                         ->orWhereHas('user', fn (Builder $query): Builder => $query->where('nama_lengkap', 'like', '%'.$search.'%'));
                 });
             })
@@ -39,7 +39,7 @@ class AdminActivityLogController extends Controller
 
         return view('admin.activity-logs.index', [
             'logs' => $logs,
-            'action' => $filters['action'] ?? '',
+            'aksi' => $filters['aksi'] ?? '',
             'search' => $search,
             'actions' => [
                 ActivityLog::ACTION_CREATED => 'Dibuat',

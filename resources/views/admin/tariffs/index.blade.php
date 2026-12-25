@@ -15,38 +15,38 @@
             @csrf
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Desa
-                <select name="village" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                <select name="desa" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                     <option value="">Pilih desa</option>
-                    @foreach ($villages as $village)
-                        <option value="{{ $village }}" @selected(old('village') === $village)>{{ $village }}</option>
+                    @foreach ($villages as $desa)
+                        <option value="{{ $desa }}" @selected(old('desa') === $desa)>{{ $desa }}</option>
                     @endforeach
                 </select>
-                @error('village')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                @error('desa')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Tarif per karung (Rp)
-                <input type="number" name="price_per_bag" value="{{ old('price_per_bag') }}" required min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 150000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('price_per_bag')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                <input type="number" name="harga_per_karung" value="{{ old('harga_per_karung') }}" required min="1" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 150000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('harga_per_karung')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Bagian pengawas (Rp)
-                <input type="number" name="supervisor_share" value="{{ old('supervisor_share', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 2000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('supervisor_share')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                <input type="number" name="bagian_pengawas" value="{{ old('bagian_pengawas', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 2000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('bagian_pengawas')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Bagian operator (Rp)
-                <input type="number" name="operator_share" value="{{ old('operator_share', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 5000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('operator_share')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                <input type="number" name="bagian_operator" value="{{ old('bagian_operator', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 5000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('bagian_operator')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Bagian pengarungan (Rp)
-                <input type="number" name="helper_share" value="{{ old('helper_share', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 4000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('helper_share')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                <input type="number" name="bagian_pembantu" value="{{ old('bagian_pembantu', 0) }}" required min="0" max="1000000000" step="1" inputmode="numeric" placeholder="Contoh: 4000" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('bagian_pembantu')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="grid gap-2 text-sm font-medium text-admin-ink">
                 Berlaku mulai
-                <input type="date" name="effective_from" value="{{ old('effective_from', now()->toDateString()) }}" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                @error('effective_from')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                <input type="date" name="berlaku_mulai" value="{{ old('berlaku_mulai', now()->toDateString()) }}" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                @error('berlaku_mulai')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
             </label>
             <div class="flex items-end sm:col-span-2 xl:col-span-1">
                 <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-5 text-sm font-medium text-white transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
@@ -83,33 +83,33 @@
                     @forelse ($tariffs as $tariff)
                         <tr class="transition hover:bg-admin-blue/10">
                             <td class="px-5 py-4">
-                                <select form="tariff-form-{{ $tariff->id }}" name="village" required class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                                    @foreach ($villages as $village)
-                                        <option value="{{ $village }}" @selected($tariff->village === $village)>{{ $village }}</option>
+                                <select form="tariff-form-{{ $tariff->id }}" name="desa" required class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                                    @foreach ($villages as $desa)
+                                        <option value="{{ $desa }}" @selected($tariff->desa === $desa)>{{ $desa }}</option>
                                     @endforeach
                                 </select>
                             </td>
                             <td class="px-5 py-4">
-                                <label class="sr-only" for="tariff-price-{{ $tariff->id }}">Tarif per karung untuk {{ $tariff->village }}</label>
+                                <label class="sr-only" for="tariff-price-{{ $tariff->id }}">Tarif per karung untuk {{ $tariff->desa }}</label>
                                 <div class="relative">
                                     <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-medium text-admin-muted">Rp</span>
-                                    <input id="tariff-price-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="price_per_bag" value="{{ $tariff->price_per_bag }}" required min="1" max="1000000000" step="1" class="min-h-10 w-44 rounded-admin-control border border-admin-line bg-white pl-9 pr-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                                    <input id="tariff-price-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="harga_per_karung" value="{{ $tariff->harga_per_karung }}" required min="1" max="1000000000" step="1" class="min-h-10 w-44 rounded-admin-control border border-admin-line bg-white pl-9 pr-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                                 </div>
                             </td>
                             <td class="px-5 py-4">
                                 <label class="sr-only" for="tariff-supervisor-share-{{ $tariff->id }}">Bagian pengawas</label>
-                                <input id="tariff-supervisor-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="supervisor_share" value="{{ $tariff->supervisor_share }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                                <input id="tariff-supervisor-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="bagian_pengawas" value="{{ $tariff->bagian_pengawas }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                             </td>
                             <td class="px-5 py-4">
                                 <label class="sr-only" for="tariff-operator-share-{{ $tariff->id }}">Bagian operator</label>
-                                <input id="tariff-operator-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="operator_share" value="{{ $tariff->operator_share }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                                <input id="tariff-operator-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="bagian_operator" value="{{ $tariff->bagian_operator }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                             </td>
                             <td class="px-5 py-4">
                                 <label class="sr-only" for="tariff-helper-share-{{ $tariff->id }}">Bagian pengarungan</label>
-                                <input id="tariff-helper-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="helper_share" value="{{ $tariff->helper_share }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                                <input id="tariff-helper-share-{{ $tariff->id }}" form="tariff-form-{{ $tariff->id }}" type="number" name="bagian_pembantu" value="{{ $tariff->bagian_pembantu }}" required min="0" max="1000000000" step="1" class="min-h-10 w-28 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                             </td>
                             <td class="px-5 py-4">
-                                <input form="tariff-form-{{ $tariff->id }}" type="date" name="effective_from" value="{{ $tariff->effective_from->toDateString() }}" required class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                                <input form="tariff-form-{{ $tariff->id }}" type="date" name="berlaku_mulai" value="{{ $tariff->berlaku_mulai->toDateString() }}" required class="min-h-10 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none transition focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                             </td>
                             <td class="px-5 py-4 text-sm text-slate-600">{{ $tariff->creator?->nama_lengkap ?? '—' }}</td>
                             <td class="px-5 py-4 text-right">

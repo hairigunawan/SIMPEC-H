@@ -10,10 +10,10 @@
         ];
         $paymentFilterParams = array_filter([
             'year' => $year,
-            'village' => $village,
+            'desa' => $desa,
             'search' => $search,
         ], static fn (mixed $value): bool => $value !== '' && $value !== null);
-        $hasActiveFilters = $status !== '' || $village !== '' || $search !== '';
+        $hasActiveFilters = $status !== '' || $desa !== '' || $search !== '';
     @endphp
 
     <section class="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan status pembayaran — klik kartu untuk memfilter">
@@ -48,7 +48,7 @@
         subtitle="Jumlah biaya menggunakan snapshot tarif per karung yang tersimpan pada penyewaan. Klik Detail untuk melihat petugas, alat, dan info gateway."
     >
         <x-slot:actions>
-            <a href="{{ route('admin.reports.export', ['year' => $year, 'village' => $village, 'search' => $search]) }}" class="inline-flex min-h-9 items-center gap-2 rounded-admin-control border border-admin-line px-3 text-xs font-semibold text-admin-ink transition hover:border-admin-ink/20 hover:bg-admin-page">
+            <a href="{{ route('admin.reports.export', ['year' => $year, 'desa' => $desa, 'search' => $search]) }}" class="inline-flex min-h-9 items-center gap-2 rounded-admin-control border border-admin-line px-3 text-xs font-semibold text-admin-ink transition hover:border-admin-ink/20 hover:bg-admin-page">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
                 Ekspor pembayaran lunas
             </a>
@@ -73,10 +73,10 @@
                 </label>
                 <label class="grid gap-1.5 text-xs font-medium text-admin-muted">
                     Desa
-                    <select name="village" class="min-h-10 min-w-40 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    <select name="desa" class="min-h-10 min-w-40 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
                         <option value="">Semua desa</option>
                         @foreach ($villages as $villageOption)
-                            <option value="{{ $villageOption }}" @selected($village === $villageOption)>{{ $villageOption }}</option>
+                            <option value="{{ $villageOption }}" @selected($desa === $villageOption)>{{ $villageOption }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -117,11 +117,11 @@
                             <p class="font-medium text-admin-ink">{{ $rental->farmer?->nama_lengkap ?? '—' }}</p>
                             <p class="mt-0.5 text-xs text-admin-muted">{{ $rental->farmer?->no_hp ?: 'HP belum dicatat' }}</p>
                         </td>
-                        <td class="px-5 py-3.5 text-admin-ink">{{ $rental->village }}</td>
-                        <td class="whitespace-nowrap px-5 py-3.5 text-admin-muted">{{ $rental->harvest_date?->locale('id')->translatedFormat('j M Y') }}</td>
-                        <td class="px-5 py-3.5 text-right tabular-nums text-admin-ink">{{ number_format((int) $rental->bag_count, 0, ',', '.') }}</td>
-                        <td class="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums text-admin-ink">Rp {{ number_format((int) $rental->total_amount, 0, ',', '.') }}</td>
-                        <td class="px-5 py-3.5"><x-admin.status-badge :status="$rental->payment_status" /></td>
+                        <td class="px-5 py-3.5 text-admin-ink">{{ $rental->desa }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-admin-muted">{{ $rental->tanggal_panen?->locale('id')->translatedFormat('j M Y') }}</td>
+                        <td class="px-5 py-3.5 text-right tabular-nums text-admin-ink">{{ number_format((int) $rental->jumlah_karung, 0, ',', '.') }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums text-admin-ink">Rp {{ number_format((int) $rental->total_biaya, 0, ',', '.') }}</td>
+                        <td class="px-5 py-3.5"><x-admin.status-badge :status="$rental->status_pembayaran" /></td>
                         <td class="px-5 py-3.5 text-right">
                             <x-admin.rental-detail :rental="$rental" />
                         </td>

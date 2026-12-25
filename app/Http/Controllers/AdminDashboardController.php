@@ -40,10 +40,10 @@ class AdminDashboardController extends Controller
 
         $recentRentals = Rental::query()
             ->with('farmer')
-            ->whereBetween('harvest_date', [$periodStart->toDateString(), $periodEnd->toDateString()])
+            ->whereBetween('tanggal_panen', [$periodStart->toDateString(), $periodEnd->toDateString()])
             ->when($search !== '', function (Builder $query) use ($numericSearch, $search): void {
                 $query->where(function (Builder $query) use ($numericSearch, $search): void {
-                    $query->where('village', 'like', '%'.$search.'%')
+                    $query->where('desa', 'like', '%'.$search.'%')
                         ->orWhereHas('farmer', fn (Builder $farmerQuery) => $farmerQuery
                             ->where('nama_lengkap', 'like', '%'.$search.'%')
                             ->orWhere('desa', 'like', '%'.$search.'%'));
@@ -53,7 +53,7 @@ class AdminDashboardController extends Controller
                     }
                 });
             })
-            ->latest('harvest_date')
+            ->latest('tanggal_panen')
             ->latest('id')
             ->limit(10)
             ->get();
@@ -110,13 +110,13 @@ class AdminDashboardController extends Controller
     private function periodMetrics(Carbon $start, Carbon $end): array
     {
         $metrics = Rental::query()
-            ->whereBetween('harvest_date', [$start->toDateString(), $end->toDateString()])
+            ->whereBetween('tanggal_panen', [$start->toDateString(), $end->toDateString()])
             ->selectRaw(
                 'COUNT(*) AS transactions,
-                COALESCE(SUM(bag_count), 0) AS bags,
-                COALESCE(SUM(CASE WHEN payment_status = ? THEN 1 ELSE 0 END), 0) AS pending_payments,
-                COALESCE(SUM(CASE WHEN payment_status = ? THEN 1 ELSE 0 END), 0) AS paid_payments,
-                COALESCE(SUM(CASE WHEN payment_status IN (?, ?) THEN 1 ELSE 0 END), 0) AS failed_or_expired',
+                COALESCE(SUM(jumlah_karung), 0) AS bags,
+                COALESCE(SUM(CASE WHEN status_pembayaran = ? THEN 1 ELSE 0 END), 0) AS pending_payments,
+                COALESCE(SUM(CASE WHEN status_pembayaran = ? THEN 1 ELSE 0 END), 0) AS paid_payments,
+                COALESCE(SUM(CASE WHEN status_pembayaran IN (?, ?) THEN 1 ELSE 0 END), 0) AS failed_or_expired',
                 [
                     Rental::PAYMENT_UNPAID,
                     Rental::PAYMENT_PAID,
@@ -136,17 +136,17 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * @return array<int, array{date: string, iso: string, bags: int, transactions: int, total_amount: int}>
+     * @return array<int, array{date: string, iso: string, bags: int, transactions: int, total_biaya: int}>
      */
     private function dailyHarvestData(Carbon $start, Carbon $end): array
     {
         $dailyTotals = Rental::query()
-            ->whereBetween('harvest_date', [$start->toDateString(), $end->toDateString()])
-            ->select('harvest_date')
-            ->selectRaw('COUNT(*) AS transactions, COALESCE(SUM(bag_count), 0) AS bags, COALESCE(SUM(total_amount), 0) AS total_amount')
-            ->groupBy('harvest_date')
+            ->whereBetween('tanggal_panen', [$start->toDateString(), $end->toDateString()])
+            ->select('tanggal_panen')
+            ->selectRaw('COUNT(*) AS transactions, COALESCE(SUM(jumlah_karung), 0) AS bags, COALESCE(SUM(total_biaya), 0) AS total_biaya')
+            ->groupBy('tanggal_panen')
             ->get()
-            ->keyBy(fn (Rental $rental): string => $rental->harvest_date->toDateString());
+            ->keyBy(fn (Rental $rental): string => $rental->tanggal_panen->toDateString());
 
         return collect(CarbonPeriod::create($start, '1 day', $end))
             ->map(function (Carbon $date) use ($dailyTotals): array {
@@ -157,7 +157,7 @@ class AdminDashboardController extends Controller
                     'iso' => $date->toDateString(),
                     'bags' => (int) ($totals->bags ?? 0),
                     'transactions' => (int) ($totals->transactions ?? 0),
-                    'total_amount' => (int) ($totals->total_amount ?? 0),
+                    'total_biaya' => (int) ($totals->total_biaya ?? 0),
                 ];
             })
             ->all();

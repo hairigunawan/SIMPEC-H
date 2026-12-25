@@ -6,7 +6,7 @@
             <h1 class="text-[26px] sm:text-[30px] font-semibold tracking-tight text-admin-ink">Data Penyewaan</h1>
             <p class="mt-1.5 text-sm text-admin-muted">Kelola data penyewaan alat combine harvester per musim panen. Tarif disimpan sebagai snapshot saat pencatatan.</p>
         </div>
-        <div class="flex flex-col sm:flex-row items-center gap-3 sm:items-end">
+        <div class="flex flex-col sm:flex-row items-center gap-3 sm:items-end" x-data>
             <button
                 type="button"
                 class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-ink px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue"
@@ -16,7 +16,7 @@
                 Catat penyewaan baru
             </button>
             <a
-                href="{{ route('admin.reports.export', ['year' => $year, 'village' => $village, 'status' => $status]) }}"
+                href="{{ route('admin.rentals.export', ['year' => $year, 'desa' => $desa, 'status' => $status, 'search' => $search]) }}"
                 class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control border border-admin-line px-3 text-xs font-semibold text-admin-ink transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue"
             >
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
@@ -51,10 +51,10 @@
             </label>
             <label class="grid gap-1.5 text-xs font-medium text-admin-muted">
                 Desa
-                <select name="village" class="min-h-10 min-w-48 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                <select name="desa" class="min-h-10 min-w-48 rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
                     <option value="">Semua desa</option>
                     @foreach ($villages as $villageOption)
-                        <option value="{{ $villageOption }}" @selected($village === $villageOption)>{{ $villageOption }}</option>
+                        <option value="{{ $villageOption }}" @selected($desa === $villageOption)>{{ $villageOption }}</option>
                     @endforeach
                 </select>
             </label>
@@ -69,7 +69,7 @@
             </label>
         </div>
         <button type="submit" class="inline-flex min-h-10 items-center justify-center rounded-admin-control bg-admin-ink px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">Terapkan</button>
-        @if ($search !== '' || $village !== '' || $status !== '' || $year !== now()->year)
+        @if ($search !== '' || $desa !== '' || $status !== '' || $year !== now()->year)
             <a href="{{ route('admin.rentals.index') }}" class="inline-flex min-h-10 items-center justify-center rounded-admin-control border border-admin-line px-3 text-xs font-semibold text-admin-ink transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">Reset</a>
         @endif
     </form>
@@ -100,13 +100,13 @@
                         <td class="whitespace-nowrap text-md px-5 py-3.5 font-semibold text-admin-ink">SWH-{{ str_pad((string) $rental->id, 5, '0', STR_PAD_LEFT) }}</td>
                         <td class="px-5 py-3.5">
                             <p class="font-medium text-admin-ink">{{ $rental->farmer->nama_lengkap }}</p>
-                            <p class="mt-0.5 text-xs text-admin-muted">{{ $rental->farmer->no_hp ?? '—' }} · {{ $rental->village }}</p>
+                            <p class="mt-0.5 text-xs text-admin-muted">{{ $rental->farmer->no_hp ?? '—' }} · {{ $rental->desa }}</p>
                         </td>
-                        <td class="whitespace-nowrap px-5 py-3.5 text-admin-muted">{{ $rental->harvest_date->locale('id')->translatedFormat('j M Y') }}</td>
+                        <td class="whitespace-nowrap px-5 py-3.5 text-admin-muted">{{ $rental->tanggal_panen->locale('id')->translatedFormat('j M Y') }}</td>
                         <td class="px-5 py-3.5">
-                            <x-admin.status-badge :status="$rental->payment_status" />
-                            @if ($rental->payment_status === \App\Models\Rental::PAYMENT_PAID)
-                                <p class="mt-1 text-[10px] text-admin-muted">{{ $rental->paymentVerifier?->nama_lengkap ?? '—' }} · {{ $rental->paid_at?->format('d/m/Y H:i') ?? '—' }}</p>
+                            <x-admin.status-badge :status="$rental->status_pembayaran" />
+                            @if ($rental->status_pembayaran === \App\Models\Rental::PAYMENT_PAID)
+                                <p class="mt-1 text-[10px] text-admin-muted">{{ $rental->paymentVerifier?->nama_lengkap ?? '—' }} · {{ $rental->dibayar_pada?->format('d/m/Y H:i') ?? '—' }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-3.5 text-center">
@@ -115,7 +115,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="px-5 py-12 text-center text-sm text-admin-muted">Tidak ada data penyewaan untuk filter ini.</td>
+                        <td colspan="5" class="px-5 py-12 text-center text-sm text-admin-muted">Tidak ada data penyewaan untuk filter ini.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -131,24 +131,24 @@
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="lg:col-span-2">
                     <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Petani <span class="text-admin-red" aria-hidden="true">*</span></label>
-                    <select name="farmer_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    <select name="petani_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
                         <option value="">Pilih petani</option>
                         @foreach ($farmers as $farmer)
-                            <option value="{{ $farmer->id }}" @selected(old('farmer_id') == $farmer->id)>{{ $farmer->nama_lengkap }} — {{ $farmer->desa }}</option>
+                            <option value="{{ $farmer->id }}" @selected(old('petani_id') == $farmer->id)>{{ $farmer->nama_lengkap }} — {{ $farmer->desa }}</option>
                         @endforeach
                     </select>
-                    @error('farmer_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                    @error('petani_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Pengawas <span class="text-admin-red" aria-hidden="true">*</span></label>
-                    <select name="supervisor_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    <select name="pengawas_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
                         <option value="">Pilih pengawas</option>
                         @foreach ($supervisors as $supervisor)
-                            <option value="{{ $supervisor->id }}" @selected(old('supervisor_id') == $supervisor->id)>{{ $supervisor->nama_lengkap }}</option>
+                            <option value="{{ $supervisor->id }}" @selected(old('pengawas_id') == $supervisor->id)>{{ $supervisor->nama_lengkap }}</option>
                         @endforeach
                     </select>
-                    @error('supervisor_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                    @error('pengawas_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
 
                 <div>
@@ -164,48 +164,42 @@
 
                 <div>
                     <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Pembantu operator <span class="text-admin-red" aria-hidden="true">*</span></label>
-                    <select name="helper_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    <select name="pembantu_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
                         <option value="">Pilih pembantu operator</option>
                         @foreach ($helpers as $helper)
-                            <option value="{{ $helper->id }}" @selected(old('helper_id') == $helper->id)>{{ $helper->nama_lengkap }}</option>
+                            <option value="{{ $helper->id }}" @selected(old('pembantu_id') == $helper->id)>{{ $helper->nama_lengkap }}</option>
                         @endforeach
                     </select>
-                    @error('helper_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                    @error('pembantu_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
 
                 <div>
                     <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Alat <span class="text-admin-red" aria-hidden="true">*</span></label>
-                    <select name="machine_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    <select name="alat_id" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
                         <option value="">Pilih alat tersedia</option>
                         @foreach ($machines as $machine)
-                            <option value="{{ $machine->id }}" @selected(old('machine_id') == $machine->id)>{{ $machine->unit_code }} — {{ $machine->name }}</option>
+                            <option value="{{ $machine->id }}" @selected(old('alat_id') == $machine->id)>{{ $machine->kode_unit }} — {{ $machine->nama }}</option>
                         @endforeach
                     </select>
-                    @error('machine_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                    @error('alat_id')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
 
                 <div class="lg:col-span-2">
                     <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Tanggal panen <span class="text-admin-red" aria-hidden="true">*</span></label>
-                    <input type="date" name="harvest_date" value="{{ old('harvest_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
-                    @error('harvest_date')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                    <input type="date" name="tanggal_panen" value="{{ old('tanggal_panen', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    @error('tanggal_panen')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
 
-                <div class="lg:col-span-2">
-                    <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Hasil panen (kg)</label>
-                    <input type="number" name="harvest_kg" value="{{ old('harvest_kg') }}" min="0.01" step="0.01" class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
-                    @error('harvest_kg')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
-                </div>
-
-                <div class="lg:col-span-2">
-                    <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Jumlah karung</label>
-                    <input type="number" name="bag_count" value="{{ old('bag_count') }}" min="1" step="1" class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
-                    @error('bag_count')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                <div class="lg:col-span-4">
+                    <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Jumlah karung <span class="text-admin-red" aria-hidden="true">*</span></label>
+                    <input type="number" name="jumlah_karung" value="{{ old('jumlah_karung') }}" min="1" step="1" required class="min-h-10 w-full rounded-admin-control border border-admin-line bg-white px-3 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">
+                    @error('jumlah_karung')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
 
                 <div class="lg:col-span-4">
                     <label class="block text-[11px] font-medium text-admin-muted mb-1.5">Catatan</label>
-                    <textarea name="notes" rows="3" maxlength="5000" class="min-h-[80px] w-full rounded-admin-control border border-admin-line bg-white px-3 py-2.5 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">{{ old('notes') }}</textarea>
-                    @error('notes')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
+                    <textarea name="catatan" rows="3" maxlength="5000" class="min-h-[80px] w-full rounded-admin-control border border-admin-line bg-white px-3 py-2.5 text-sm text-admin-ink outline-none focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/10">{{ old('catatan') }}</textarea>
+                    @error('catatan')<p class="mt-1 flex items-center gap-1 px-3 text-[10px] text-admin-red" role="alert"><span class="material-symbols-rounded text-[12px]" aria-hidden="true">error</span>{{ $message }}</p>@enderror
                 </div>
             </div>
             <div class="mt-6 flex items-center justify-end gap-2">

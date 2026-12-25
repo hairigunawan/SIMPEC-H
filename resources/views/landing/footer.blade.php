@@ -1,4 +1,4 @@
-<footer id="kontak" class="overflow-hidden bg-[#162c27] px-5 pt-16 text-white sm:px-8 sm:pt-20 lg:px-12">
+<footer id="kontak" data-animate="footer" class="overflow-hidden px-5 pt-16 text-white sm:px-8 sm:pt-20 lg:px-12">
     <div class="mx-auto max-w-[1440px]">
         <div class="grid gap-12 border-b border-white/15 pb-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
             <div>
@@ -11,17 +11,17 @@
             </div>
 
             <div>
-                <h2 class="text-xs font-medium tracking-[0.14em] text-white/55 uppercase">Wilayah Layanan</h2>
+                <h2 class="text-xs font-medium tracking-[0.14em] text-white/75 uppercase">Wilayah Layanan</h2>
                 <div class="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
                     @foreach ([
                         'Tungkaran',
                         'Panggung',
                         'Kramat',
-                        'Penjaratan',
+                        'Panjaratan',
                     ] as $desa)
                         <div>
                             <h3 class="text-sm font-medium">{{ $desa }}</h3>
-                            <p class="mt-2 text-xs leading-5 text-white/55">Kec. Pelaihari,<br>Kab. Tanah Laut</p>
+                            <p class="mt-2 text-xs leading-5 text-white/75">Kec. Pelaihari,<br>Kab. Tanah Laut</p>
                             <a class="mt-3 inline-block text-xs text-white/75 underline decoration-white/25 underline-offset-4 hover:text-white" href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($desa . ', Kecamatan Pelaihari, Kabupaten Tanah Laut, Kalimantan Selatan') }}" target="_blank" rel="noreferrer">Lihat Peta</a>
                         </div>
                     @endforeach
@@ -39,7 +39,7 @@
 
         <p class="footer-watermark select-none" aria-hidden="true">SIMPEC-H</p>
 
-        <div class="flex flex-col gap-3 border-t border-white/15 py-5 text-[11px] leading-5 text-white/55 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-3 border-t border-white/15 pt-5 pb-12 text-xs leading-5 text-white/75 md:flex-row md:items-center md:justify-between">
             <p>Dibangun untuk Desa Tungkaran</p>
             <p>© 2026 SIMPEC-H — Tugas Akhir Politeknik Negeri Tanah Laut</p>
             <p>Panen rapi, hasil terbagi.</p>

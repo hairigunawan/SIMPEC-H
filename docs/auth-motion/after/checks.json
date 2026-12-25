@@ -1,0 +1,348 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1440,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1440,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1440,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1440,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1440,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1440,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 390,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1920,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 1366,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 768,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 430,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/admin/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/pengawas/login",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/daftar",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/lupa-password",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/ubah-password/demo",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    },
+    {
+      "width": 360,
+      "path": "/daftar/verifikasi",
+      "extra": 0,
+      "cut": false,
+      "badImage": false
+    }
+  ],
+  "log": []
+}

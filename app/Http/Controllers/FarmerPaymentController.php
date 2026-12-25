@@ -2,16 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pembayaran;
 use App\Models\Rental;
 use App\Models\User;
 use App\Services\MidtransSnap;
+use App\Services\PembayaranService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class FarmerPaymentController extends Controller
 {
-    public function __construct(private readonly MidtransSnap $midtrans) {}
+    public function __construct(
+        private readonly MidtransSnap $midtrans,
+        private readonly PembayaranService $pembayaran,
+    ) {}
 
     public function store(Request $request, Rental $rental): RedirectResponse
     {
@@ -19,13 +25,13 @@ class FarmerPaymentController extends Controller
 
         abort_unless(
             $farmer instanceof User
-            && $farmer->role === User::ROLE_FARMER
-            && $farmer->is_active,
+            && $farmer->peran === User::ROLE_FARMER
+            && $farmer->aktif,
             403,
         );
-        abort_unless($rental->farmer_id === $farmer->id, 403);
+        abort_unless($rental->petani_id === $farmer->id, 403);
 
-        if ($rental->payment_status === Rental::PAYMENT_PAID) {
+        if ($rental->status_pembayaran === Rental::PAYMENT_PAID) {
             return redirect()->route('dashboard')->with('status', 'Penyewaan ini sudah lunas.');
         }
 
@@ -34,6 +40,8 @@ class FarmerPaymentController extends Controller
                 'payment' => 'Pembayaran online belum dikonfigurasi. Silakan hubungi pengawas.',
             ]);
         }
+
+        $this->pembayaran->ensureVerifikasiDikonfirmasi($rental);
 
         $orderId = $this->midtrans->orderIdFor($rental);
 
@@ -47,13 +55,26 @@ class FarmerPaymentController extends Controller
             ]);
         }
 
-        $rental->update([
-            'midtrans_order_id' => $orderId,
-            'midtrans_status' => 'pending',
-            'snap_token' => $transaction['token'],
-            'snap_redirect_url' => $transaction['redirect_url'],
-            'payment_expires_at' => now()->addDay(),
-        ]);
+        try {
+            $this->pembayaran->createPending(
+                $rental,
+                Pembayaran::METODE_QRIS,
+                $orderId,
+                $transaction['token'],
+                $transaction['redirect_url'],
+                now()->addDay(),
+            );
+        } catch (\Throwable $exception) {
+            if ($exception instanceof HttpException) {
+                throw $exception;
+            }
+
+            report($exception);
+
+            return back()->withInput()->withErrors([
+                'payment' => 'Gagal mencatat pembayaran. Silakan coba lagi.',
+            ]);
+        }
 
         return redirect()->away($transaction['redirect_url']);
     }

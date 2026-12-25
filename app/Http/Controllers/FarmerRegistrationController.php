@@ -36,6 +36,7 @@ class FarmerRegistrationController extends Controller
     {
         $data = $request->validated();
         $otp = (string) random_int(100000, 999999);
+        $coordinates = config('farmer.village_coordinates.'.$data['desa']);
 
         $deliveryFailure = $this->deliverOtp($request, $data['no_hp'], $otp, 'no_hp');
 
@@ -48,6 +49,9 @@ class FarmerRegistrationController extends Controller
             'nik' => $data['nik'],
             'no_hp' => $data['no_hp'],
             'desa' => $data['desa'],
+            'alamat' => $data['alamat'] ?? null,
+            'lintang' => is_array($coordinates) ? $coordinates['lintang'] : null,
+            'bujur' => is_array($coordinates) ? $coordinates['bujur'] : null,
             'password' => $data['password'],
             'otp_hash' => Hash::make($otp),
             'attempts' => 0,
@@ -117,11 +121,14 @@ class FarmerRegistrationController extends Controller
             'nik' => $pending['nik'],
             'no_hp' => $pending['no_hp'],
             'desa' => $pending['desa'],
+            'alamat' => $pending['alamat'] ?? null,
+            'lintang' => $pending['lintang'] ?? null,
+            'bujur' => $pending['bujur'] ?? null,
             'password' => $pending['password'],
-            'role' => 'petani',
-            'is_active' => true,
-            'no_hp_verified_at' => now(),
-            'wa_otp_consent_at' => now(),
+            'peran' => 'petani',
+            'aktif' => true,
+            'no_hp_terverifikasi_pada' => now(),
+            'persetujuan_otp_wa_pada' => now(),
         ]));
 
         $request->session()->forget(self::PENDING_REGISTRATION);
@@ -180,7 +187,7 @@ class FarmerRegistrationController extends Controller
             }
 
             return back()
-                ->withInput($request->only(['nama_lengkap', 'nik', 'no_hp', 'desa']))
+                ->withInput($request->only(['nama_lengkap', 'nik', 'no_hp', 'desa', 'alamat', 'lintang', 'bujur']))
                 ->withErrors(['no_hp' => 'OTP belum dapat dikirim. Silakan coba kembali nanti.']);
         }
 
@@ -193,6 +200,9 @@ class FarmerRegistrationController extends Controller
      *     nik:string,
      *     no_hp:string,
      *     desa:string,
+     *     alamat:?string,
+     *     lintang:?string,
+     *     bujur:?string,
      *     password:string,
      *     otp_hash:string,
      *     attempts:int,
@@ -214,6 +224,9 @@ class FarmerRegistrationController extends Controller
      *     nik:string,
      *     no_hp:string,
      *     desa:string,
+     *     alamat:?string,
+     *     lintang:?string,
+     *     bujur:?string,
      *     password:string,
      *     otp_hash:string,
      *     attempts:int,

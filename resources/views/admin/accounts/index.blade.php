@@ -15,7 +15,7 @@
             </div>
         </div>
         <a href="{{ route('admin.accounts.create', $isFarmerView ? ['group' => 'farmers'] : ['group' => 'staff']) }}" class="inline-flex min-h-10 items-center justify-center gap-2 rounded-admin-control bg-admin-blue px-4 text-sm font-medium text-white transition hover:bg-admin-blue/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-user-plus"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
             {{ $isFarmerView ? 'Tambah akun petani' : 'Tambah akun staf' }}
         </a>
     </div>
@@ -44,16 +44,16 @@
                                 \App\Models\User::ROLE_OPERATOR => 'Operator',
                                 \App\Models\User::ROLE_HELPER => 'Pembantu operator',
                                 \App\Models\User::ROLE_FARMER => 'Petani',
-                            ][$account->role] }}</td>
+                            ][$account->peran] }}</td>
                             <td class="px-5 py-4 text-sm text-slate-600">{{ $account->desa ?: '—' }}</td>
                             <td class="px-5 py-4">
                                 <span @class([
                                     'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium',
-                                    'bg-emerald-50 text-emerald-700' => $account->is_active,
-                                    'bg-red-50 text-red-700' => ! $account->is_active,
+                                    'bg-emerald-50 text-emerald-700' => $account->aktif,
+                                    'bg-red-50 text-red-700' => ! $account->aktif,
                                 ])>
-                                    <span class="size-1.5 rounded-full {{ $account->is_active ? 'bg-emerald-500' : 'bg-red-500' }}" aria-hidden="true"></span>
-                                    {{ $account->is_active ? 'Aktif' : 'Diblokir' }}
+                                    <span class="size-1.5 rounded-full {{ $account->aktif ? 'bg-emerald-500' : 'bg-red-500' }}" aria-hidden="true"></span>
+                                    {{ $account->aktif ? 'Aktif' : 'Diblokir' }}
                                 </span>
                             </td>
                             <td class="px-5 py-4">
@@ -63,7 +63,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="inline-flex min-h-9 items-center rounded-admin-control px-3 text-xs font-medium text-slate-600 transition hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue">
-                                            {{ $account->is_active ? 'Blokir' : 'Aktifkan' }}
+                                            {{ $account->aktif ? 'Blokir' : 'Aktifkan' }}
                                         </button>
                                     </form>
                                 </div>

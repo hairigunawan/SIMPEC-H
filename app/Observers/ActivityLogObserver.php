@@ -5,8 +5,8 @@ namespace App\Observers;
 use App\Models\ActivityLog;
 use App\Models\HarvestRequest;
 use App\Models\Machine;
-use App\Models\MachineExpense;
 use App\Models\Rental;
+use App\Models\TutupHariKerja;
 use App\Models\User;
 use App\Models\VillageTariff;
 use Illuminate\Database\Eloquent\Model;
@@ -33,7 +33,7 @@ class ActivityLogObserver
         VillageTariff::class => 'tarif',
         Rental::class => 'penyewaan',
         HarvestRequest::class => 'pengajuan panen',
-        MachineExpense::class => 'biaya alat',
+        TutupHariKerja::class => 'tutup hari kerja',
     ];
 
     /**
@@ -63,7 +63,7 @@ class ActivityLogObserver
         $this->record(ActivityLog::ACTION_DELETED, $model);
     }
 
-    private function record(string $action, Model $model): void
+    private function record(string $aksi, Model $model): void
     {
         $userId = Auth::id();
 
@@ -72,21 +72,21 @@ class ActivityLogObserver
         }
 
         ActivityLog::query()->create([
-            'user_id' => $userId,
-            'action' => $action,
-            'subject_type' => $model::class,
-            'subject_id' => $model->getKey(),
-            'subject_label' => $this->label($model),
-            'description' => $this->description($action, $model),
-            'changes' => $action === ActivityLog::ACTION_UPDATED ? $this->changes($model) : null,
-            'ip_address' => app()->runningInConsole() ? null : request()->ip(),
+            'pengguna_id' => $userId,
+            'aksi' => $aksi,
+            'tipe_subjek' => $model::class,
+            'id_subjek' => $model->getKey(),
+            'label_subjek' => $this->label($model),
+            'deskripsi' => $this->deskripsi($aksi, $model),
+            'perubahan' => $aksi === ActivityLog::ACTION_UPDATED ? $this->perubahan($model) : null,
+            'alamat_ip' => app()->runningInConsole() ? null : request()->ip(),
         ]);
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function changes(Model $model): array
+    private function perubahan(Model $model): array
     {
         return Arr::except($model->getChanges(), self::SENSITIVE_ATTRIBUTES);
     }
@@ -95,26 +95,26 @@ class ActivityLogObserver
     {
         return match (true) {
             $model instanceof User => (string) $model->nama_lengkap,
-            $model instanceof Machine => trim($model->unit_code.' '.$model->name),
-            $model instanceof VillageTariff => $model->village.' - '.$model->effective_from?->format('Y-m-d'),
+            $model instanceof Machine => trim($model->kode_unit.' '.$model->nama),
+            $model instanceof VillageTariff => $model->desa.' - '.$model->berlaku_mulai?->format('Y-m-d'),
             $model instanceof Rental => 'SWH-'.str_pad((string) $model->getKey(), 5, '0', STR_PAD_LEFT),
             $model instanceof HarvestRequest => 'Pengajuan '.$model->farmer?->nama_lengkap,
-            $model instanceof MachineExpense => 'Biaya '.$model->expense_date?->format('Y-m-d'),
+            $model instanceof TutupHariKerja => 'Tutup hari kerja '.$model->tanggal?->format('Y-m-d'),
             default => class_basename($model).' #'.$model->getKey(),
         };
     }
 
-    private function description(string $action, Model $model): string
+    private function deskripsi(string $aksi, Model $model): string
     {
         if (
             $model instanceof Rental
-            && $action === ActivityLog::ACTION_UPDATED
-            && $model->wasChanged('payment_status')
-            && $model->payment_status === Rental::PAYMENT_PAID
+            && $aksi === ActivityLog::ACTION_UPDATED
+            && $model->wasChanged('status_pembayaran')
+            && $model->status_pembayaran === Rental::PAYMENT_PAID
         ) {
             return 'Memverifikasi pembayaran penyewaan';
         }
 
-        return self::ACTION_LABELS[$action].' '.self::SUBJECT_LABELS[$model::class];
+        return self::ACTION_LABELS[$aksi].' '.self::SUBJECT_LABELS[$model::class];
     }
 }

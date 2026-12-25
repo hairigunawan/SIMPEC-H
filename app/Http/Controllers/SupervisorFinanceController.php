@@ -21,38 +21,38 @@ class SupervisorFinanceController extends Controller
 
         $rentals = Rental::query()
             ->with(['farmer', 'tariff', 'supervisor', 'operator', 'helper'])
-            ->where('supervisor_id', $supervisor->id);
+            ->where('pengawas_id', $supervisor->id);
 
         if ($tab === 'pending') {
-            $rentals->where('payment_status', Rental::PAYMENT_UNPAID);
+            $rentals->where('status_pembayaran', Rental::PAYMENT_UNPAID);
         } elseif ($tab === 'paid') {
-            $rentals->where('payment_status', Rental::PAYMENT_PAID);
+            $rentals->where('status_pembayaran', Rental::PAYMENT_PAID);
         } elseif ($tab === 'overdue') {
-            $rentals->where('payment_status', Rental::PAYMENT_UNPAID)
-                ->whereDate('harvest_date', '<=', now()->subDays(30));
+            $rentals->where('status_pembayaran', Rental::PAYMENT_UNPAID)
+                ->whereDate('tanggal_panen', '<=', now()->subDays(30));
         }
 
         $shareRows = $tab === 'share'
-            ? $rentals->clone()->where('payment_status', Rental::PAYMENT_PAID)->get()->map(function (Rental $rental): array {
+            ? $rentals->clone()->where('status_pembayaran', Rental::PAYMENT_PAID)->get()->map(function (Rental $rental): array {
                 $tariff = $rental->tariff;
 
                 return [
                     'rental' => $rental,
-                    'supervisor_share' => (int) ($tariff?->supervisor_share ?? 0) * $rental->bag_count,
-                    'operator_share' => (int) ($tariff?->operator_share ?? 0) * $rental->bag_count,
-                    'helper_share' => (int) ($tariff?->helper_share ?? 0) * $rental->bag_count,
+                    'bagian_pengawas' => (int) ($tariff?->bagian_pengawas ?? 0) * $rental->jumlah_karung,
+                    'bagian_operator' => (int) ($tariff?->bagian_operator ?? 0) * $rental->jumlah_karung,
+                    'bagian_pembantu' => (int) ($tariff?->bagian_pembantu ?? 0) * $rental->jumlah_karung,
                 ];
             })
             : collect();
 
         return view('supervisor.finance.index', [
             'tab' => $tab,
-            'rentals' => $rentals->latest('harvest_date')->latest('id')->paginate(20)->withQueryString(),
+            'rentals' => $rentals->latest('tanggal_panen')->latest('id')->paginate(20)->withQueryString(),
             'shareRows' => $shareRows,
             'summary' => [
-                'pending' => Rental::query()->where('supervisor_id', $supervisor->id)->where('payment_status', Rental::PAYMENT_UNPAID)->sum('total_amount'),
-                'paid' => Rental::query()->where('supervisor_id', $supervisor->id)->where('payment_status', Rental::PAYMENT_PAID)->sum('total_amount'),
-                'overdue' => Rental::query()->where('supervisor_id', $supervisor->id)->where('payment_status', Rental::PAYMENT_UNPAID)->whereDate('harvest_date', '<=', now()->subDays(30))->sum('total_amount'),
+                'pending' => Rental::query()->where('pengawas_id', $supervisor->id)->where('status_pembayaran', Rental::PAYMENT_UNPAID)->sum('total_biaya'),
+                'paid' => Rental::query()->where('pengawas_id', $supervisor->id)->where('status_pembayaran', Rental::PAYMENT_PAID)->sum('total_biaya'),
+                'overdue' => Rental::query()->where('pengawas_id', $supervisor->id)->where('status_pembayaran', Rental::PAYMENT_UNPAID)->whereDate('tanggal_panen', '<=', now()->subDays(30))->sum('total_biaya'),
             ],
         ]);
     }
@@ -64,8 +64,8 @@ class SupervisorFinanceController extends Controller
 
         $rentals = Rental::query()
             ->with(['farmer'])
-            ->where('supervisor_id', $supervisor->id)
-            ->latest('harvest_date')
+            ->where('pengawas_id', $supervisor->id)
+            ->latest('tanggal_panen')
             ->get();
 
         return response()->streamDownload(function () use ($rentals): void {
@@ -73,13 +73,13 @@ class SupervisorFinanceController extends Controller
             fputcsv($output, ['Tanggal', 'Petani', 'Desa', 'Karung', 'Tarif', 'Total', 'Status']);
             foreach ($rentals as $rental) {
                 fputcsv($output, [
-                    $rental->harvest_date->toDateString(),
+                    $rental->tanggal_panen->toDateString(),
                     $rental->farmer->nama_lengkap,
-                    $rental->village,
-                    $rental->bag_count,
-                    $rental->price_per_bag,
-                    $rental->total_amount,
-                    $rental->payment_status,
+                    $rental->desa,
+                    $rental->jumlah_karung,
+                    $rental->harga_per_karung,
+                    $rental->total_biaya,
+                    $rental->status_pembayaran,
                 ]);
             }
             fclose($output);

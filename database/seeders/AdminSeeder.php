@@ -36,12 +36,12 @@ class AdminSeeder extends Seeder
                 'nama_lengkap' => trim($name),
                 'email_verified_at' => now(),
                 'password' => $password,
-                'role' => 'admin',
-                'is_active' => true,
+                'peran' => 'admin',
+                'aktif' => true,
             ],
         );
 
-        if ($admin->role !== 'admin') {
+        if ($admin->peran !== 'admin') {
             throw new RuntimeException(
                 'SIMPEC_ADMIN_EMAIL already belongs to a non-admin account. Configure a different admin email.'
             );

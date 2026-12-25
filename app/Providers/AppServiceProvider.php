@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Models\HarvestRequest;
 use App\Models\Machine;
-use App\Models\MachineExpense;
 use App\Models\Rental;
+use App\Models\TutupHariKerja;
 use App\Models\User;
 use App\Models\VillageTariff;
 use App\Observers\ActivityLogObserver;
@@ -31,15 +31,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('access-admin', fn (User $user): bool => $user->role === User::ROLE_ADMIN && $user->is_active);
-        Gate::define('access-supervisor', fn (User $user): bool => $user->role === User::ROLE_SUPERVISOR && $user->is_active);
+        Gate::define('access-admin', fn (User $user): bool => $user->peran === User::ROLE_ADMIN && $user->aktif);
+        Gate::define('access-supervisor', fn (User $user): bool => $user->peran === User::ROLE_SUPERVISOR && $user->aktif);
 
         User::observe(ActivityLogObserver::class);
         Machine::observe(ActivityLogObserver::class);
         VillageTariff::observe(ActivityLogObserver::class);
         Rental::observe(ActivityLogObserver::class);
         HarvestRequest::observe(ActivityLogObserver::class);
-        MachineExpense::observe(ActivityLogObserver::class);
+        TutupHariKerja::observe(ActivityLogObserver::class);
 
         RateLimiter::for('admin-login', function (Request $request): array {
             $email = $request->input('email');

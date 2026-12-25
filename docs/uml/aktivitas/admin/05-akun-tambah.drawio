@@ -1,0 +1,82 @@
+<mxfile host="65bd71144e">
+    <diagram id="admin-akun-tambah" name="Tambah Akun">
+        <mxGraphModel dx="993" dy="1645" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="600" pageHeight="1340" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="lane0" parent="1" style="swimlane;horizontal=1;html=1;startSize=40;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=3;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;collapsible=0;recursiveResize=0;" value="Admin" vertex="1">
+                    <mxGeometry height="1340" width="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="a3" parent="lane0" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Mengisi data akun &amp; password" vertex="1">
+                    <mxGeometry height="64" width="210" x="45" y="390" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-4" edge="1" parent="lane0" source="a9" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="zLsKc9MrQ-2vXjkyR3Ja-3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="a9" parent="lane0" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Melihat daftar akun terbaru" vertex="1">
+                    <mxGeometry height="64" width="210" x="45" y="1100" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-3" parent="lane0" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#ff0000;" value="" vertex="1">
+                    <mxGeometry height="30" width="30" x="135" y="1240" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane1" parent="1" style="swimlane;horizontal=1;html=1;startSize=40;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;strokeColor=#000000;strokeWidth=3;fontSize=14;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;collapsible=0;recursiveResize=0;" value="Sistem SIMPEC-H" vertex="1">
+                    <mxGeometry height="1340" width="390" x="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="a2" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Menampilkan form akun baru" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-5" edge="1" parent="lane1" source="a4" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="d5">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="a4" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Memproses POST /admin/accounts" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-6" edge="1" parent="lane1" source="d5" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a6">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-13" edge="1" parent="lane1" source="d5" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;endArrow=oval;endFill=1;rounded=0;curved=0;">
+                    <mxGeometry relative="1" x="0.0132" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="60" y="670"/>
+                            <mxPoint x="60" y="1210"/>
+                        </Array>
+                        <mxPoint x="-150" y="1210" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="d5" parent="lane1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=11;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;" value="Validasi gagal?" vertex="1">
+                    <mxGeometry height="76" width="160" x="145" y="632" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-7" edge="1" parent="lane1" source="a6" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="a7">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="a6" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Menyusun data sesuai peran" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="770" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-8" edge="1" parent="lane1" source="a7" style="edgeStyle=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a8">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="a7" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Membuat akun baru (aktif) &amp; log" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="870" as="geometry"/>
+                </mxCell>
+                <mxCell id="a8" parent="lane1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Redirect ke daftar dengan status berhasil" vertex="1">
+                    <mxGeometry height="64" width="210" x="120" y="970" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-10" edge="1" parent="1" source="a1" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;curved=0;" target="a2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="a1" parent="1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontSize=12;fontStyle=1;fontColor=#000000;align=center;verticalAlign=middle;shadow=1;" value="Membuka /admin/accounts/create" vertex="1">
+                    <mxGeometry height="64" width="210" x="45" y="158" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-9" edge="1" parent="1" source="a8" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;curved=0;" target="a9">
+                    <mxGeometry relative="1" x="0.0314" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-11" edge="1" parent="1" source="a2" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;curved=0;" target="a3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="zLsKc9MrQ-2vXjkyR3Ja-12" edge="1" parent="1" source="a3" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;curved=0;" target="a4">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

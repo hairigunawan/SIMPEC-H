@@ -13,7 +13,7 @@
         @endif
         <input type="hidden" name="account_mode" value="{{ $accountMode }}">
         @if ($accountMode === 'farmer')
-            <input type="hidden" name="role" value="{{ \App\Models\User::ROLE_FARMER }}">
+            <input type="hidden" name="peran" value="{{ \App\Models\User::ROLE_FARMER }}">
         @endif
 
         <header class="flex items-start gap-3 border-b border-admin-line bg-white px-5 py-5 sm:px-7">
@@ -36,12 +36,12 @@
             @if ($accountMode === 'staff')
                 <label class="grid gap-2 text-sm font-medium text-admin-ink">
                     Peran
-                    <select name="role" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                    <select name="peran" required class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                         @foreach ($roles as $value => $label)
-                            <option value="{{ $value }}" @selected(old('role', $account->role) === $value)>{{ $label }}</option>
+                            <option value="{{ $value }}" @selected(old('peran', $account->peran) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    @error('role')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    @error('peran')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                 </label>
 
                 <label class="grid gap-2 text-sm font-medium text-admin-ink">
@@ -72,26 +72,34 @@
 
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
                         Desa <span class="font-normal text-admin-muted">(wajib untuk petani)</span>
-                        <select name="desa" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        <select id="desa" name="desa" data-desa-select class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
                             <option value="">Pilih desa</option>
-                            @foreach ($villages as $village)
-                                <option value="{{ $village }}" @selected(old('desa', $account->desa) === $village)>{{ $village }}</option>
+                            @foreach ($villages as $desa)
+                                <option value="{{ $desa }}" @selected(old('desa', $account->desa) === $desa)>{{ $desa }}</option>
                             @endforeach
                         </select>
                         @error('desa')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                     </label>
 
-                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                        Latitude <span class="font-normal text-admin-muted">(opsional)</span>
-                        <input type="number" name="latitude" value="{{ old('latitude', $account->latitude) }}" step="any" min="-90" max="90" placeholder="-3.76595003" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                        @error('latitude')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink sm:col-span-2">
+                        Alamat / dusun <span class="font-normal text-admin-muted">(opsional)</span>
+                        <textarea name="alamat" rows="2" maxlength="255" placeholder="Contoh: Dusun Mawar RT 2" class="min-h-20 resize-y rounded-admin-control border border-admin-line bg-white px-3.5 py-3 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">{{ old('alamat', $account->alamat) }}</textarea>
+                        @error('alamat')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                     </label>
 
                     <label class="grid gap-2 text-sm font-medium text-admin-ink">
-                        Longitude <span class="font-normal text-admin-muted">(opsional)</span>
-                        <input type="number" name="longitude" value="{{ old('longitude', $account->longitude) }}" step="any" min="-180" max="180" placeholder="114.6955115" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
-                        @error('longitude')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                        Latitude <span class="font-normal text-admin-muted">(opsional, otomatis dari desa)</span>
+                        <input id="lintang" type="number" name="lintang" data-desa-lintang value="{{ old('lintang', $account->lintang) }}" step="any" min="-90" max="90" placeholder="-3.76595003" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        @error('lintang')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                     </label>
+
+                    <label class="grid gap-2 text-sm font-medium text-admin-ink">
+                        Longitude <span class="font-normal text-admin-muted">(opsional, otomatis dari desa)</span>
+                        <input id="bujur" type="number" name="bujur" data-desa-bujur value="{{ old('bujur', $account->bujur) }}" step="any" min="-180" max="180" placeholder="114.6955115" class="min-h-11 rounded-admin-control border border-admin-line bg-white px-3.5 text-sm font-normal text-admin-ink outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-admin-blue focus:ring-2 focus:ring-admin-blue/20">
+                        @error('bujur')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    </label>
+
+                    <script type="application/json" data-desa-coordinates>@json(config('farmer.village_coordinates'))</script>
                 </div>
             </div>
             @endif

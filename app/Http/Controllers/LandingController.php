@@ -36,7 +36,7 @@ class LandingController extends Controller
             ],
 
             'faqs' => [
-                ['q' => 'Siapa saja yang bisa menyewa Combine Harvester?', 'a' => 'Petani di Desa Tungkaran, Panggung, Kramat, dan Penjaratan (Kecamatan Pelaihari). Cukup mendaftar dengan nama, NIK, alamat, dan nomor HP.'],
+                ['q' => 'Siapa saja yang bisa menyewa Combine Harvester?', 'a' => 'Petani di Desa Tungkaran, Panggung, Kramat, dan Panjaratan (Kecamatan Pelaihari). Cukup mendaftar dengan nama, NIK, alamat, dan nomor HP.'],
                 ['q' => 'Bagaimana biaya sewa dihitung?', 'a' => 'Berdasarkan jumlah karung hasil panen, bukan luas lahan. Tarifnya Rp35.000 per karung.'],
                 ['q' => 'Ke mana uang sewa dibagikan?', 'a' => 'Per karung: Rp24.000 kas Desa Tungkaran (sudah termasuk biaya mobilisasi BBM solar), Rp5.000 Operator, Rp4.000 Pembantu Operator, dan Rp2.000 Pengawas.'],
                 ['q' => 'Apakah ada biaya mobilisasi tambahan untuk petani?', 'a' => 'Tidak ditagihkan terpisah. Biaya BBM solar (20–30 liter per lahan) dihitung Pengawas dan sudah termasuk bagian Desa. Jarak di peta hanya informasi pendukung.'],
@@ -47,12 +47,12 @@ class LandingController extends Controller
             // Isi modal "Alur Layanan". Jumlahnya otomatis tampil di judul modal & badge video.
             // Ganti dengan tahapan versi proposalmu bila perlu.
             'steps' => [
-                ['title' => 'Registrasi petani',          'desc' => 'Petani mengisi nama, NIK, alamat, dan nomor HP, lalu verifikasi OTP lewat WhatsApp.'],
-                ['title' => 'Pengajuan sewa',             'desc' => 'Petani memilih tanggal dan titik lahan. Jarak dari alat ke lahan tampil lewat Google Distance Matrix API.'],
-                ['title' => 'Persetujuan Pengawas',       'desc' => 'Pengawas menyetujui atau menolak, dan petani menerima kabar lewat WhatsApp.'],
-                ['title' => 'Pelaksanaan panen',          'desc' => 'Operator dan Pembantu Operator memanen di lahan, lalu Operator mengunggah foto bukti pekerjaan.'],
-                ['title' => 'Pencatatan karung & tagihan', 'desc' => 'Pengawas mencatat jumlah karung (1 karung = 60 kg). Tagihan = jumlah karung × Rp35.000.'],
-                ['title' => 'Pembayaran & bagi hasil',    'desc' => 'Petani membayar lewat QRIS/Virtual Account. Pengawas menekan "Selesaikan Penyewaan" dan bagi hasil tercatat serta terkirim ke WhatsApp.'],
+                ['title' => 'Registrasi petani', 'desc' => 'Petani mengisi nama, NIK, alamat, dan nomor HP, lalu memverifikasi OTP lewat WhatsApp.'],
+                ['title' => 'Pengajuan sewa', 'desc' => 'Petani memilih lahan dan tanggal panen. Jarak dari pangkalan ke lahan ditampilkan sebagai informasi.'],
+                ['title' => 'Persetujuan Pengawas', 'desc' => 'Pengawas meninjau pengajuan. Jika disetujui, Pengawas mengatur jadwal dan menugaskan tim panen.'],
+                ['title' => 'Pelaksanaan panen', 'desc' => 'Operator dan Pembantu Operator memanen di lahan sesuai jadwal.'],
+                ['title' => 'Pencatatan karung & tagihan', 'desc' => 'Pengawas mencatat jumlah karung. Tagihan dihitung dari jumlah karung dan tarif yang berlaku di desa saat panen.'],
+                ['title' => 'Pembayaran & bagi hasil', 'desc' => 'Petani membayar setelah panen melalui QRIS, Virtual Account, atau tunai. Pembagian dana kepada petugas dilakukan setiap tiga hari.'],
             ],
         ]);
     }

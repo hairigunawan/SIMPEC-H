@@ -1,6 +1,4 @@
-@extends('layouts.landing')
-
-@section('hide-navigation', 'true')
+@extends('layouts.auth')
 
 @section('title', 'Ubah Password — SIMPEC-H')
 
@@ -11,9 +9,7 @@
             description="Masukkan kode OTP yang dikirim ke WhatsApp Anda, lalu buat password baru. Kode berlaku selama 10 menit."
             width="max-w-lg"
         >
-            @if (session('status'))
-                <p class="mb-6 rounded-xl bg-green-50 p-4 text-sm leading-6 text-green-800" role="status">{{ session('status') }}</p>
-            @endif
+            <x-auth.status />
 
             <x-auth.validation-errors heading="Periksa kembali data:" />
 
@@ -50,7 +46,7 @@
                     required
                 />
 
-                <p class="-mt-3 text-xs text-muted">Minimal 8 karakter dan harus mengandung huruf serta angka.</p>
+                <p data-auth-hint class="-mt-3 text-xs text-muted">Minimal 8 karakter dan harus mengandung huruf serta angka.</p>
 
                 <x-auth.submit-button>Simpan password baru</x-auth.submit-button>
             </form>

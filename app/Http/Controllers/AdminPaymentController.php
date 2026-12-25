@@ -23,35 +23,35 @@ class AdminPaymentController extends Controller
                     Rental::PAYMENT_EXPIRED,
                 ]),
             ],
-            'village' => ['nullable', Rule::in(config('farmer.villages'))],
+            'desa' => ['nullable', Rule::in(config('farmer.villages'))],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $year = (int) ($filters['year'] ?? now()->year);
         $start = sprintf('%d-01-01', $year);
         $end = sprintf('%d-12-31', $year);
         $status = $filters['status'] ?? '';
-        $village = $filters['village'] ?? '';
+        $desa = $filters['desa'] ?? '';
         $search = trim($filters['search'] ?? '');
         $numericSearch = preg_match('/^(?:SWH-)?0*(\d+)$/i', $search, $matches) === 1
             ? (int) $matches[1]
             : null;
 
         $statusCounts = Rental::query()
-            ->whereBetween('harvest_date', [$start, $end])
-            ->when($village !== '', fn (Builder $query) => $query->where('village', $village))
-            ->selectRaw('payment_status, COUNT(*) AS payment_count')
-            ->groupBy('payment_status')
-            ->pluck('payment_count', 'payment_status')
+            ->whereBetween('tanggal_panen', [$start, $end])
+            ->when($desa !== '', fn (Builder $query) => $query->where('desa', $desa))
+            ->selectRaw('status_pembayaran, COUNT(*) AS payment_count')
+            ->groupBy('status_pembayaran')
+            ->pluck('payment_count', 'status_pembayaran')
             ->map(fn (string|int $count): int => (int) $count);
 
         $rentals = Rental::query()
             ->with(['farmer', 'supervisor', 'operator', 'helper', 'machine', 'paymentVerifier'])
-            ->whereBetween('harvest_date', [$start, $end])
-            ->when($status !== '', fn (Builder $query) => $query->where('payment_status', $status))
-            ->when($village !== '', fn (Builder $query) => $query->where('village', $village))
+            ->whereBetween('tanggal_panen', [$start, $end])
+            ->when($status !== '', fn (Builder $query) => $query->where('status_pembayaran', $status))
+            ->when($desa !== '', fn (Builder $query) => $query->where('desa', $desa))
             ->when($search !== '', function (Builder $query) use ($numericSearch, $search): void {
                 $query->where(function (Builder $query) use ($numericSearch, $search): void {
-                    $query->where('village', 'like', '%'.$search.'%')
+                    $query->where('desa', 'like', '%'.$search.'%')
                         ->orWhereHas('farmer', fn (Builder $farmerQuery) => $farmerQuery
                             ->where('nama_lengkap', 'like', '%'.$search.'%')
                             ->orWhere('desa', 'like', '%'.$search.'%'));
@@ -61,7 +61,7 @@ class AdminPaymentController extends Controller
                     }
                 });
             })
-            ->latest('harvest_date')
+            ->latest('tanggal_panen')
             ->latest('id')
             ->paginate(20)
             ->withQueryString();
@@ -72,7 +72,7 @@ class AdminPaymentController extends Controller
             'yearOptions' => range(now()->year, 2000),
             'status' => $status,
             'statusCounts' => $statusCounts,
-            'village' => $village,
+            'desa' => $desa,
             'villages' => config('farmer.villages'),
             'search' => $search,
         ]);

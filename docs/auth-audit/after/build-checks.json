@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "farmer-login",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "name": "admin-login",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "name": "supervisor-login",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "name": "farmer-register",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "name": "farmer-password-request",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "name": "farmer-password-reset",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "name": "farmer-otp",
+      "assets": 5,
+      "linear": true,
+      "clear": true,
+      "toggles": true,
+      "busy": true,
+      "reset": true
+    },
+    {
+      "path": "/admin/login",
+      "direction": "forward"
+    },
+    {
+      "path": "/pengawas/login",
+      "direction": "forward"
+    },
+    {
+      "path": "/login",
+      "direction": "backward"
+    },
+    {
+      "path": "/daftar",
+      "direction": "forward"
+    },
+    {
+      "path": "/login",
+      "direction": "backward"
+    },
+    {
+      "path": "/lupa-password",
+      "direction": "up"
+    },
+    {
+      "path": "/login",
+      "direction": "down"
+    },
+    {
+      "path": "otp-register",
+      "direction": "backward"
+    }
+  ],
+  "log": []
+}

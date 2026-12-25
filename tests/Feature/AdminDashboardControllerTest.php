@@ -14,7 +14,7 @@ class AdminDashboardControllerTest extends TestCase
 
     public function test_admin_landing_navbar_links_to_admin_dashboard(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)
             ->get(route('landing'))
@@ -28,33 +28,33 @@ class AdminDashboardControllerTest extends TestCase
     public function test_admin_dashboard_aggregates_selected_harvest_year_and_previous_year(): void
     {
         $this->travelTo('2026-12-02 12:00:00');
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $farmer = User::factory()->create(['role' => User::ROLE_FARMER]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
+        $farmer = User::factory()->create(['peran' => User::ROLE_FARMER]);
         $tariff = VillageTariff::factory()->create();
 
         Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-03-10',
-            'bag_count' => 12,
-            'payment_status' => Rental::PAYMENT_PAID,
-            'total_amount' => 350000,
+            'tanggal_panen' => '2026-03-10',
+            'jumlah_karung' => 12,
+            'status_pembayaran' => Rental::PAYMENT_PAID,
+            'total_biaya' => 350000,
         ]);
         Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-04-10',
-            'bag_count' => 8,
-            'payment_status' => Rental::PAYMENT_UNPAID,
-            'total_amount' => 100000,
+            'tanggal_panen' => '2026-04-10',
+            'jumlah_karung' => 8,
+            'status_pembayaran' => Rental::PAYMENT_UNPAID,
+            'total_biaya' => 100000,
         ]);
         Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-05-10',
-            'bag_count' => 4,
-            'payment_status' => Rental::PAYMENT_FAILED,
-            'total_amount' => 100000,
+            'tanggal_panen' => '2026-05-10',
+            'jumlah_karung' => 4,
+            'status_pembayaran' => Rental::PAYMENT_FAILED,
+            'total_biaya' => 100000,
         ]);
         Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2025-03-10',
-            'bag_count' => 3,
-            'payment_status' => Rental::PAYMENT_PAID,
-            'total_amount' => 60000,
+            'tanggal_panen' => '2025-03-10',
+            'jumlah_karung' => 3,
+            'status_pembayaran' => Rental::PAYMENT_PAID,
+            'total_biaya' => 60000,
         ]);
 
         $this->actingAs($admin)
@@ -83,7 +83,7 @@ class AdminDashboardControllerTest extends TestCase
                 return count($chartData) === 336
                     && $harvestDay['bags'] === 12
                     && $harvestDay['transactions'] === 1
-                    && $harvestDay['total_amount'] === 350000;
+                    && $harvestDay['total_biaya'] === 350000;
             })
             ->assertSee('Total Transaksi Musim Ini')
             ->assertSee('Total Karung Dipanen')
@@ -96,24 +96,24 @@ class AdminDashboardControllerTest extends TestCase
     public function test_dashboard_search_filters_recent_rentals_but_keeps_period_totals(): void
     {
         $this->travelTo('2026-12-02 12:00:00');
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
         $tariff = VillageTariff::factory()->create();
         $farmer = User::factory()->create([
-            'role' => User::ROLE_FARMER,
+            'peran' => User::ROLE_FARMER,
             'nama_lengkap' => 'Petani Sari',
-            'desa' => 'Penjaratan',
+            'desa' => 'Panjaratan',
         ]);
         $otherFarmer = User::factory()->create([
-            'role' => User::ROLE_FARMER,
+            'peran' => User::ROLE_FARMER,
             'nama_lengkap' => 'Petani Rudi',
             'desa' => 'Tungkaran',
         ]);
 
         $rental = Rental::factory()->for($farmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-01-11',
+            'tanggal_panen' => '2026-01-11',
         ]);
         Rental::factory()->for($otherFarmer, 'farmer')->for($tariff, 'tariff')->create([
-            'harvest_date' => '2026-01-12',
+            'tanggal_panen' => '2026-01-12',
         ]);
 
         $this->actingAs($admin)
@@ -131,7 +131,7 @@ class AdminDashboardControllerTest extends TestCase
 
     public function test_dashboard_rejects_an_invalid_harvest_year(): void
     {
-        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin = User::factory()->create(['peran' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard', ['year' => 1999]))
@@ -141,7 +141,7 @@ class AdminDashboardControllerTest extends TestCase
 
     public function test_non_admin_cannot_open_admin_dashboard(): void
     {
-        $operator = User::factory()->create(['role' => User::ROLE_OPERATOR]);
+        $operator = User::factory()->create(['peran' => User::ROLE_OPERATOR]);
 
         $this->actingAs($operator)
             ->get(route('admin.dashboard'))

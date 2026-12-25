@@ -78,6 +78,10 @@ sidebarToggle?.addEventListener('click', () => {
 
 sidebarOverlay?.addEventListener('click', () => setSidebarOpen(false));
 
+document.querySelectorAll('[data-sidebar-close]').forEach((button) => {
+    button.addEventListener('click', () => setSidebarOpen(false));
+});
+
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         setSidebarOpen(false);
@@ -174,6 +178,76 @@ document.querySelectorAll('dialog[data-dialog-backdrop]').forEach((dialog) => {
     });
 });
 
+// Tampilkan ringkasan pilihan pada popup konfirmasi persetujuan panen
+// sebelum formulir benar-benar dikirim.
+document.querySelectorAll('[data-approve-open]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const form = document.getElementById(button.dataset.approveForm ?? '');
+        const dialog = document.getElementById(button.dataset.approveDialog ?? '');
+
+        if (!(form instanceof HTMLFormElement) || !(dialog instanceof HTMLDialogElement)) {
+            return;
+        }
+
+        const fieldText = (name) => {
+            const field = form.querySelector(`[name="${name}"]`);
+
+            if (field instanceof HTMLSelectElement) {
+                return field.selectedOptions[0]?.textContent?.trim() ?? '';
+            }
+
+            return field instanceof HTMLInputElement ? field.value : '';
+        };
+
+        const scheduledValue = fieldText('dijadwalkan_pada');
+        const scheduledDate = scheduledValue ? new Date(scheduledValue) : null;
+
+        const summary = {
+            operator: fieldText('operator_id'),
+            helper: fieldText('pembantu_id'),
+            machine: fieldText('alat_id'),
+            scheduled: scheduledDate && !Number.isNaN(scheduledDate.getTime())
+                ? scheduledDate.toLocaleString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                : (scheduledValue || 'Belum dipilih'),
+        };
+
+        dialog.querySelectorAll('[data-summary]').forEach((element) => {
+            const key = element.dataset.summary;
+
+            if (key && key in summary) {
+                element.textContent = summary[key] || 'Belum dipilih';
+            }
+        });
+
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+    });
+});
+
+document.querySelectorAll('[data-approve-submit]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const form = document.getElementById(button.dataset.approveSubmit ?? '');
+
+        if (form instanceof HTMLFormElement) {
+            form.requestSubmit();
+        }
+    });
+});
+
+// Pilih alat terlebih dahulu pada popup catat biaya ketika popup dibuka
+// dari detail alat tertentu.
+document.querySelectorAll('[data-preset-machine]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const dialog = document.getElementById(button.dataset.presetMachineFor ?? '');
+        const machineSelect = dialog?.querySelector('[name="alat_id"]');
+
+        if (machineSelect instanceof HTMLSelectElement) {
+            machineSelect.value = button.dataset.presetMachine ?? '';
+        }
+    });
+});
+
 const selectAllCheckbox = document.querySelector('[data-select-all]');
 const rentalSelectionCheckboxes = Array.from(document.querySelectorAll('[data-row-checkbox]'));
 
@@ -198,22 +272,9 @@ rentalSelectionCheckboxes.forEach((checkbox) => {
     checkbox.addEventListener('change', syncSelectAllCheckbox);
 });
 
-const heroSection = document.querySelector('.hero-section');
-const problemCarouselViewports = Array.from(document.querySelectorAll('.problem-cards-viewport'));
-const problemCardGroups = problemCarouselViewports.flatMap((viewport) => Array.from(viewport.querySelectorAll(':scope > .problem-cards-track > .problem-cards')));
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!prefersReducedMotion) {
-    problemCardGroups.forEach((cardGroup) => {
-        const duplicate = cardGroup.cloneNode(true);
-
-        duplicate.setAttribute('aria-hidden', 'true');
-        duplicate.inert = true;
-        duplicate.classList.add('problem-cards-copy');
-        cardGroup.after(duplicate);
-    });
-
-    const problemCards = new Set(problemCardGroups.flatMap((group) => Array.from(group.querySelectorAll(':scope > article'))));
     const revealTargets = Array.from(document.querySelectorAll([
         'main > section:not(.hero-section) .section-label',
         'main > section:not(.hero-section) h2',
@@ -230,25 +291,12 @@ if (!prefersReducedMotion) {
         'footer a',
         'footer nav',
         'footer .footer-watermark',
-    ].join(', '))).filter((element) => !element.closest('[hidden]') && !element.closest('.admin-layout') && !problemCards.has(element));
+    ].join(', '))).filter((element) => !element.closest('[hidden]') && !element.closest('.admin-layout'));
 
-    if (revealTargets.length > 0 || problemCarouselViewports.length > 0) {
+    if (revealTargets.length > 0) {
         if ('IntersectionObserver' in window) {
             const revealObserver = new IntersectionObserver((entries, observer) => {
                 entries.forEach((entry) => {
-                    if (problemCarouselViewports.includes(entry.target)) {
-                        const track = entry.target.querySelector('.problem-cards-track');
-
-                        if (track && entry.isIntersecting) {
-                            track.classList.add('is-running');
-                            track.classList.remove('is-paused');
-                        } else if (track?.classList.contains('is-running')) {
-                            track.classList.add('is-paused');
-                        }
-
-                        return;
-                    }
-
                     if (!entry.isIntersecting) {
                         return;
                     }
@@ -261,10 +309,6 @@ if (!prefersReducedMotion) {
                 rootMargin: '0px 0px -40px 0px',
             });
 
-            problemCarouselViewports.forEach((viewport) => {
-                revealObserver.observe(viewport);
-            });
-
             revealTargets.forEach((element, index) => {
                 element.dataset.reveal = '';
                 element.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 70}ms`);
@@ -272,55 +316,10 @@ if (!prefersReducedMotion) {
             });
         } else {
             revealTargets.forEach((element) => element.classList.add('is-visible'));
-            problemCarouselViewports.forEach((viewport) => {
-                viewport.querySelector('.problem-cards-track')?.classList.add('is-running');
-            });
         }
 
         document.body.classList.add('page-motion-ready');
     }
-}
-
-if (heroSection instanceof HTMLElement && !prefersReducedMotion) {
-    const animatedHeadings = heroSection.querySelectorAll('[data-letter-animation]');
-    let letterIndex = 0;
-
-    animatedHeadings.forEach((heading) => {
-        const textWalker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-        const textNodes = [];
-
-        while (textWalker.nextNode()) {
-            textNodes.push(textWalker.currentNode);
-        }
-
-        textNodes.forEach((textNode) => {
-            const fragment = document.createDocumentFragment();
-
-            Array.from(textNode.textContent ?? '').forEach((character) => {
-                if (/\s/.test(character)) {
-                    fragment.append(document.createTextNode(character));
-
-                    return;
-                }
-
-                const letter = document.createElement('span');
-
-                letter.className = 'letter-reveal';
-                letter.setAttribute('aria-hidden', 'true');
-                letter.style.setProperty('--letter-index', String(letterIndex));
-                letter.textContent = character;
-                fragment.append(letter);
-                letterIndex += 1;
-            });
-
-            textNode.replaceWith(fragment);
-        });
-    });
-
-    heroSection.classList.add('has-motion');
-    requestAnimationFrame(() => {
-        heroSection.classList.add('is-entered');
-    });
 }
 
 if (menuToggle instanceof HTMLButtonElement && siteNavigation instanceof HTMLElement) {
@@ -374,53 +373,33 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-const faqTabs = Array.from(document.querySelectorAll('[data-faq-tab]'));
-const faqPanels = Array.from(document.querySelectorAll('[data-faq-panel]'));
+const villageCoordinatesData = document.querySelector('[data-desa-coordinates]');
+const villageSelect = document.querySelector('[data-desa-select]');
+const villageLatitudeInput = document.querySelector('[data-desa-lintang]');
+const villageLongitudeInput = document.querySelector('[data-desa-bujur]');
 
-function selectFaqCategory(category) {
-    faqTabs.forEach((tab) => {
-        const isSelected = tab.dataset.faqTab === category;
+if (villageCoordinatesData instanceof HTMLScriptElement
+    && villageSelect instanceof HTMLSelectElement
+    && villageLatitudeInput instanceof HTMLInputElement
+    && villageLongitudeInput instanceof HTMLInputElement) {
+    let villageCoordinates = {};
 
-        tab.setAttribute('aria-selected', String(isSelected));
-        tab.tabIndex = isSelected ? 0 : -1;
-        tab.classList.toggle('is-active', isSelected);
-    });
+    try {
+        villageCoordinates = JSON.parse(villageCoordinatesData.textContent ?? '{}');
+    } catch {
+        villageCoordinates = {};
+    }
 
-    faqPanels.forEach((panel) => {
-        panel.hidden = panel.dataset.faqPanel !== category;
-    });
+    const syncVillageCoordinates = () => {
+        const coordinates = villageCoordinates[villageSelect.value] ?? null;
+
+        villageLatitudeInput.value = coordinates?.lintang ?? '';
+        villageLongitudeInput.value = coordinates?.bujur ?? '';
+    };
+
+    villageSelect.addEventListener('change', syncVillageCoordinates);
+
+    if (villageLatitudeInput.value === '' && villageLongitudeInput.value === '' && villageSelect.value !== '') {
+        syncVillageCoordinates();
+    }
 }
-
-faqTabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => {
-        selectFaqCategory(tab.dataset.faqTab);
-    });
-
-    tab.addEventListener('keydown', (event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-            return;
-        }
-
-        event.preventDefault();
-        const offset = event.key === 'ArrowRight' ? 1 : -1;
-        const nextTab = faqTabs[(index + offset + faqTabs.length) % faqTabs.length];
-
-        selectFaqCategory(nextTab.dataset.faqTab);
-        nextTab.focus();
-    });
-});
-
-document.querySelectorAll('.faq-question').forEach((question) => {
-    question.addEventListener('click', () => {
-        const answerId = question.getAttribute('aria-controls');
-        const answer = answerId ? document.getElementById(answerId) : null;
-        const isExpanded = question.getAttribute('aria-expanded') === 'true';
-
-        if (!(answer instanceof HTMLElement)) {
-            return;
-        }
-
-        question.setAttribute('aria-expanded', String(!isExpanded));
-        answer.hidden = isExpanded;
-    });
-});

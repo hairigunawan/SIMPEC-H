@@ -24,13 +24,13 @@ class MidtransSnap
             ->post($this->snapUrl(), [
                 'transaction_details' => [
                     'order_id' => $orderId,
-                    'gross_amount' => (int) $rental->total_amount,
+                    'gross_amount' => (int) $rental->total_biaya,
                 ],
                 'item_details' => [[
                     'id' => 'rental-'.$rental->id,
-                    'price' => (int) $rental->total_amount,
+                    'price' => (int) $rental->total_biaya,
                     'quantity' => 1,
-                    'name' => 'Sewa alat panen - '.$rental->village,
+                    'name' => 'Sewa alat panen - '.$rental->desa,
                 ]],
                 'customer_details' => [
                     'first_name' => $rental->farmer->nama_lengkap,

@@ -35,7 +35,13 @@ class FarmerRegistrationTest extends TestCase
             ->assertSee('Tungkaran')
             ->assertSee('Panggung')
             ->assertSee('Kramat')
-            ->assertSee('Penjaratan')
+            ->assertSee('Panjaratan')
+            ->assertSee('Alamat / dusun')
+            ->assertSee('Latitude')
+            ->assertSee('Longitude')
+            ->assertSee('data-desa-select', false)
+            ->assertSee('data-desa-coordinates', false)
+            ->assertSee('-3.76595003', false)
             ->assertDontSee('site-navigation');
     }
 
@@ -66,8 +72,8 @@ class FarmerRegistrationTest extends TestCase
         $farmer = User::factory()->create([
             'no_hp' => '6281234567890',
             'password' => Hash::make('petani123'),
-            'role' => 'petani',
-            'is_active' => true,
+            'peran' => 'petani',
+            'aktif' => true,
         ]);
 
         $this->post(route('login.store'), [
@@ -88,16 +94,18 @@ class FarmerRegistrationTest extends TestCase
 
         $farmer = User::query()->where('nik', '1234567890123456')->firstOrFail();
 
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseHas('pengguna', [
             'nama_lengkap' => 'Petani Tungkaran',
             'nik' => '1234567890123456',
             'no_hp' => '6281234567890',
             'desa' => 'Panggung',
-            'role' => 'petani',
-            'is_active' => true,
+            'peran' => 'petani',
+            'aktif' => true,
         ]);
-        $this->assertNotNull($farmer->no_hp_verified_at);
-        $this->assertNotNull($farmer->wa_otp_consent_at);
+        $this->assertSame('-3.75518946', $farmer->lintang);
+        $this->assertSame('114.76665578', $farmer->bujur);
+        $this->assertNotNull($farmer->no_hp_terverifikasi_pada);
+        $this->assertNotNull($farmer->persetujuan_otp_wa_pada);
         $this->assertTrue(Hash::check('petani123', $farmer->password));
         $this->assertAuthenticatedAs($farmer);
 
@@ -109,6 +117,55 @@ class FarmerRegistrationTest extends TestCase
         );
     }
 
+    public function test_registration_persists_optional_address_after_otp(): void
+    {
+        $this->configureFonnte();
+        $otp = $this->startRegistrationChallenge([
+            'alamat' => 'Dusun Mawar RT 2',
+        ]);
+
+        $this->post(route('register.verify'), ['otp' => $otp])
+            ->assertRedirectToRoute('dashboard');
+
+        $farmer = User::query()->where('nik', '1234567890123456')->firstOrFail();
+
+        $this->assertSame('Dusun Mawar RT 2', $farmer->alamat);
+    }
+
+    public function test_registration_stores_village_coordinates_instead_of_submitted_coordinates(): void
+    {
+        $this->configureFonnte();
+        $otp = $this->startRegistrationChallenge([
+            'desa' => 'Tungkaran',
+            'lintang' => '-1.50000000',
+            'bujur' => '100.50000000',
+        ]);
+
+        $this->post(route('register.verify'), ['otp' => $otp])
+            ->assertRedirectToRoute('dashboard');
+
+        $farmer = User::query()->where('nik', '1234567890123456')->firstOrFail();
+
+        $this->assertSame('Tungkaran', $farmer->desa);
+        $this->assertSame('-3.76595003', $farmer->lintang);
+        $this->assertSame('114.69551150', $farmer->bujur);
+    }
+
+    public function test_registration_for_kramat_leaves_coordinates_empty(): void
+    {
+        $this->configureFonnte();
+        $otp = $this->startRegistrationChallenge(['desa' => 'Kramat']);
+
+        $this->post(route('register.verify'), ['otp' => $otp])
+            ->assertRedirectToRoute('dashboard');
+
+        $farmer = User::query()->where('nik', '1234567890123456')->firstOrFail();
+
+        $this->assertSame('Kramat', $farmer->desa);
+        $this->assertNull($farmer->lintang);
+        $this->assertNull($farmer->bujur);
+    }
+
     public function test_rejects_an_invalid_nik_before_sending_an_otp(): void
     {
         Http::preventStrayRequests();
@@ -116,7 +173,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.store'), $this->registrationData(['nik' => '123456789012345']))
             ->assertSessionHasErrors(['nik']);
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('pengguna', 0);
     }
 
     public function test_registration_stops_when_fonnte_rejects_the_otp_request(): void
@@ -134,7 +191,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.store'), $this->registrationData())
             ->assertSessionHasErrors(['no_hp']);
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('pengguna', 0);
         Log::shouldHaveReceived('error')
             ->once()
             ->with('Fonnte API could not send a farmer registration OTP.', [
@@ -157,7 +214,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.store'), $this->registrationData())
             ->assertSessionHasErrors(['no_hp']);
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('pengguna', 0);
         Log::shouldHaveReceived('error')
             ->once()
             ->with('Fonnte API could not send a farmer registration OTP.', [
@@ -174,7 +231,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.store'), $this->registrationData())
             ->assertSessionHasErrors(['nik']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('pengguna', 1);
     }
 
     public function test_rejects_a_duplicate_whatsapp_number_before_sending_an_otp(): void
@@ -185,7 +242,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.store'), $this->registrationData())
             ->assertSessionHasErrors(['no_hp']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('pengguna', 1);
     }
 
     public function test_rejects_a_password_without_letters(): void
@@ -218,7 +275,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.store'), $this->registrationData(['otp_consent' => '']))
             ->assertSessionHasErrors(['otp_consent']);
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('pengguna', 0);
     }
 
     public function test_limits_invalid_otp_attempts_and_allows_resend_after_sixty_seconds(): void
@@ -249,7 +306,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.verify'), ['otp' => $newOtp])
             ->assertRedirectToRoute('dashboard');
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('pengguna', 1);
     }
 
     public function test_expired_otp_is_replaced_by_a_new_code(): void
@@ -268,7 +325,7 @@ class FarmerRegistrationTest extends TestCase
         $this->post(route('register.verify'), ['otp' => $newOtp])
             ->assertRedirectToRoute('dashboard');
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('pengguna', 1);
     }
 
     public function test_dashboard_redirects_guests_to_login(): void
@@ -280,8 +337,8 @@ class FarmerRegistrationTest extends TestCase
     public function test_authenticated_farmer_can_log_out_from_dashboard(): void
     {
         $farmer = User::factory()->create([
-            'role' => 'petani',
-            'is_active' => true,
+            'peran' => 'petani',
+            'aktif' => true,
         ]);
 
         $this->actingAs($farmer)
@@ -314,12 +371,15 @@ class FarmerRegistrationTest extends TestCase
         ]);
     }
 
-    private function startRegistrationChallenge(): string
+    /**
+     * @param  array<string, string>  $overrides
+     */
+    private function startRegistrationChallenge(array $overrides = []): string
     {
-        $this->post(route('register.store'), $this->registrationData())
+        $this->post(route('register.store'), $this->registrationData($overrides))
             ->assertRedirectToRoute('register.otp');
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('pengguna', 0);
         $this->assertCount(1, $this->sentCodes);
 
         return $this->sentCodes[0];

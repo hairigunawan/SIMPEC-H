@@ -30,6 +30,12 @@
                     <p class="text-xs font-medium uppercase tracking-wide text-muted">Desa</p>
                     <p class="mt-2 text-base font-medium text-ink">{{ $farmer->desa }}</p>
                 </div>
+                @if (filled($farmer->alamat))
+                    <div class="sm:col-span-2">
+                        <p class="text-xs font-medium uppercase tracking-wide text-muted">Alamat / dusun</p>
+                        <p class="mt-2 text-base font-medium text-ink">{{ $farmer->alamat }}</p>
+                    </div>
+                @endif
                 <div>
                     <p class="text-xs font-medium uppercase tracking-wide text-muted">Status akun</p>
                     <p class="mt-2 text-base font-medium text-forest">Aktif</p>
@@ -59,24 +65,40 @@
                 <h2 class="text-lg font-semibold tracking-tight text-ink">Ajukan pemanenan</h2>
                 <form method="POST" action="{{ route('farmer.harvests.store') }}" class="mt-4 grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm sm:grid-cols-2">
                     @csrf
+                    <label class="grid gap-2 text-sm font-medium text-ink sm:col-span-2">Lahan
+                        <select name="lahan_id" required class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                            <option value="">Pilih lahan</option>
+                            @foreach ($lahans as $lahan)
+                                <option value="{{ $lahan->id }}" @selected((string) old('lahan_id') === (string) $lahan->id)>{{ $lahan->nama_lahan }} — {{ $lahan->alamat_patokan }}, {{ $lahan->desa }}</option>
+                            @endforeach
+                        </select>
+                        @if ($lahans->isEmpty())
+                            <span class="text-xs font-normal text-muted">Belum ada lahan terdaftar. Hubungi Pengawas untuk mendaftarkan lahan Anda.</span>
+                        @endif
+                        @error('lahan_id')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
+                    </label>
                     <label class="grid gap-2 text-sm font-medium text-ink">Tanggal yang diinginkan
-                        <input type="date" name="preferred_date" value="{{ old('preferred_date') }}" required min="{{ now()->toDateString() }}" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                        <input type="date" name="tanggal_diinginkan" value="{{ old('tanggal_diinginkan') }}" required min="{{ now()->toDateString() }}" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                        @error('tanggal_diinginkan')<span class="text-xs font-normal text-red-700">{{ $message }}</span>@enderror
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-ink">Perkiraan jumlah karung
-                        <input type="number" name="estimated_bag_count" value="{{ old('estimated_bag_count') }}" min="1" max="100000" placeholder="Contoh: 20" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                        <input type="number" name="perkiraan_jumlah_karung" value="{{ old('perkiraan_jumlah_karung') }}" min="1" max="100000" placeholder="Contoh: 20" class="min-h-11 rounded-xl border border-line px-3 text-sm">
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-ink sm:col-span-2">Perkiraan hasil panen (kg)
-                        <input type="number" name="estimated_kg" value="{{ old('estimated_kg') }}" min="0.01" max="1000000" step="0.01" placeholder="Contoh: 1200" class="min-h-11 rounded-xl border border-line px-3 text-sm">
+                        <input type="number" name="perkiraan_kg" value="{{ old('perkiraan_kg') }}" min="0.01" max="1000000" step="0.01" placeholder="Contoh: 1200" class="min-h-11 rounded-xl border border-line px-3 text-sm">
                     </label>
                     <label class="grid gap-2 text-sm font-medium text-ink sm:col-span-2">Catatan
-                        <textarea name="notes" maxlength="2000" rows="3" placeholder="Lokasi lahan atau informasi tambahan" class="rounded-xl border border-line px-3 py-2 text-sm">{{ old('notes') }}</textarea>
+                        <textarea name="catatan" maxlength="2000" rows="3" placeholder="Lokasi lahan atau informasi tambahan" class="rounded-xl border border-line px-3 py-2 text-sm">{{ old('catatan') }}</textarea>
                     </label>
                     <div><button type="submit" class="min-h-11 rounded-full bg-forest px-5 text-sm font-semibold text-white">Kirim pengajuan</button></div>
                 </form>
 
                 @forelse ($harvestRequests as $harvestRequest)
                     <div class="mt-3 rounded-2xl border border-line bg-white p-4 text-sm">
-                        <p class="font-semibold text-ink">{{ $harvestRequest->preferred_date->format('d/m/Y') }} · {{ $harvestRequest->village }}</p>
+                        <p class="font-semibold text-ink">{{ $harvestRequest->tanggal_diinginkan->format('d/m/Y') }} · {{ $harvestRequest->desa }}</p>
+                        @if ($harvestRequest->lahan)
+                            <p class="mt-1 text-xs text-muted">Lahan: {{ $harvestRequest->lahan->nama_lahan }}</p>
+                        @endif
                         <p class="mt-1 text-xs text-muted">Status: {{ $harvestRequest->status }}</p>
                     </div>
                 @empty
@@ -92,14 +114,14 @@
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div>
                                 <p class="text-sm font-semibold text-ink">
-                                    {{ $rental->village }} &middot; {{ $rental->harvest_date->locale('id')->translatedFormat('j M Y') }}
+                                    {{ $rental->desa }} &middot; {{ $rental->tanggal_panen->locale('id')->translatedFormat('j M Y') }}
                                 </p>
-                                <p class="mt-1 text-xs text-muted">{{ number_format($rental->bag_count, 0, ',', '.') }} karung &middot; {{ rtrim(rtrim(number_format((float) $rental->harvest_kg, 2, ',', '.'), '0'), ',') }} kg</p>
-                                <p class="mt-2 text-base font-semibold text-ink">Rp {{ number_format($rental->total_amount, 0, ',', '.') }}</p>
+                                <p class="mt-1 text-xs text-muted">{{ number_format($rental->jumlah_karung, 0, ',', '.') }} karung</p>
+                                <p class="mt-2 text-base font-semibold text-ink">Rp {{ number_format($rental->total_biaya, 0, ',', '.') }}</p>
                             </div>
                             <div class="text-right">
-                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $paymentClasses[$rental->payment_status] ?? 'bg-slate-100 text-slate-700' }}">
-                                    {{ $paymentLabels[$rental->payment_status] ?? $rental->payment_status }}
+                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $paymentClasses[$rental->status_pembayaran] ?? 'bg-slate-100 text-slate-700' }}">
+                                    {{ $paymentLabels[$rental->status_pembayaran] ?? $rental->status_pembayaran }}
                                 </span>
                                 @if ($rental->midtrans_status)
                                     <p class="mt-1 text-[11px] text-muted">Status Midtrans: {{ $rental->midtrans_status }}</p>
@@ -107,7 +129,7 @@
                             </div>
                         </div>
 
-                        @if ($rental->payment_status !== \App\Models\Rental::PAYMENT_PAID)
+                        @if ($rental->status_pembayaran !== \App\Models\Rental::PAYMENT_PAID)
                             <form method="POST" action="{{ route('farmer.payments.pay', $rental) }}" class="mt-4">
                                 @csrf
                                 <button type="submit" class="inline-flex min-h-10 items-center justify-center rounded-full bg-forest px-5 text-sm font-medium text-white transition hover:bg-forest/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">

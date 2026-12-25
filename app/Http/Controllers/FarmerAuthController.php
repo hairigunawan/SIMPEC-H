@@ -32,7 +32,7 @@ class FarmerAuthController extends Controller
             ->where('no_hp', $this->normalizePhone($validated['no_hp']))
             ->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password) || ! $user->is_active) {
+        if (! $user || ! Hash::check($validated['password'], $user->password) || ! $user->aktif) {
             throw ValidationException::withMessages([
                 'no_hp' => ['Nomor WhatsApp atau password salah.'],
             ]);

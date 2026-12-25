@@ -18,11 +18,11 @@ class MachineFactory extends Factory
     public function definition(): array
     {
         return [
-            'unit_code' => fake()->unique()->bothify('MCH-####'),
-            'name' => fake()->randomElement(['Combine Harvester A', 'Combine Harvester B']),
+            'kode_unit' => fake()->unique()->bothify('MCH-####'),
+            'nama' => fake()->randomElement(['Combine Harvester A', 'Combine Harvester B']),
             'model' => fake()->optional()->word(),
-            'status' => 'available',
-            'notes' => fake()->optional()->sentence(),
+            'status' => Machine::STATUS_AVAILABLE,
+            'catatan' => fake()->optional()->sentence(),
         ];
     }
 }

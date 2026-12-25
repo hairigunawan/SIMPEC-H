@@ -1,0 +1,64 @@
+{
+    "halaman": {
+        "lebar": 1654,
+        "tinggi": 1169,
+        "kertas": "A3 landscape"
+    },
+    "entitas": {
+        "alat_combine_harvester": {
+            "x": 1360,
+            "y": 230,
+            "sisi_atribut": "top"
+        },
+        "distribusi_dana": {
+            "x": 1378,
+            "y": 530,
+            "sisi_atribut": "right"
+        },
+        "lahan": {
+            "x": 560,
+            "y": 230,
+            "sisi_atribut": "top"
+        },
+        "log_aktivitas": {
+            "x": 900,
+            "y": 1000,
+            "sisi_atribut": "top"
+        },
+        "pembayaran": {
+            "x": 1140,
+            "y": 700,
+            "sisi_atribut": "right"
+        },
+        "pengajuan_penyewaan": {
+            "x": 980,
+            "y": 230,
+            "sisi_atribut": "top"
+        },
+        "pengguna": {
+            "x": 300,
+            "y": 370,
+            "sisi_atribut": "left"
+        },
+        "tantangan_reset_password": {
+            "x": 1300,
+            "y": 1000,
+            "sisi_atribut": "bottom"
+        },
+        "tarif_desa": {
+            "x": 200,
+            "y": 550,
+            "sisi_atribut": "bottom"
+        },
+        "transaksi_penyewaan": {
+            "x": 800,
+            "y": 520,
+            "sisi_atribut": "bottom"
+        },
+        "tutup_hari_kerja": {
+            "x": 560,
+            "y": 1000,
+            "sisi_atribut": "bottom"
+        }
+    }
+}

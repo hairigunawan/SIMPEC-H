@@ -1,0 +1,124 @@
+.landing-page {
+    --color-primary: #174E35;
+    --color-primary-dark: #123D30;
+    --color-forest: #0B281F;
+    --color-emerald: #1B5942;
+    --color-sage: #E8F1E5;
+    --color-mint: #EFF6F0;
+    --color-ivory: #FAF8F2;
+    --color-harvest: #F8EED8;
+    --color-gold: #E9C46A;
+    --color-sky: #C9E5FA;
+    --color-text: #142D29;
+
+    --color-burnt-green: var(--color-primary);
+    --color-ink: var(--color-text);
+    --color-body: #354e45;
+    --color-muted: #465e54;
+    --color-line: rgb(20 45 41 / 16%);
+    background-color: var(--color-ivory);
+}
+
+.landing-page main :focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 3px;
+}
+
+.landing-page .section-label {
+    color: var(--color-primary);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.landing-page #tentang { background-color: var(--color-ivory); }
+
+.landing-page .landing-stats {
+    background: color-mix(in srgb, var(--color-ivory) 60%, var(--color-harvest));
+}
+
+.landing-page .landing-stats article > p:first-child,
+.landing-page :is(#tentang, #layanan) h2 span {
+    color: var(--color-primary);
+    font-weight: 500;
+}
+
+.landing-page #layanan {
+    --color-cream: var(--color-sage);
+    background-color: var(--color-sage);
+}
+
+.landing-page #layanan article {
+    background: var(--color-ivory);
+}
+
+.landing-page #alur {
+    --color-ink: var(--color-ivory);
+    --color-body: #e0ebe1;
+    --color-burnt-green: var(--color-gold);
+    --color-line: rgb(233 196 106 / 50%);
+    background-color: var(--color-primary-dark);
+    color: var(--color-ivory);
+    position: relative;
+    isolation: isolate;
+}
+
+.landing-page #alur::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .055;
+    background: url('./field-contours.svg') right bottom / min(100%, 52rem) auto no-repeat;
+}
+
+.landing-page #alur .section-label,
+.landing-page #kontak a:hover { color: var(--color-gold); }
+
+.landing-page #alur a { text-decoration-thickness: 2px; }
+.landing-page :is(#alur, #kontak) a:focus-visible { outline-color: var(--color-gold); }
+
+.landing-page .landing-findings {
+    background: var(--color-harvest);
+}
+
+.landing-page .landing-findings article {
+    background: var(--color-ivory);
+}
+
+.landing-page .landing-findings article > span:first-child {
+    background: var(--color-gold);
+    color: var(--color-forest);
+}
+
+.landing-page #faq { background: var(--color-mint); }
+.landing-page #faq .faq-tab:hover { background: #dceade; color: var(--color-primary); }
+.landing-page #faq .faq-tab.is-active { background: var(--color-primary); color: white; }
+.landing-page #faq .faq-question:hover { color: var(--color-emerald); }
+.landing-page #faq button { cursor: pointer; }
+
+.landing-page #faq-answer-bagi {
+    background: var(--color-harvest);
+    border-inline-start: 4px solid var(--color-gold);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    color: var(--color-primary-dark);
+}
+
+.landing-page #mulai { background: var(--color-emerald); }
+.landing-page #mulai .cta-tint { background: color-mix(in srgb, var(--color-emerald) 89%, transparent); }
+.landing-page #mulai p { color: var(--color-ivory); }
+.landing-page #mulai button {
+    background: var(--color-gold);
+    color: var(--color-forest);
+    cursor: pointer;
+    font-weight: 600;
+}
+.landing-page #mulai button:hover { background: var(--color-harvest); }
+.landing-page #kontak { background: var(--color-forest); color: var(--color-ivory); }
+.landing-page #kontak .footer-watermark {
+    background: none;
+    color: rgb(250 248 242 / 10%);
+}

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MesinStatus;
 use Database\Factories\MachineFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,26 +13,44 @@ class Machine extends Model
     /** @use HasFactory<MachineFactory> */
     use HasFactory;
 
-    public const STATUS_AVAILABLE = 'available';
+    protected $table = 'alat_combine_harvester';
 
-    public const STATUS_MAINTENANCE = 'maintenance';
+    public const STATUS_AVAILABLE = MesinStatus::Baik->value;
 
-    public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_MAINTENANCE = MesinStatus::Perawatan->value;
+
+    public const STATUS_INACTIVE = MesinStatus::Rusak->value;
 
     protected $fillable = [
-        'unit_code',
-        'name',
+        'kode_unit',
+        'nama',
         'model',
-        'machine_serial_number',
-        'chassis_serial_number',
-        'acquisition_year',
-        'acquisition_source',
+        'nomor_seri_mesin',
+        'nomor_seri_rangka',
+        'tahun_perolehan',
+        'sumber_perolehan',
         'status',
-        'notes',
+        'catatan',
+        'lintang_pangkalan',
+        'bujur_pangkalan',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'lintang_pangkalan' => 'decimal:8',
+            'bujur_pangkalan' => 'decimal:8',
+            'status' => MesinStatus::class,
+        ];
+    }
 
     public function rentals(): HasMany
     {
-        return $this->hasMany(Rental::class);
+        return $this->hasMany(Rental::class, 'alat_id');
+    }
+
+    public function tutupHariKerja(): HasMany
+    {
+        return $this->hasMany(TutupHariKerja::class, 'alat_id');
     }
 }
