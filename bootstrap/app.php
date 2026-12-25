@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(UseAreaSessionCookie::class);
 
+        // TLS ends at Railway's proxy; trust it so generated URLs use https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(
             fn (Request $request): string => $request->is('admin/*')
                 ? route('admin.login')
